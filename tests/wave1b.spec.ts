@@ -1,0 +1,254 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const ARTIFACT_DIR =
+	'C:/Users/Admin/.gemini/antigravity/brain/fe631261-5aa6-4e6a-aab4-74ae691b3b58';
+
+const MOCK_USER = {
+	id: 'u-1',
+	first_name: 'Oluwafemi',
+	last_name: 'Adeyemi',
+	username: 'femi_dev',
+	email: 'femi@nu-age.com.ng',
+	university: 'Federal University of Technology, Akure',
+	role: 'learner',
+	streak: 12,
+	coins_balance: 450,
+	profile_picture_url: null
+};
+
+const MOCK_COURSES = [
+	{
+		id: 'c-101',
+		name: 'CSC 201 — Data Structures & Algorithms',
+		description: 'Master arrays, trees, graphs, and dynamic programming with live labs.',
+		category: { id: 'cat-1', name: 'Computer Science' },
+		image_url: null,
+		progress: 50,
+		is_enrolled: true,
+		rating: 4.9,
+		enrollments_count: 342
+	},
+	{
+		id: 'c-102',
+		name: 'MTH 202 — Linear Algebra',
+		description: 'Matrices, eigenvalues, vector spaces, and orthogonality.',
+		category: { id: 'cat-2', name: 'Mathematics' },
+		image_url: null,
+		progress: 0,
+		is_enrolled: false,
+		rating: 4.7,
+		enrollments_count: 198
+	}
+];
+
+const MOCK_CURRICULUM = {
+	id: 'c-101',
+	name: 'CSC 201 — Data Structures & Algorithms',
+	modules: [
+		{
+			id: 'm-1',
+			title: 'Module 1: Foundations',
+			lessons: [
+				{
+					id: 'l-1',
+					title: 'Big-O Notation & Complexity',
+					type: 'text',
+					is_done: false,
+					is_unlocked: true,
+					content: {
+						text: '## Asymptotic Analysis\n\nBinary search runs in $O(\\log n)$ time.\n\n> [!TIP]\n> Always analyze worst-case growth.'
+					}
+				},
+				{
+					id: 'l-2',
+					title: 'Complexity Flashcards',
+					type: 'cards',
+					is_done: false,
+					is_unlocked: true,
+					content: {
+						cards: [
+							{ front: 'What is the time complexity of HashMap lookup?', back: '$O(1)$ average case.' },
+							{ front: 'What is Merge Sort worst-case?', back: '$O(n \\log n)$' }
+						]
+					}
+				},
+				{
+					id: 'l-3',
+					title: 'Module 1 Checkpoint Quiz',
+					type: 'assessment',
+					is_done: false,
+					is_unlocked: true,
+					content: {
+						questions: [
+							{
+								text: 'Which structure uses LIFO ordering?',
+								options: [
+									{ text: 'Stack', is_correct: true },
+									{ text: 'Queue', is_correct: false }
+								]
+							}
+						]
+					}
+				},
+				{
+					id: 'l-4',
+					title: 'JavaScript Sandbox Lab',
+					type: 'code_lab',
+					is_done: false,
+					is_unlocked: true,
+					content: {
+						language: 'javascript',
+						instructions: 'Print `Hello Nu Age` to stdout.',
+						starter_code: 'console.log("Hello Nu Age");',
+						expected_output: 'Hello Nu Age'
+					}
+				}
+			]
+		}
+	]
+};
+
+async function seedAuthAndMocks(page: Page) {
+	await page.addInitScript((user) => {
+		localStorage.setItem('nu_auth_token', 'mock-jwt-token-wave1b');
+		localStorage.setItem('nu_refresh_token', 'mock-refresh-token-wave1b');
+		localStorage.setItem('nu_user', JSON.stringify(user));
+	}, MOCK_USER);
+
+	await page.route('https://api.nu-age.name.ng/**', async (route) => {
+		const url = route.request().url();
+		const method = route.request().method();
+
+		if (url.includes('/users/me')) {
+			return route.fulfill({ json: MOCK_USER });
+		}
+		if (url.includes('/notifications')) {
+			return route.fulfill({ json: [] });
+		}
+		if (url.includes('/courses/enrolled')) {
+			return route.fulfill({ json: [MOCK_COURSES[0]] });
+		}
+		if (url.includes('/courses/c-101/curriculum')) {
+			return route.fulfill({ json: MOCK_CURRICULUM });
+		}
+		if (url.includes('/courses/c-101/lessons/') && url.endsWith('/complete') && method === 'POST') {
+			return route.fulfill({ json: { status: 'completed' } });
+		}
+		if (url.includes('/courses/c-101/discussions') && method === 'GET') {
+			return route.fulfill({
+				json: [
+					{
+						id: 'd-1',
+						title: 'Quick question on Master Theorem',
+						content: 'When does Case 2 apply?',
+						upvotes: 5,
+						reply_count: 1,
+						is_resolved: true
+					}
+				]
+			});
+		}
+		if (url.includes('/courses/c-101/completion-stats')) {
+			return route.fulfill({
+				json: { progress: 100, completed_lessons: 4, total_lessons: 4, certificates: [] }
+			});
+		}
+		if (url.includes('/courses/c-101') && method === 'GET') {
+			return route.fulfill({ json: MOCK_COURSES[0] });
+		}
+		if (url.includes('/courses') && method === 'GET') {
+			return route.fulfill({ json: MOCK_COURSES });
+		}
+		if (url.includes('/categories')) {
+			return route.fulfill({
+				json: [
+					{ id: 'cat-1', name: 'Computer Science' },
+					{ id: 'cat-2', name: 'Mathematics' }
+				]
+			});
+		}
+		if (url.includes('/playlists/pl-1')) {
+			return route.fulfill({
+				json: {
+					id: 'pl-1',
+					name: '200L CS Core Path',
+					description: 'Essential computer science courses for 200 Level.',
+					courses: MOCK_COURSES
+				}
+			});
+		}
+		if (url.includes('/playlists')) {
+			return route.fulfill({
+				json: [{ id: 'pl-1', name: '200L CS Core Path', courses: MOCK_COURSES }]
+			});
+		}
+		if (url.includes('/spaces')) {
+			return route.fulfill({ json: [] });
+		}
+		if (url.includes('/ai-tutor') || url.includes('/ask-tutor')) {
+			return route.fulfill({
+				json: { reply: 'Binary search halves the search space each step, giving O(log n).' }
+			});
+		}
+		return route.fulfill({ json: {} });
+	});
+}
+
+test.describe('Wave 1B: Courses Catalog, Overview, Lesson Player & Playlists', () => {
+	test('Desktop: Courses catalog tabs, Overview, and Immersive Lesson Player', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await seedAuthAndMocks(page);
+
+		// 1. Courses Catalog
+		await page.goto('/courses');
+		await expect(page.getByText('CSC 201 — Data Structures & Algorithms').first()).toBeVisible();
+		await page.screenshot({ path: `${ARTIFACT_DIR}/w1b_courses_desktop.png` });
+
+		// Switch to Code Lab tab
+		await page.getByRole('button', { name: /Code Lab/i }).click();
+		await expect(page.getByRole('button', { name: /Run Code/i })).toBeVisible();
+
+		// 2. Course Overview
+		await page.goto('/courses/c-101');
+		await expect(page.getByRole('heading', { name: /CSC 201/i })).toBeVisible();
+
+		// 3. Immersive Lesson Player
+		await page.goto('/courses/c-101/view');
+		await expect(page.getByRole('heading', { name: 'Big-O Notation & Complexity' })).toBeVisible();
+		await expect(page.getByText('Asymptotic Analysis')).toBeVisible();
+
+		// Open AI Tutor docked sidebar
+		await page.getByRole('button', { name: /Need Help\?/i }).click();
+		await expect(page.getByLabel('Nu-AI Tutor Sidebar')).toBeVisible();
+		await page.screenshot({ path: `${ARTIFACT_DIR}/w1b_player_desktop.png` });
+
+		// Close AI Tutor, switch to Assessment lesson & submit
+		await page.getByLabel('Close AI Tutor').click();
+		await page.getByRole('button', { name: /Module 1 Checkpoint Quiz/i }).click();
+		await page.getByRole('button', { name: 'Stack' }).click();
+		await page.getByRole('button', { name: 'Submit Assessment' }).click();
+		await expect(page.getByText(/Assessment Passed!/i)).toBeVisible();
+
+		// Switch to Discuss tab
+		await page.getByRole('button', { name: 'Discuss' }).first().click();
+		await expect(page.getByText('Quick question on Master Theorem')).toBeVisible();
+
+		// 4. Playlist Learning Path
+		await page.goto('/playlists/pl-1');
+		await expect(page.getByText('200L CS Core Path')).toBeVisible();
+	});
+
+	test('Mobile (375px): Zero horizontal overflow on Courses & Lesson Player', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 812 });
+		await seedAuthAndMocks(page);
+
+		await page.goto('/courses/c-101/view');
+		await expect(page.getByRole('heading', { name: 'Big-O Notation & Complexity' })).toBeVisible();
+
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth > document.documentElement.clientWidth
+		);
+		expect(overflow).toBe(false);
+		await page.screenshot({ path: `${ARTIFACT_DIR}/w1b_player_mobile.png` });
+	});
+});

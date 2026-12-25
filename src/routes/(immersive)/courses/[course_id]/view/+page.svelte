@@ -1,0 +1,1823 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import {
+		ArrowLeft,
+		Menu,
+		X,
+		Sparkles,
+		CheckCircle2,
+		Circle,
+		Lock,
+		PlayCircle,
+		Headphones,
+		BookOpen,
+		FileText,
+		Layers,
+		HelpCircle,
+		GitBranch,
+		ListOrdered,
+		ArrowUp,
+		ArrowDown,
+		PenLine,
+		Code2,
+		ChevronLeft,
+		ChevronRight,
+		ChevronDown,
+		Award,
+		Star,
+		MessageSquare,
+		ThumbsUp,
+		Plus,
+		Search,
+		Send,
+		ExternalLink,
+		RotateCcw,
+		Check,
+		AlertCircle
+	} from '@lucide/svelte';
+	import 'katex/dist/katex.min.css';
+	import { authSession } from '$lib/services/auth-session.svelte';
+	import { notificationStore } from '$lib/services/notifications.svelte';
+	import {
+		get_course_curriculum,
+		mark_complete,
+		rate_course,
+		generate_course_certificate
+	} from '$lib/api/courses';
+	import {
+		get_course_discussions_api,
+		create_course_discussion_api,
+		get_discussion_details_api,
+		create_discussion_reply_api,
+		toggle_discussion_upvote_api,
+		toggle_resolve_discussion_api
+	} from '$lib/api/discussions';
+	import { renderMarkdown } from '$lib/utils/markdown';
+	import AdaptiveVideoPlayer from '$lib/components/player/AdaptiveVideoPlayer.svelte';
+	import LessonAudioPlayer from '$lib/components/player/LessonAudioPlayer.svelte';
+	import AiTutorSidebar from '$lib/components/player/AiTutorSidebar.svelte';
+	import CodingPlayground from '$lib/components/player/CodingPlayground.svelte';
+	import ErrorDiagnosticCard from '$lib/components/shell/ErrorDiagnosticCard.svelte';
+
+	const courseId = $derived(page.params.course_id ?? '');
+
+	// ─── State ──────────────────────────────────────────────────────────
+	let loading = $state(true);
+	let errorState = $state<unknown>(null);
+	let errorStatus = $state<number | null>(null);
+	let courseData = $state<any>(null);
+	let modules = $state<any[]>([]);
+	let activeModuleIdx = $state(0);
+	let activeLessonIdx = $state(0);
+	let activeTab = $state<'learn' | 'practice' | 'discuss'>('learn');
+	let mobileSidebarOpen = $state(false);
+	let aiOpen = $state(false);
+	let collapsedModules = $state<Record<number, boolean>>({});
+	let completing = $state(false);
+
+	// Completion / Rating / Certificate
+	let selectedRating = $state(0);
+	let ratingSubmitting = $state(false);
+	let ratingDone = $state(false);
+	let certLoading = $state(false);
+
+	// Interactive lesson state (reset whenever activeLesson changes)
+	let cardIdx = $state(0);
+	let cardFlipped = $state(false);
+	let stepIdx = $state(0);
+	let scenarioChoiceIdx = $state<number | null>(null);
+	let assessmentAnswers = $state<Record<number, string[]>>({});
+	let assessmentResult = $state<{
+		score: number;
+		total: number;
+		pct: number;
+		passed: boolean;
+		perQuestion: boolean[];
+	} | null>(null);
+	let sequencerItems = $state<any[]>([]);
+	let sequencerStatus = $state<Record<string, boolean> | null>(null);
+	let clozeAnswers = $state<Record<number, string>>({});
+	let clozeActiveBlank = $state<number>(0);
+	let clozeChecked = $state(false);
+
+	// Discussions state
+	let discLoading = $state(false);
+	let discussions = $state<any[]>([]);
+	let discCategory = $state<'all' | 'question' | 'general' | 'resource' | 'solved'>('all');
+	let discSearch = $state('');
+	let newTopicOpen = $state(false);
+	let newTopicTitle = $state('');
+	let newTopicBody = $state('');
+	let newTopicCategory = $state('question');
+	let creatingTopic = $state(false);
+	let activeThread = $state<any>(null);
+	let threadLoading = $state(false);
+	let replyText = $state('');
+	let sendingReply = $state(false);
+
+	// ─── Derived ────────────────────────────────────────────────────────
+	let flatLessons = $derived.by(() => {
+		const out: { mIdx: number; lIdx: number; module: any; lesson: any }[] = [];
+		modules.forEach((m, mIdx) => {
+			(m.lessons ?? []).forEach((l: any, lIdx: number) => {
+				out.push({ mIdx, lIdx, module: m, lesson: l });
+			});
+		});
+		return out;
+	});
+
+	let activeModule = $derived(modules[activeModuleIdx] ?? null);
+	let activeLesson = $derived(activeModule?.lessons?.[activeLessonIdx] ?? null);
+
+	let activeFlatIndex = $derived(
+		flatLessons.findIndex((x) => x.mIdx === activeModuleIdx && x.lIdx === activeLessonIdx)
+	);
+	let prevEntry = $derived(activeFlatIndex > 0 ? flatLessons[activeFlatIndex - 1] : null);
+	let nextEntry = $derived(
+		activeFlatIndex >= 0 && activeFlatIndex < flatLessons.length - 1
+			? flatLessons[activeFlatIndex + 1]
+			: null
+	);
+
+	let completedCount = $derived(flatLessons.filter((x) => Boolean(x.lesson?.is_done)).length);
+	let totalLessons = $derived(flatLessons.length);
+	let progressPct = $derived(
+		totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
+	);
+
+	let practiceLessons = $derived(
+		flatLessons.filter((x) =>
+			['assessment', 'cards', 'code_lab', 'cloze', 'sequencer', 'scenario'].includes(
+				String(x.lesson?.type || '').toLowerCase()
+			)
+		)
+	);
+
+	let lessonContentObj = $derived.by(() => {
+		const raw = activeLesson?.content;
+		if (typeof raw === 'string') return { text: raw };
+		if (raw && typeof raw === 'object') return raw as Record<string, any>;
+		return {} as Record<string, any>;
+	});
+
+	let lessonType = $derived(String(activeLesson?.type || 'text').toLowerCase());
+
+	let aiContextText = $derived.by(() => {
+		const c = lessonContentObj;
+		return [c.accompanying_text, c.text, c.scenario, c.instructions, c.intro, c.prompt]
+			.filter(Boolean)
+			.join('\n\n')
+			.slice(0, 4000);
+	});
+
+	// Cloze parser matching NU-Front's parse_cloze_text ({{answer}} or [answer])
+	let clozeParsed = $derived.by(() => {
+		if (lessonType !== 'cloze') return { segments: [] as any[], blanks: [] as any[], words: [] as string[] };
+		const raw = String(lessonContentObj.text || '');
+		const regex = /\{\{([^}]+)\}\}|\[([^\]]+)\]/g;
+		const segments: { type: 'text' | 'blank'; value?: string; index?: number; answer?: string }[] = [];
+		const blanks: { index: number; answer: string }[] = [];
+		let lastIndex = 0;
+		let match: RegExpExecArray | null;
+		let bIdx = 0;
+		while ((match = regex.exec(raw)) !== null) {
+			if (match.index > lastIndex) {
+				segments.push({ type: 'text', value: raw.slice(lastIndex, match.index) });
+			}
+			const ans = (match[1] ?? match[2] ?? '').trim();
+			blanks.push({ index: bIdx, answer: ans });
+			segments.push({ type: 'blank', index: bIdx, answer: ans });
+			bIdx += 1;
+			lastIndex = regex.lastIndex;
+		}
+		if (lastIndex < raw.length) {
+			segments.push({ type: 'text', value: raw.slice(lastIndex) });
+		}
+		const distractors = Array.isArray(lessonContentObj.distractors)
+			? lessonContentObj.distractors.map((d: any) => String(d).trim()).filter(Boolean)
+			: [];
+		const words = Array.from(new Set([...blanks.map((b) => b.answer), ...distractors])).sort(
+			(a, b) => a.localeCompare(b)
+		);
+		return { segments, blanks, words };
+	});
+
+	// ─── Helpers ────────────────────────────────────────────────────────
+	function getLessonTypeLabel(t: string): string {
+		const map: Record<string, string> = {
+			video: 'VIDEO LESSON',
+			audio: 'AUDIO LESSON',
+			text: 'READING',
+			document: 'DOCUMENT',
+			cards: 'FLASHCARDS',
+			assessment: 'ASSESSMENT',
+			scenario: 'SCENARIO',
+			stepper: 'WALKTHROUGH',
+			steps: 'WALKTHROUGH',
+			sequencer: 'ORDER MATCH',
+			cloze: 'FILL IN BLANKS',
+			code_lab: 'CODE LAB'
+		};
+		return map[t.toLowerCase()] ?? 'LESSON';
+	}
+
+	function resetInteractiveState(lesson: any) {
+		cardIdx = 0;
+		cardFlipped = false;
+		stepIdx = 0;
+		scenarioChoiceIdx = null;
+		assessmentAnswers = {};
+		assessmentResult = null;
+		clozeAnswers = {};
+		clozeActiveBlank = 0;
+		clozeChecked = false;
+
+		const content = lesson?.content && typeof lesson.content === 'object' ? lesson.content : {};
+		if (String(lesson?.type || '').toLowerCase() === 'sequencer') {
+			const rawItems = Array.isArray(content.items)
+				? content.items.filter((it: any) => String(it?.label || '').trim())
+				: [];
+			const copy = [...rawItems];
+			if (copy.length >= 2) {
+				// Deterministic-safe scramble so it's not already solved
+				copy.reverse();
+				if (copy.length >= 3) {
+					const tmp = copy[0];
+					copy[0] = copy[1];
+					copy[1] = tmp;
+				}
+			}
+			sequencerItems = copy;
+			sequencerStatus = null;
+		} else {
+			sequencerItems = [];
+			sequencerStatus = null;
+		}
+	}
+
+	function selectLesson(mIdx: number, lIdx: number) {
+		const target = modules[mIdx]?.lessons?.[lIdx];
+		if (!target) return;
+		if (target.is_unlocked === false) {
+			notificationStore.showToast('Complete the previous lesson to unlock this one.', 'info');
+			return;
+		}
+		activeModuleIdx = mIdx;
+		activeLessonIdx = lIdx;
+		activeTab = 'learn';
+		mobileSidebarOpen = false;
+		resetInteractiveState(target);
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
+	}
+
+	async function loadCurriculum() {
+		loading = true;
+		errorState = null;
+		errorStatus = null;
+		try {
+			const res = await get_course_curriculum(undefined, courseId);
+			if (!res.ok || !res.data) {
+				errorState = res.data?.detail || `HTTP ${res.status}`;
+				errorStatus = res.status;
+				return;
+			}
+			courseData = res.data;
+			const mods = Array.isArray(res.data.modules) ? res.data.modules : [];
+			modules = mods;
+
+			// Auto-select first incomplete unlocked lesson, or first lesson
+			let chosenM = 0;
+			let chosenL = 0;
+			let found = false;
+			for (let mi = 0; mi < mods.length && !found; mi++) {
+				const les = mods[mi]?.lessons ?? [];
+				for (let li = 0; li < les.length; li++) {
+					if (!les[li].is_done && les[li].is_unlocked !== false) {
+						chosenM = mi;
+						chosenL = li;
+						found = true;
+						break;
+					}
+				}
+			}
+			activeModuleIdx = chosenM;
+			activeLessonIdx = chosenL;
+			resetInteractiveState(mods[chosenM]?.lessons?.[chosenL]);
+		} catch (err) {
+			errorState = err;
+			errorStatus = null;
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function handleMarkComplete(advance = false) {
+		if (!activeLesson || completing) return;
+		if (activeLesson.is_done) {
+			if (advance && nextEntry) selectLesson(nextEntry.mIdx, nextEntry.lIdx);
+			return;
+		}
+		completing = true;
+		try {
+			const res = await mark_complete(undefined, courseId, activeLesson.id);
+			if (res.ok) {
+				// Update local state & unlock next lesson
+				modules = modules.map((m, mi) => ({
+					...m,
+					lessons: (m.lessons ?? []).map((l: any, li: number) => {
+						if (mi === activeModuleIdx && li === activeLessonIdx) {
+							return { ...l, is_done: true };
+						}
+						if (nextEntry && mi === nextEntry.mIdx && li === nextEntry.lIdx) {
+							return { ...l, is_unlocked: true };
+						}
+						return l;
+					})
+				}));
+				notificationStore.showToast('Lesson marked complete!', 'success');
+				if (advance && nextEntry) {
+					selectLesson(nextEntry.mIdx, nextEntry.lIdx);
+				}
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not save lesson progress.', 'error');
+			}
+		} finally {
+			completing = false;
+		}
+	}
+
+	// ─── Assessment Logic ───────────────────────────────────────────────
+	function toggleAssessmentOption(qIdx: number, optText: string, isMulti: boolean) {
+		const curr = assessmentAnswers[qIdx] ?? [];
+		if (isMulti) {
+			const next = curr.includes(optText)
+				? curr.filter((x) => x !== optText)
+				: [...curr, optText];
+			assessmentAnswers = { ...assessmentAnswers, [qIdx]: next };
+		} else {
+			assessmentAnswers = { ...assessmentAnswers, [qIdx]: [optText] };
+		}
+	}
+
+	async function submitAssessment() {
+		const questions = Array.isArray(lessonContentObj.questions) ? lessonContentObj.questions : [];
+		if (questions.length === 0) return;
+
+		let score = 0;
+		const perQuestion: boolean[] = [];
+		questions.forEach((q: any, idx: number) => {
+			const opts = Array.isArray(q.options) ? q.options : [];
+			const correctSet = opts
+				.filter((o: any) => Boolean(o.is_correct))
+				.map((o: any) => String(o.text ?? ''));
+			const selected = assessmentAnswers[idx] ?? [];
+			const isRight =
+				correctSet.length === selected.length &&
+				correctSet.every((c: string) => selected.includes(c));
+			if (isRight) score += 1;
+			perQuestion.push(isRight);
+		});
+
+		const pct = Math.round((score / questions.length) * 100);
+		const passed = pct >= 70;
+		assessmentResult = { score, total: questions.length, pct, passed, perQuestion };
+
+		if (passed) {
+			await handleMarkComplete(false);
+		} else {
+			notificationStore.showToast(`Scored ${pct}%. You need 70% to pass — review and try again.`, 'info');
+		}
+	}
+
+	// ─── Sequencer Logic ────────────────────────────────────────────────
+	function moveSequencerItem(idx: number, dir: -1 | 1) {
+		const target = idx + dir;
+		if (target < 0 || target >= sequencerItems.length) return;
+		const next = [...sequencerItems];
+		const tmp = next[idx];
+		next[idx] = next[target];
+		next[target] = tmp;
+		sequencerItems = next;
+		sequencerStatus = null;
+	}
+
+	async function checkSequencerOrder() {
+		const expected = Array.isArray(lessonContentObj.items)
+			? lessonContentObj.items.filter((it: any) => String(it?.label || '').trim())
+			: [];
+		const status: Record<string, boolean> = {};
+		let allRight = true;
+		sequencerItems.forEach((it, idx) => {
+			const ok = String(it.id ?? it.label) === String(expected[idx]?.id ?? expected[idx]?.label);
+			status[String(it.id ?? idx)] = ok;
+			if (!ok) allRight = false;
+		});
+		sequencerStatus = status;
+		if (allRight) {
+			await handleMarkComplete(false);
+		} else {
+			notificationStore.showToast('Some items are out of order. Adjust and check again.', 'info');
+		}
+	}
+
+	// ─── Cloze Logic ────────────────────────────────────────────────────
+	function fillClozeWord(word: string) {
+		const blanks = clozeParsed.blanks;
+		if (blanks.length === 0) return;
+		const targetIdx =
+			clozeActiveBlank < blanks.length
+				? clozeActiveBlank
+				: blanks.find((b) => !clozeAnswers[b.index])?.index ?? 0;
+		clozeAnswers = { ...clozeAnswers, [targetIdx]: word };
+		clozeChecked = false;
+		const nextEmpty = blanks.find((b) => b.index > targetIdx && !clozeAnswers[b.index]);
+		if (nextEmpty) clozeActiveBlank = nextEmpty.index;
+	}
+
+	async function checkClozeAnswers() {
+		clozeChecked = true;
+		const allRight = clozeParsed.blanks.every(
+			(b) => (clozeAnswers[b.index] || '').trim().toLowerCase() === b.answer.trim().toLowerCase()
+		);
+		if (allRight) {
+			await handleMarkComplete(false);
+		} else {
+			notificationStore.showToast('Check the highlighted blanks and try again.', 'info');
+		}
+	}
+
+	// ─── Rating & Certificate ───────────────────────────────────────────
+	async function submitRating(stars: number) {
+		selectedRating = stars;
+		ratingSubmitting = true;
+		try {
+			const res = await rate_course(undefined, courseId, stars);
+			if (res.ok) {
+				ratingDone = true;
+				notificationStore.showToast('Thanks for rating this course!', 'success');
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not submit rating.', 'error');
+			}
+		} finally {
+			ratingSubmitting = false;
+		}
+	}
+
+	async function handleCertificate() {
+		if (certLoading) return;
+		certLoading = true;
+		try {
+			const res = await generate_course_certificate(undefined, courseId);
+			if (res.ok) {
+				notificationStore.showToast('Certificate ready!', 'success');
+				await goto(`/courses/${courseId}/stats`);
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Complete all lessons to unlock your certificate.', 'error');
+			}
+		} finally {
+			certLoading = false;
+		}
+	}
+
+	// ─── Discussions Logic ──────────────────────────────────────────────
+	async function loadDiscussions() {
+		discLoading = true;
+		try {
+			const catParam =
+				discCategory === 'all' || discCategory === 'solved' ? undefined : discCategory;
+			const res = await get_course_discussions_api(
+				undefined,
+				courseId,
+				undefined,
+				catParam,
+				discSearch.trim() || undefined,
+				'recent'
+			);
+			if (res.ok) {
+				let list = Array.isArray(res.data)
+					? res.data
+					: Array.isArray(res.data?.discussions)
+						? res.data.discussions
+						: [];
+				if (discCategory === 'solved') {
+					list = list.filter((d: any) => Boolean(d.is_resolved || d.is_solved));
+				}
+				discussions = list;
+			}
+		} finally {
+			discLoading = false;
+		}
+	}
+
+	async function handleCreateTopic() {
+		if (!newTopicTitle.trim() || !newTopicBody.trim() || creatingTopic) return;
+		creatingTopic = true;
+		try {
+			const res = await create_course_discussion_api(
+				undefined,
+				courseId,
+				newTopicTitle.trim(),
+				newTopicBody.trim(),
+				newTopicCategory,
+				activeModule?.id
+			);
+			if (res.ok) {
+				notificationStore.showToast('Topic posted!', 'success');
+				newTopicTitle = '';
+				newTopicBody = '';
+				newTopicOpen = false;
+				await loadDiscussions();
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Failed to post topic.', 'error');
+			}
+		} finally {
+			creatingTopic = false;
+		}
+	}
+
+	async function openThread(disc: any) {
+		activeThread = disc;
+		threadLoading = true;
+		try {
+			const res = await get_discussion_details_api(undefined, disc.id, courseId);
+			if (res.ok && res.data) {
+				activeThread = res.data;
+			}
+		} finally {
+			threadLoading = false;
+		}
+	}
+
+	async function handleSendReply() {
+		if (!activeThread || !replyText.trim() || sendingReply) return;
+		sendingReply = true;
+		try {
+			const res = await create_discussion_reply_api(
+				undefined,
+				activeThread.id,
+				replyText.trim(),
+				courseId
+			);
+			if (res.ok) {
+				replyText = '';
+				await openThread(activeThread);
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not post reply.', 'error');
+			}
+		} finally {
+			sendingReply = false;
+		}
+	}
+
+	async function handleUpvoteThread(discId: string) {
+		const res = await toggle_discussion_upvote_api(undefined, discId);
+		if (res.ok) {
+			await loadDiscussions();
+			if (activeThread?.id === discId) await openThread(activeThread);
+		}
+	}
+
+	async function handleResolveThread(discId: string) {
+		const res = await toggle_resolve_discussion_api(undefined, discId);
+		if (res.ok) {
+			await loadDiscussions();
+			if (activeThread?.id === discId) await openThread(activeThread);
+		}
+	}
+
+	onMount(() => {
+		if (!authSession.isAuthenticated) {
+			void goto(`/login?next=/courses/${courseId}/view`);
+			return;
+		}
+		void loadCurriculum();
+	});
+
+	$effect(() => {
+		if (activeTab === 'discuss' && discussions.length === 0 && !discLoading && courseId) {
+			void loadDiscussions();
+		}
+	});
+</script>
+
+<svelte:head>
+	<title>{courseData?.name || courseData?.title || 'Course Player'} — Nu Age</title>
+</svelte:head>
+
+<div class="flex h-[100dvh] flex-col overflow-hidden bg-[var(--nu-surface)] text-[var(--nu-on-surface)]">
+	<!-- Compact 52px Top Bar -->
+	<header class="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[var(--nu-outline)] bg-[var(--nu-card)] px-2.5 sm:px-4">
+		<div class="flex min-w-0 flex-1 items-center gap-2">
+			<a
+				href="/courses/{courseId}"
+				aria-label="Back to Course Overview"
+				class="nu-tactile flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--nu-outline)] text-[var(--nu-on-surface)] no-underline hover:bg-[var(--nu-surface-container)]"
+			>
+				<ArrowLeft size={16} />
+			</a>
+
+			<button
+				type="button"
+				onclick={() => (mobileSidebarOpen = !mobileSidebarOpen)}
+				aria-label="Toggle Curriculum"
+				class="nu-tactile flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--nu-outline)] text-[var(--nu-on-surface)] lg:hidden"
+			>
+				<Menu size={16} />
+			</button>
+
+			<div class="min-w-0 flex-1">
+				<h1 class="truncate text-[13.5px] font-bold leading-tight">
+					{courseData?.name || courseData?.title || 'Course Player'}
+				</h1>
+				<div class="flex items-center gap-2">
+					<div class="h-1.5 w-20 overflow-hidden rounded-full bg-[var(--nu-surface-container)] sm:w-28">
+						<div
+							class="h-full rounded-full bg-[var(--nu-primary)] transition-all"
+							style="width: {progressPct}%;"
+						></div>
+					</div>
+					<span class="text-[10.5px] font-semibold text-[var(--nu-muted)]">
+						{progressPct}% · {completedCount}/{totalLessons}
+					</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- 3-Tab Switcher (Learn / Practice / Discuss) -->
+		<nav class="hidden items-center gap-1 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-0.5 sm:flex">
+			{#each [
+				{ id: 'learn', label: 'Learn' },
+				{ id: 'practice', label: 'Practice' },
+				{ id: 'discuss', label: 'Discuss' }
+			] as t}
+				<button
+					type="button"
+					onclick={() => (activeTab = t.id as any)}
+					class="nu-tactile rounded-lg px-3 py-1 text-[12px] font-bold transition-colors {activeTab === t.id
+						? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+						: 'text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]'}"
+				>
+					{t.label}
+				</button>
+			{/each}
+		</nav>
+
+		<div class="flex shrink-0 items-center gap-1.5">
+			{#if progressPct === 100}
+				<button
+					type="button"
+					onclick={handleCertificate}
+					disabled={certLoading}
+					class="nu-tactile hidden h-8 items-center gap-1 rounded-lg border border-[var(--nu-primary)] px-2.5 text-[11.5px] font-bold text-[var(--nu-primary)] sm:inline-flex"
+				>
+					<Award size={14} /> Certificate
+				</button>
+			{/if}
+
+			<button
+				type="button"
+				onclick={() => (aiOpen = !aiOpen)}
+				class="nu-tactile inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-bold transition-colors {aiOpen
+					? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+					: 'border border-[var(--nu-outline)] text-[var(--nu-on-surface)] hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)]'}"
+			>
+				<Sparkles size={14} />
+				<span class="hidden sm:inline">Need Help?</span>
+				<span class="sm:hidden">AI</span>
+			</button>
+		</div>
+	</header>
+
+	<!-- Mobile compact tab strip -->
+	<div class="flex border-b border-[var(--nu-outline)] bg-[var(--nu-card)] px-2 py-1 sm:hidden">
+		{#each [
+			{ id: 'learn', label: 'Learn' },
+			{ id: 'practice', label: 'Practice' },
+			{ id: 'discuss', label: 'Discuss' }
+		] as t}
+			<button
+				type="button"
+				onclick={() => (activeTab = t.id as any)}
+				class="flex-1 rounded-lg py-1 text-[11.5px] font-bold {activeTab === t.id
+					? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+					: 'text-[var(--nu-muted)]'}"
+			>
+				{t.label}
+			</button>
+		{/each}
+	</div>
+
+	<!-- Main Workspace Split: Left Sidebar + Center Stage + Right AI Sidebar -->
+	<div class="relative flex min-h-0 flex-1 overflow-hidden">
+		{#if loading}
+			<div class="mx-auto flex w-full max-w-[820px] flex-col gap-3 p-4">
+				<div class="nu-shimmer h-8 w-2/3 rounded-lg"></div>
+				<div class="nu-shimmer aspect-video w-full rounded-xl"></div>
+				<div class="nu-shimmer h-28 w-full rounded-xl"></div>
+			</div>
+		{:else if errorState}
+			<div class="mx-auto w-full max-w-[560px] p-4">
+				<ErrorDiagnosticCard error={errorState} status={errorStatus} onRetry={loadCurriculum} />
+			</div>
+		{:else}
+			<!-- Mobile Curriculum Drawer Backdrop -->
+			{#if mobileSidebarOpen}
+				<button
+					type="button"
+					aria-label="Close curriculum"
+					onclick={() => (mobileSidebarOpen = false)}
+					class="fixed inset-0 z-30 bg-black/50 lg:hidden"
+				></button>
+			{/if}
+
+			<!-- Left Curriculum Sidebar -->
+			{#if activeTab === 'learn'}
+				<aside
+					class="{mobileSidebarOpen
+						? 'fixed inset-y-2 left-2 z-40 flex w-[84vw] max-w-[320px] rounded-2xl border shadow-2xl'
+						: 'hidden'} lg:static lg:z-auto lg:flex lg:w-[300px] lg:shrink-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:shadow-none flex-col overflow-hidden border-[var(--nu-outline)] bg-[var(--nu-card)]"
+				>
+					<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-3.5 py-2.5">
+						<span class="text-[12px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+							Curriculum
+						</span>
+						<button
+							type="button"
+							onclick={() => (mobileSidebarOpen = false)}
+							class="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nu-muted)] lg:hidden"
+						>
+							<X size={16} />
+						</button>
+					</div>
+
+					<div class="flex-1 overflow-y-auto p-2 space-y-1.5">
+						{#each modules as mod, mIdx}
+							{@const isCollapsed = Boolean(collapsedModules[mIdx])}
+							{@const modLessons = mod.lessons ?? []}
+							{@const modDone = modLessons.filter((l: any) => l.is_done).length}
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)]/50 overflow-hidden">
+								<button
+									type="button"
+									onclick={() => (collapsedModules = { ...collapsedModules, [mIdx]: !isCollapsed })}
+									class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-[var(--nu-surface-container)]/60"
+								>
+									<div class="min-w-0 flex-1">
+										<div class="truncate text-[12px] font-bold">
+											{mIdx + 1}. {mod.title || mod.name || `Module ${mIdx + 1}`}
+										</div>
+										<div class="text-[10.5px] text-[var(--nu-muted)]">
+											{modDone}/{modLessons.length} completed
+										</div>
+									</div>
+									<ChevronDown
+										size={14}
+										class="shrink-0 text-[var(--nu-muted)] transition-transform {isCollapsed ? '-rotate-90' : ''}"
+									/>
+								</button>
+
+								{#if !isCollapsed}
+									<div class="border-t border-[var(--nu-outline)] divide-y divide-[var(--nu-outline)]/60">
+										{#each modLessons as les, lIdx}
+											{@const isActive = mIdx === activeModuleIdx && lIdx === activeLessonIdx}
+											{@const isLocked = les.is_unlocked === false}
+											<button
+												type="button"
+												onclick={() => selectLesson(mIdx, lIdx)}
+												class="flex w-full items-start gap-2 px-3 py-2 text-left transition-colors {isActive
+													? 'bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
+													: isLocked
+														? 'opacity-50'
+														: 'hover:bg-[var(--nu-surface-container)]/50'}"
+											>
+												<span class="mt-0.5 shrink-0">
+													{#if les.is_done}
+														<CheckCircle2 size={14} class="text-emerald-500" />
+													{:else if isLocked}
+														<Lock size={13} class="text-[var(--nu-muted)]" />
+													{:else if isActive}
+														<PlayCircle size={14} class="text-[var(--nu-primary)]" />
+													{:else}
+														<Circle size={13} class="text-[var(--nu-muted)]" />
+													{/if}
+												</span>
+												<div class="min-w-0 flex-1">
+													<div class="line-clamp-2 text-[12px] font-semibold leading-snug">
+														{les.title || les.name || `Lesson ${lIdx + 1}`}
+													</div>
+													{#if !les.is_done}
+														<span class="mt-0.5 inline-block text-[9.5px] font-bold uppercase tracking-wide text-[var(--nu-muted)]">
+															{getLessonTypeLabel(les.type || 'text')}
+														</span>
+													{/if}
+												</div>
+											</button>
+										{/each}
+									</div>
+								{/if}
+							</div>
+						{/each}
+					</div>
+				</aside>
+			{/if}
+
+			<!-- Center Stage -->
+			<main class="min-w-0 flex-1 overflow-y-auto">
+				{#if activeTab === 'learn'}
+					<div class="mx-auto max-w-[820px] space-y-4 px-3.5 py-4 sm:px-6 sm:py-5">
+						{#if !activeLesson}
+							<div class="nu-card p-6 text-center">
+								<p class="text-[13.5px] font-semibold">No lessons available in this course yet.</p>
+							</div>
+						{:else}
+							<!-- Lesson Header -->
+							<div class="space-y-1.5">
+								<div class="flex flex-wrap items-center gap-2">
+									<span
+										class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wider"
+										style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent); color: var(--nu-primary);"
+									>
+										{#if lessonType === 'video'}
+											<PlayCircle size={12} />
+										{:else if lessonType === 'audio'}
+											<Headphones size={12} />
+										{:else if lessonType === 'document'}
+											<FileText size={12} />
+										{:else if lessonType === 'cards'}
+											<Layers size={12} />
+										{:else if lessonType === 'assessment'}
+											<HelpCircle size={12} />
+										{:else if lessonType === 'scenario'}
+											<GitBranch size={12} />
+										{:else if lessonType === 'sequencer'}
+											<ListOrdered size={12} />
+										{:else if lessonType === 'cloze'}
+											<PenLine size={12} />
+										{:else if lessonType === 'code_lab'}
+											<Code2 size={12} />
+										{:else}
+											<BookOpen size={12} />
+										{/if}
+										{getLessonTypeLabel(lessonType)}
+									</span>
+									{#if activeLesson.is_done}
+										<span class="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+											<CheckCircle2 size={11} /> Completed
+										</span>
+									{/if}
+								</div>
+								<h2 class="text-[18px] font-extrabold leading-snug sm:text-[21px]">
+									{activeLesson.title || activeLesson.name}
+								</h2>
+							</div>
+
+							<!-- 1. VIDEO BLOCK -->
+							{#if lessonContentObj.video_url || lessonContentObj.video}
+								<AdaptiveVideoPlayer
+									src={String(lessonContentObj.video_url || lessonContentObj.video)}
+									title={activeLesson.title || 'Lesson Video'}
+									onEnded={() => {
+										if (!activeLesson.is_done) void handleMarkComplete(false);
+									}}
+								/>
+							{/if}
+
+							<!-- 2. AUDIO BLOCK -->
+							{#if lessonContentObj.audio_path || lessonContentObj.audio_url}
+								<LessonAudioPlayer
+									src={String(lessonContentObj.audio_path || lessonContentObj.audio_url)}
+									title={activeLesson.title || 'Audio Lesson'}
+								/>
+							{/if}
+
+							<!-- 3. DOCUMENT BLOCK -->
+							{#if lessonContentObj.document_url || lessonContentObj.file_url || lessonContentObj.pdf_url}
+								{@const docUrl = String(
+									lessonContentObj.document_url ||
+										lessonContentObj.file_url ||
+										lessonContentObj.pdf_url
+								)}
+								<div class="nu-card flex flex-wrap items-center justify-between gap-3 p-4">
+									<div class="flex min-w-0 items-center gap-3">
+										<div
+											class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--nu-primary)]"
+											style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent);"
+										>
+											<FileText size={20} />
+										</div>
+										<div class="min-w-0">
+											<div class="truncate text-[13.5px] font-bold">Lesson Document / Handout</div>
+											<div class="truncate text-[11.5px] text-[var(--nu-muted)]">
+												Open or download PDF & study resource
+											</div>
+										</div>
+									</div>
+									<a
+										href={docUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="nu-btn-primary nu-tactile h-9 px-3.5 text-[12px] no-underline"
+									>
+										<ExternalLink size={14} /> Open Document
+									</a>
+								</div>
+							{/if}
+
+							<!-- 4. READING / ACCOMPANYING NOTES BLOCK -->
+							{#if (lessonContentObj.text && lessonType !== 'cloze') || lessonContentObj.accompanying_text}
+								{@const mdRaw = String(
+									lessonContentObj.accompanying_text || lessonContentObj.text || ''
+								)}
+								<article class="nu-card nu-prose p-4 sm:p-5">
+									{@html renderMarkdown(mdRaw)}
+								</article>
+							{/if}
+
+							<!-- 5. FLASHCARDS DECK -->
+							{#if Array.isArray(lessonContentObj.cards) && lessonContentObj.cards.length > 0}
+								{@const cards = lessonContentObj.cards}
+								{@const currCard = cards[cardIdx] ?? cards[0]}
+								{@const frontText =
+									typeof currCard === 'string'
+										? currCard
+										: currCard.front || currCard.question || currCard.text || currCard.content || ''}
+								{@const backText =
+									typeof currCard === 'object' ? currCard.back || currCard.answer || '' : ''}
+								<div class="nu-card space-y-3 p-4">
+									<div class="flex items-center justify-between">
+										<span
+											class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+											style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent); color: var(--nu-primary);"
+										>
+											Card {cardIdx + 1} of {cards.length}
+										</span>
+										{#if backText}
+											<button
+												type="button"
+												onclick={() => (cardFlipped = !cardFlipped)}
+												class="text-[11.5px] font-bold text-[var(--nu-primary)] hover:underline"
+											>
+												{cardFlipped ? 'Show Front' : 'Flip Card'}
+											</button>
+										{/if}
+									</div>
+
+									<div class="h-1 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+										<div
+											class="h-full bg-[var(--nu-primary)] transition-all"
+											style="width: {((cardIdx + 1) / cards.length) * 100}%;"
+										></div>
+									</div>
+
+									<button
+										type="button"
+										onclick={() => {
+											if (backText) cardFlipped = !cardFlipped;
+										}}
+										class="flex min-h-[160px] w-full flex-col items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-5 text-center transition-colors hover:border-[var(--nu-primary)]/50"
+									>
+										<div class="nu-prose text-[14px]">
+											{@html renderMarkdown(cardFlipped && backText ? String(backText) : String(frontText))}
+										</div>
+										{#if backText}
+											<span class="mt-3 text-[10.5px] font-semibold text-[var(--nu-muted)]">
+												{cardFlipped ? 'Answer' : 'Tap card to reveal answer'}
+											</span>
+										{/if}
+									</button>
+
+									<div class="flex items-center justify-between gap-2">
+										<button
+											type="button"
+											disabled={cardIdx === 0}
+											onclick={() => {
+												cardIdx = Math.max(0, cardIdx - 1);
+												cardFlipped = false;
+											}}
+											class="nu-btn-outline h-9 px-3 text-[12px] disabled:opacity-40"
+										>
+											<ChevronLeft size={14} /> Prev Card
+										</button>
+										<button
+											type="button"
+											disabled={cardIdx >= cards.length - 1}
+											onclick={() => {
+												cardIdx = Math.min(cards.length - 1, cardIdx + 1);
+												cardFlipped = false;
+											}}
+											class="nu-btn-primary h-9 px-3 text-[12px] disabled:opacity-40"
+										>
+											Next Card <ChevronRight size={14} />
+										</button>
+									</div>
+								</div>
+							{/if}
+
+							<!-- 6. ASSESSMENT (MCQ) -->
+							{#if lessonType === 'assessment'}
+								{@const questions = Array.isArray(lessonContentObj.questions)
+									? lessonContentObj.questions
+									: []}
+								<div class="space-y-3">
+									{#each questions as q, qIdx}
+										{@const opts = Array.isArray(q.options) ? q.options : []}
+										{@const isMulti = opts.filter((o: any) => o.is_correct).length > 1}
+										{@const selected = assessmentAnswers[qIdx] ?? []}
+										{@const qRight = assessmentResult?.perQuestion?.[qIdx]}
+										<div
+											class="nu-card space-y-2.5 p-4 {qRight === true
+												? 'border-emerald-500/60'
+												: qRight === false
+													? 'border-red-500/60'
+													: ''}"
+										>
+											<div class="flex items-center justify-between gap-2">
+												<span class="text-[11px] font-bold text-[var(--nu-muted)]">
+													Question {qIdx + 1} of {questions.length}
+												</span>
+												<span
+													class="rounded px-2 py-0.5 text-[9.5px] font-extrabold"
+													style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent); color: var(--nu-primary);"
+												>
+													{isMulti ? 'MULTIPLE CHOICE' : 'SINGLE CHOICE'}
+												</span>
+											</div>
+											<div class="nu-prose text-[14px] font-semibold">
+												{@html renderMarkdown(String(q.text || ''))}
+											</div>
+											<div class="space-y-1.5">
+												{#each opts as opt}
+													{@const optText = String(opt.text ?? '')}
+													{@const isSel = selected.includes(optText)}
+													<button
+														type="button"
+														onclick={() => toggleAssessmentOption(qIdx, optText, isMulti)}
+														class="flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-[13px] transition-colors {isSel
+															? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/10 font-semibold'
+															: 'border-[var(--nu-outline)] hover:bg-[var(--nu-surface-container)]/50'}"
+													>
+														<span
+															class="flex h-4 w-4 shrink-0 items-center justify-center border {isMulti
+																? 'rounded'
+																: 'rounded-full'} {isSel
+																? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+																: 'border-[var(--nu-muted)]'}"
+														>
+															{#if isSel}
+																<Check size={11} />
+															{/if}
+														</span>
+														<span class="flex-1">{optText}</span>
+													</button>
+												{/each}
+											</div>
+										</div>
+									{/each}
+
+									{#if assessmentResult}
+										<div
+											class="nu-card flex items-center justify-between gap-3 p-3.5 {assessmentResult.passed
+												? 'border-emerald-500/50 bg-emerald-500/10'
+												: 'border-amber-500/50 bg-amber-500/10'}"
+										>
+											<div class="text-[13px] font-bold">
+												{assessmentResult.passed ? 'Assessment Passed!' : 'Keep Practicing'} —
+												{assessmentResult.score}/{assessmentResult.total} ({assessmentResult.pct}%)
+											</div>
+											{#if !assessmentResult.passed}
+												<button
+													type="button"
+													onclick={() => {
+														assessmentResult = null;
+														assessmentAnswers = {};
+													}}
+													class="nu-btn-outline h-8 px-3 text-[11.5px]"
+												>
+													<RotateCcw size={13} /> Retry
+												</button>
+											{/if}
+										</div>
+									{/if}
+
+									{#if questions.length > 0}
+										<button
+											type="button"
+											onclick={submitAssessment}
+											class="nu-btn-primary nu-tactile h-10 w-full text-[13px] sm:w-auto sm:px-6"
+										>
+											Submit Assessment
+										</button>
+									{/if}
+								</div>
+							{/if}
+
+							<!-- 7. SCENARIO (DECISION BRANCHING) -->
+							{#if lessonType === 'scenario'}
+								{@const choices = Array.isArray(lessonContentObj.choices) ? lessonContentObj.choices : []}
+								<div class="nu-card space-y-3 p-4">
+									{#if lessonContentObj.scenario}
+										<div class="nu-prose text-[14px]">
+											{@html renderMarkdown(String(lessonContentObj.scenario))}
+										</div>
+									{/if}
+									<div class="space-y-2">
+										{#each choices as ch, cIdx}
+											{@const isSel = scenarioChoiceIdx === cIdx}
+											<button
+												type="button"
+												onclick={() => (scenarioChoiceIdx = cIdx)}
+												class="w-full rounded-xl border px-3.5 py-2.5 text-left text-[13px] font-semibold transition-colors {isSel
+													? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+													: 'border-[var(--nu-outline)] hover:border-[var(--nu-primary)]'}"
+											>
+												{ch.label || ch.text || ch.choice || `Option ${cIdx + 1}`}
+											</button>
+										{/each}
+									</div>
+									{#if scenarioChoiceIdx !== null && choices[scenarioChoiceIdx]}
+										{@const chosen = choices[scenarioChoiceIdx]}
+										<div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-1.5">
+											<div class="text-[12.5px] font-bold text-amber-600 dark:text-amber-400">
+												Scenario Outcome & Analysis
+											</div>
+											<div class="nu-prose text-[13px]">
+												{@html renderMarkdown(
+													String(chosen.outcome || chosen.consequence || chosen.feedback || 'Choice recorded.')
+												)}
+											</div>
+										</div>
+									{/if}
+								</div>
+							{/if}
+
+							<!-- 8. STEPPER / WALKTHROUGH -->
+							{#if lessonType === 'stepper' || lessonType === 'steps'}
+								{@const steps = (Array.isArray(lessonContentObj.steps) ? lessonContentObj.steps : []).filter(
+									(s: any) => String(s.headline || '').trim() || String(s.content || '').trim()
+								)}
+								{#if steps.length > 0}
+									{@const currStep = steps[stepIdx] ?? steps[0]}
+									<div class="nu-card space-y-3 p-4">
+										{#if lessonContentObj.title}
+											<h3 class="text-[16px] font-bold">{lessonContentObj.title}</h3>
+										{/if}
+										{#if lessonContentObj.intro}
+											<div class="nu-prose text-[13px] text-[var(--nu-muted)]">
+												{@html renderMarkdown(String(lessonContentObj.intro))}
+											</div>
+										{/if}
+										<div class="flex items-center justify-between text-[11.5px] font-bold text-[var(--nu-primary)]">
+											<span>Step {stepIdx + 1} of {steps.length}</span>
+										</div>
+										<div class="h-1 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+											<div
+												class="h-full bg-[var(--nu-primary)] transition-all"
+												style="width: {((stepIdx + 1) / steps.length) * 100}%;"
+											></div>
+										</div>
+										<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 space-y-2">
+											{#if currStep.headline}
+												<div class="text-[14.5px] font-bold">{currStep.headline}</div>
+											{/if}
+											<div class="nu-prose text-[13.5px]">
+												{@html renderMarkdown(String(currStep.content || ''))}
+											</div>
+										</div>
+										<div class="flex items-center justify-between">
+											<button
+												type="button"
+												disabled={stepIdx === 0}
+												onclick={() => (stepIdx = Math.max(0, stepIdx - 1))}
+												class="nu-btn-outline h-9 px-3 text-[12px] disabled:opacity-40"
+											>
+												<ChevronLeft size={14} /> Prev Step
+											</button>
+											<button
+												type="button"
+												disabled={stepIdx >= steps.length - 1}
+												onclick={() => (stepIdx = Math.min(steps.length - 1, stepIdx + 1))}
+												class="nu-btn-primary h-9 px-3 text-[12px] disabled:opacity-40"
+											>
+												Next Step <ChevronRight size={14} />
+											</button>
+										</div>
+									</div>
+								{/if}
+							{/if}
+
+							<!-- 9. SEQUENCER (ORDER MATCH) -->
+							{#if lessonType === 'sequencer'}
+								<div class="nu-card space-y-3 p-4">
+									{#if lessonContentObj.prompt}
+										<p class="text-[13.5px] font-semibold">{lessonContentObj.prompt}</p>
+									{/if}
+									<div class="space-y-2">
+										{#each sequencerItems as it, idx}
+											{@const st = sequencerStatus?.[String(it.id ?? idx)]}
+											<div
+												class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 {st === true
+													? 'border-emerald-500 bg-emerald-500/10'
+													: st === false
+														? 'border-red-500 bg-red-500/10'
+														: 'border-[var(--nu-outline)] bg-[var(--nu-surface)]'}"
+											>
+												<div class="flex min-w-0 items-center gap-2.5">
+													<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--nu-surface-container)] text-[11px] font-bold">
+														{idx + 1}
+													</span>
+													<span class="text-[13px] font-medium">{it.label}</span>
+												</div>
+												<div class="flex shrink-0 items-center gap-1">
+													<button
+														type="button"
+														disabled={idx === 0}
+														onclick={() => moveSequencerItem(idx, -1)}
+														aria-label="Move up"
+														class="nu-btn-outline h-7 w-7 p-0 disabled:opacity-30"
+													>
+														<ArrowUp size={13} />
+													</button>
+													<button
+														type="button"
+														disabled={idx === sequencerItems.length - 1}
+														onclick={() => moveSequencerItem(idx, 1)}
+														aria-label="Move down"
+														class="nu-btn-outline h-7 w-7 p-0 disabled:opacity-30"
+													>
+														<ArrowDown size={13} />
+													</button>
+												</div>
+											</div>
+										{/each}
+									</div>
+									<button
+										type="button"
+										onclick={checkSequencerOrder}
+										class="nu-btn-primary nu-tactile h-9 px-4 text-[12.5px]"
+									>
+										Check Order
+									</button>
+								</div>
+							{/if}
+
+							<!-- 10. CLOZE (FILL IN BLANKS) -->
+							{#if lessonType === 'cloze'}
+								<div class="nu-card space-y-3 p-4">
+									<div class="leading-8 text-[14px]">
+										{#each clozeParsed.segments as seg}
+											{#if seg.type === 'text'}
+												<span>{seg.value}</span>
+											{:else if seg.index !== undefined}
+												{@const val = clozeAnswers[seg.index] || ''}
+												{@const isRight =
+													clozeChecked &&
+													val.trim().toLowerCase() === String(seg.answer || '').trim().toLowerCase()}
+												<button
+													type="button"
+													onclick={() => {
+														if (val) {
+															const next = { ...clozeAnswers };
+															delete next[seg.index!];
+															clozeAnswers = next;
+															clozeChecked = false;
+														}
+														clozeActiveBlank = seg.index!;
+													}}
+													class="mx-1 inline-flex min-w-[78px] items-center justify-center rounded-md border px-2 py-0.5 text-[13px] font-bold transition-colors {clozeChecked
+														? isRight
+															? 'border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+															: 'border-red-500 bg-red-500/15 text-red-600 dark:text-red-400'
+														: clozeActiveBlank === seg.index
+															? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
+															: 'border-[var(--nu-outline)] bg-[var(--nu-surface)]'}"
+												>
+													{val || `____`}
+												</button>
+											{/if}
+										{/each}
+									</div>
+
+									{#if clozeParsed.words.length > 0}
+										<div class="flex flex-wrap gap-1.5 border-t border-[var(--nu-outline)] pt-3">
+											{#each clozeParsed.words as word}
+												<button
+													type="button"
+													onclick={() => fillClozeWord(word)}
+													class="nu-tactile rounded-full border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-1 text-[12px] font-semibold hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)]"
+												>
+													{word}
+												</button>
+											{/each}
+										</div>
+									{/if}
+
+									<div class="flex items-center gap-2">
+										<button
+											type="button"
+											onclick={checkClozeAnswers}
+											class="nu-btn-primary nu-tactile h-9 px-4 text-[12.5px]"
+										>
+											Check Answers
+										</button>
+										<button
+											type="button"
+											onclick={() => {
+												clozeAnswers = {};
+												clozeChecked = false;
+												clozeActiveBlank = 0;
+											}}
+											class="nu-btn-outline h-9 px-3 text-[12px]"
+										>
+											Reset
+										</button>
+									</div>
+
+									{#if clozeChecked && lessonContentObj.explanation}
+										<div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-[13px]">
+											<div class="mb-1 font-bold text-emerald-600 dark:text-emerald-400">
+												Pedagogical Summary
+											</div>
+											<div class="nu-prose">{@html renderMarkdown(String(lessonContentObj.explanation))}</div>
+										</div>
+									{/if}
+								</div>
+							{/if}
+
+							<!-- 11. CODE LAB -->
+							{#if lessonType === 'code_lab'}
+								<div class="space-y-3">
+									{#if lessonContentObj.instructions}
+										<div class="nu-card nu-prose p-4 text-[13.5px]">
+											{@html renderMarkdown(String(lessonContentObj.instructions))}
+										</div>
+									{/if}
+									<CodingPlayground
+										initialLanguage={String(lessonContentObj.language || 'python')}
+										initialCode={String(lessonContentObj.starter_code || '')}
+										expectedOutput={String(
+											lessonContentObj.test_cases?.[0]?.expected_output ||
+												lessonContentObj.expected_output ||
+												''
+										)}
+										lockLanguage={Boolean(lessonContentObj.language)}
+										onPassed={() => void handleMarkComplete(false)}
+									/>
+								</div>
+							{/if}
+
+							<!-- Bottom Lesson Navigation & Complete Bar -->
+							<div class="flex flex-col gap-2 border-t border-[var(--nu-outline)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+								<button
+									type="button"
+									disabled={!prevEntry}
+									onclick={() => prevEntry && selectLesson(prevEntry.mIdx, prevEntry.lIdx)}
+									class="nu-btn-outline nu-tactile h-10 px-4 text-[12.5px] disabled:opacity-40"
+								>
+									<ChevronLeft size={15} /> Previous
+								</button>
+
+								<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+									{#if !activeLesson.is_done}
+										<button
+											type="button"
+											disabled={completing}
+											onclick={() => handleMarkComplete(true)}
+											class="nu-btn-primary nu-tactile h-10 px-5 text-[12.5px] disabled:opacity-60"
+										>
+											{#if completing}
+												Saving...
+											{:else}
+												<CheckCircle2 size={15} /> Mark Complete {nextEntry ? '& Next' : ''}
+											{/if}
+										</button>
+									{:else if nextEntry}
+										<button
+											type="button"
+											onclick={() => nextEntry && selectLesson(nextEntry.mIdx, nextEntry.lIdx)}
+											class="nu-btn-primary nu-tactile h-10 px-5 text-[12.5px]"
+										>
+											Next Lesson <ChevronRight size={15} />
+										</button>
+									{/if}
+								</div>
+							</div>
+
+							<!-- 100% Course Completion Rating & Certificate Card -->
+							{#if progressPct === 100}
+								<div class="nu-card space-y-3 border-[var(--nu-primary)]/40 p-4">
+									<div class="flex flex-wrap items-center justify-between gap-3">
+										<div>
+											<div class="text-[14px] font-extrabold text-[var(--nu-primary)]">
+												Course Completed!
+											</div>
+											<p class="text-[12px] text-[var(--nu-muted)]">
+												Rate this course and claim your verified Nu Age certificate.
+											</p>
+										</div>
+										<button
+											type="button"
+											onclick={handleCertificate}
+											disabled={certLoading}
+											class="nu-btn-primary nu-tactile h-9 px-4 text-[12px]"
+										>
+											<Award size={14} /> {certLoading ? 'Generating...' : 'View Certificate'}
+										</button>
+									</div>
+
+									<div class="flex items-center gap-1.5">
+										<span class="mr-1 text-[12px] font-semibold text-[var(--nu-muted)]">
+											{ratingDone ? 'Your rating:' : 'Rate course:'}
+										</span>
+										{#each [1, 2, 3, 4, 5] as s}
+											<button
+												type="button"
+												disabled={ratingSubmitting}
+												onclick={() => submitRating(s)}
+												aria-label="Rate {s} stars"
+												class="nu-tactile p-1 {s <= selectedRating ? 'text-amber-400' : 'text-[var(--nu-muted)]'}"
+											>
+												<Star size={18} fill={s <= selectedRating ? 'currentColor' : 'none'} />
+											</button>
+										{/each}
+									</div>
+								</div>
+							{/if}
+						{/if}
+					</div>
+				{:else if activeTab === 'practice'}
+					<!-- PRACTICE TAB -->
+					<div class="mx-auto max-w-[820px] space-y-3 px-3.5 py-4 sm:px-6 sm:py-5">
+						<h2 class="text-[16px] font-extrabold">Practice & Interactive Drills</h2>
+						{#if practiceLessons.length === 0}
+							<div class="nu-card p-6 text-center space-y-2">
+								<AlertCircle size={24} class="mx-auto text-[var(--nu-muted)]" />
+								<div class="text-[13.5px] font-bold">No interactive drills in this course</div>
+								<p class="text-[12px] text-[var(--nu-muted)]">
+									Continue learning in the Learn tab or use Nu-AI Tutor to quiz yourself.
+								</p>
+							</div>
+						{:else}
+							<div class="grid gap-2.5 sm:grid-cols-2">
+								{#each practiceLessons as item}
+									<button
+										type="button"
+										onclick={() => selectLesson(item.mIdx, item.lIdx)}
+										class="nu-card nu-tactile flex items-center justify-between gap-3 p-3.5 text-left hover:border-[var(--nu-primary)]"
+									>
+										<div class="min-w-0">
+											<span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">
+												{getLessonTypeLabel(item.lesson.type || '')}
+											</span>
+											<div class="truncate text-[13.5px] font-bold">{item.lesson.title}</div>
+											<div class="truncate text-[11px] text-[var(--nu-muted)]">
+												{item.module.title || item.module.name}
+											</div>
+										</div>
+										{#if item.lesson.is_done}
+											<CheckCircle2 size={18} class="shrink-0 text-emerald-500" />
+										{:else}
+											<ChevronRight size={16} class="shrink-0 text-[var(--nu-muted)]" />
+										{/if}
+									</button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{:else}
+					<!-- DISCUSS TAB -->
+					<div class="mx-auto max-w-[820px] space-y-3.5 px-3.5 py-4 sm:px-6 sm:py-5">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<h2 class="text-[16px] font-extrabold">Course Discussions</h2>
+							<button
+								type="button"
+								onclick={() => (newTopicOpen = !newTopicOpen)}
+								class="nu-btn-primary nu-tactile h-8 px-3 text-[12px]"
+							>
+								<Plus size={14} /> {newTopicOpen ? 'Cancel' : 'New Topic'}
+							</button>
+						</div>
+
+						<!-- New Topic Composer -->
+						{#if newTopicOpen}
+							<div class="nu-card space-y-2.5 p-3.5">
+								<div class="grid gap-2 sm:grid-cols-[1fr_140px]">
+									<input
+										type="text"
+										bind:value={newTopicTitle}
+										placeholder="Topic title..."
+										class="nu-input h-9 text-[13px]"
+									/>
+									<select bind:value={newTopicCategory} class="nu-input h-9 text-[12.5px]">
+										<option value="question">Question</option>
+										<option value="general">General</option>
+										<option value="resource">Resource</option>
+									</select>
+								</div>
+								<textarea
+									bind:value={newTopicBody}
+									rows="3"
+									placeholder="Describe your question or share insights..."
+									class="nu-input text-[13px]"
+								></textarea>
+								<div class="flex justify-end">
+									<button
+										type="button"
+										disabled={creatingTopic || !newTopicTitle.trim() || !newTopicBody.trim()}
+										onclick={handleCreateTopic}
+										class="nu-btn-primary nu-tactile h-9 px-4 text-[12px] disabled:opacity-50"
+									>
+										{creatingTopic ? 'Posting...' : 'Publish Topic'}
+									</button>
+								</div>
+							</div>
+						{/if}
+
+						<!-- Filter & Search -->
+						<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+							<div class="flex flex-wrap gap-1.5">
+								{#each [
+									{ id: 'all', label: 'All' },
+									{ id: 'question', label: 'Questions' },
+									{ id: 'general', label: 'General' },
+									{ id: 'resource', label: 'Resources' },
+									{ id: 'solved', label: 'Solved' }
+								] as cat}
+									<button
+										type="button"
+										onclick={() => {
+											discCategory = cat.id as any;
+											void loadDiscussions();
+										}}
+										class="rounded-full px-3 py-1 text-[11.5px] font-bold transition-colors {discCategory === cat.id
+											? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+											: 'border border-[var(--nu-outline)] text-[var(--nu-muted)]'}"
+									>
+										{cat.label}
+									</button>
+								{/each}
+							</div>
+
+							<form
+								onsubmit={(e) => {
+									e.preventDefault();
+									void loadDiscussions();
+								}}
+								class="relative w-full sm:w-56"
+							>
+								<Search size={14} class="pointer-events-none absolute top-2.5 left-3 text-[var(--nu-muted)]" />
+								<input
+									type="text"
+									bind:value={discSearch}
+									placeholder="Search discussions..."
+									class="nu-input h-9 pl-8 text-[12.5px]"
+								/>
+							</form>
+						</div>
+
+						{#if activeThread}
+							<!-- Thread Detail View -->
+							<div class="nu-card space-y-3 p-4">
+								<button
+									type="button"
+									onclick={() => (activeThread = null)}
+									class="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--nu-primary)] hover:underline"
+								>
+									<ArrowLeft size={13} /> Back to topics
+								</button>
+
+								<div class="space-y-1">
+									<div class="flex items-start justify-between gap-2">
+										<h3 class="text-[15px] font-extrabold">{activeThread.title}</h3>
+										{#if activeThread.is_resolved || activeThread.is_solved}
+											<span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+												Solved
+											</span>
+										{/if}
+									</div>
+									<p class="whitespace-pre-wrap text-[13px] leading-relaxed">
+										{activeThread.content}
+									</p>
+								</div>
+
+								<div class="flex items-center gap-2 border-t border-[var(--nu-outline)] pt-2.5">
+									<button
+										type="button"
+										onclick={() => handleUpvoteThread(activeThread.id)}
+										class="nu-btn-outline h-7 px-2.5 text-[11px]"
+									>
+										<ThumbsUp size={12} /> {activeThread.upvotes ?? 0}
+									</button>
+									<button
+										type="button"
+										onclick={() => handleResolveThread(activeThread.id)}
+										class="nu-btn-outline h-7 px-2.5 text-[11px]"
+									>
+										<CheckCircle2 size={12} /> {activeThread.is_resolved ? 'Unmark Solved' : 'Mark Solved'}
+									</button>
+								</div>
+
+								<div class="space-y-2 border-t border-[var(--nu-outline)] pt-3">
+									<div class="text-[12px] font-bold text-[var(--nu-muted)]">
+										Replies ({activeThread.replies?.length ?? 0})
+									</div>
+									{#if threadLoading}
+										<div class="nu-shimmer h-14 rounded-lg"></div>
+									{:else}
+										{#each activeThread.replies ?? [] as rep}
+											<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 space-y-1">
+												<div class="flex items-center justify-between text-[11px] text-[var(--nu-muted)]">
+													<span class="font-bold text-[var(--nu-on-surface)]">
+														{rep.author_name || rep.username || 'Learner'}
+													</span>
+													{#if rep.is_endorsed}
+														<span class="font-bold text-emerald-500">Verified Answer</span>
+													{/if}
+												</div>
+												<p class="whitespace-pre-wrap text-[12.5px]">{rep.content}</p>
+											</div>
+										{/each}
+									{/if}
+
+									<form
+										onsubmit={(e) => {
+											e.preventDefault();
+											void handleSendReply();
+										}}
+										class="flex items-center gap-2 pt-1"
+									>
+										<input
+											type="text"
+											bind:value={replyText}
+											placeholder="Write a reply..."
+											class="nu-input h-9 flex-1 text-[12.5px]"
+										/>
+										<button
+											type="submit"
+											disabled={sendingReply || !replyText.trim()}
+											class="nu-btn-primary h-9 px-3 text-[12px] disabled:opacity-50"
+										>
+											<Send size={13} />
+										</button>
+									</form>
+								</div>
+							</div>
+						{:else if discLoading}
+							<div class="space-y-2">
+								<div class="nu-shimmer h-16 rounded-xl"></div>
+								<div class="nu-shimmer h-16 rounded-xl"></div>
+							</div>
+						{:else if discussions.length === 0}
+							<!-- Category-cognizant zero state per GEMINI.md -->
+							<div class="nu-card p-6 text-center space-y-2">
+								<MessageSquare size={24} class="mx-auto text-[var(--nu-muted)]" />
+								<div class="text-[13.5px] font-bold">
+									{#if discCategory === 'solved'}
+										No solved discussions yet
+									{:else if discSearch.trim()}
+										No discussions match "{discSearch.trim()}"
+									{:else}
+										No {discCategory === 'all' ? '' : discCategory} topics yet
+									{/if}
+								</div>
+								<p class="text-[12px] text-[var(--nu-muted)]">
+									{#if discCategory === 'solved'}
+										Threads marked as solved by learners or instructors will appear here.
+									{:else if discSearch.trim()}
+										Try a different keyword or clear the search filter.
+									{:else}
+										Start a conversation with classmates and instructors.
+									{/if}
+								</p>
+							</div>
+						{:else}
+							<div class="space-y-2">
+								{#each discussions as d}
+									<button
+										type="button"
+										onclick={() => openThread(d)}
+										class="nu-card nu-tactile flex w-full items-start justify-between gap-3 p-3.5 text-left hover:border-[var(--nu-primary)]"
+									>
+										<div class="min-w-0 flex-1 space-y-1">
+											<div class="flex items-center gap-2">
+												<span class="truncate text-[13.5px] font-bold">{d.title}</span>
+												{#if d.is_resolved || d.is_solved}
+													<span class="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-emerald-600 dark:text-emerald-400">
+														Solved
+													</span>
+												{/if}
+											</div>
+											<p class="line-clamp-2 text-[12px] text-[var(--nu-muted)]">{d.content}</p>
+										</div>
+										<div class="flex shrink-0 items-center gap-2 text-[11px] text-[var(--nu-muted)]">
+											<span class="inline-flex items-center gap-1">
+												<ThumbsUp size={12} /> {d.upvotes ?? 0}
+											</span>
+											<span class="inline-flex items-center gap-1">
+												<MessageSquare size={12} /> {d.reply_count ?? d.replies?.length ?? 0}
+											</span>
+										</div>
+									</button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{/if}
+			</main>
+
+			<!-- Right Docked AI Tutor Sidebar (360px on Desktop / Clamped Bottom Sheet on Mobile) -->
+			<AiTutorSidebar
+				open={aiOpen}
+				courseTitle={courseData?.name || courseData?.title || 'Course'}
+				moduleTitle={activeModule?.title || activeModule?.name || 'Module'}
+				lessonTitle={activeLesson?.title || activeLesson?.name || 'Lesson'}
+				lessonContent={aiContextText}
+				isAssessment={lessonType === 'assessment'}
+				onClose={() => (aiOpen = false)}
+			/>
+		{/if}
+	</div>
+</div>
+
+<style>
+	:global(.nu-prose h1),
+	:global(.nu-prose h2),
+	:global(.nu-prose h3) {
+		font-weight: 800;
+		margin-top: 1rem;
+		margin-bottom: 0.4rem;
+		line-height: 1.3;
+	}
+	:global(.nu-prose h2) {
+		font-size: 1.05rem;
+	}
+	:global(.nu-prose h3) {
+		font-size: 0.95rem;
+	}
+	:global(.nu-prose p) {
+		margin-bottom: 0.65rem;
+		line-height: 1.65;
+		font-size: 13.5px;
+	}
+	:global(.nu-prose p:last-child) {
+		margin-bottom: 0;
+	}
+	:global(.nu-prose ul),
+	:global(.nu-prose ol) {
+		margin-bottom: 0.65rem;
+		padding-left: 1.25rem;
+		font-size: 13.5px;
+		line-height: 1.6;
+	}
+	:global(.nu-prose ul) {
+		list-style-type: disc;
+	}
+	:global(.nu-prose ol) {
+		list-style-type: decimal;
+	}
+	:global(.nu-prose pre) {
+		overflow-x: auto;
+		border-radius: 0.625rem;
+		background: #0d1117;
+		color: #e6edf3;
+		padding: 0.75rem 1rem;
+		margin: 0.65rem 0;
+		font-size: 12.5px;
+	}
+	:global(.nu-prose code) {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.88em;
+		border-radius: 0.25rem;
+		padding: 0.1rem 0.3rem;
+		background: color-mix(in srgb, var(--nu-on-surface) 8%, transparent);
+	}
+	:global(.nu-prose pre code) {
+		background: transparent;
+		padding: 0;
+	}
+	:global(.nu-prose blockquote) {
+		border-left: 3px solid var(--nu-primary);
+		background: color-mix(in srgb, var(--nu-primary) 7%, transparent);
+		padding: 0.6rem 0.85rem;
+		border-radius: 0 0.5rem 0.5rem 0;
+		margin: 0.65rem 0;
+	}
+	:global(.nu-prose table) {
+		width: 100%;
+		border-collapse: collapse;
+		margin: 0.75rem 0;
+		font-size: 12.5px;
+	}
+	:global(.nu-prose th),
+	:global(.nu-prose td) {
+		border: 1px solid var(--nu-outline);
+		padding: 0.45rem 0.65rem;
+		text-align: left;
+	}
+	:global(.nu-prose th) {
+		background: var(--nu-surface-container);
+		font-weight: 700;
+	}
+</style>

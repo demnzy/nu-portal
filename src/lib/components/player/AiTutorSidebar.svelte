@@ -1,0 +1,216 @@
+<script lang="ts">
+	import { Sparkles, Shield, Send, X, Copy, Trash2 } from '@lucide/svelte';
+	import { raw_chats } from '$lib/api/chats';
+	import { getUserFriendlyAiError } from '$lib/utils/ai-error-sanitizer';
+	import { safeSetClipboard } from '$lib/utils/file-opener';
+
+	interface TutorMsg {
+		role: 'user' | 'assistant';
+		content: string;
+	}
+
+	let {
+		open = false,
+		courseTitle = 'Course',
+		moduleTitle = 'Module',
+		lessonTitle = 'Lesson',
+		lessonContent = '',
+		isAssessment = false,
+		onClose
+	}: {
+		open: boolean;
+		courseTitle?: string;
+		moduleTitle?: string;
+		lessonTitle?: string;
+		lessonContent?: string;
+		isAssessment?: boolean;
+		onClose?: () => void;
+	} = $props();
+
+	let messages = $state<TutorMsg[]>([]);
+	let query = $state('');
+	let sending = $state(false);
+
+	const quickPrompts = [
+		'Explain this simply',
+		'Give me a real-world example',
+		'Quiz me with 2 quick questions'
+	];
+
+	async function sendPrompt(text?: string) {
+		const q = (text ?? query).trim();
+		if (!q || sending) return;
+		query = '';
+		messages = [...messages, { role: 'user', content: q }];
+		sending = true;
+
+		try {
+			const res = await raw_chats.ask_ai_tutor_api(
+				undefined,
+				q,
+				courseTitle,
+				moduleTitle,
+				lessonTitle,
+				lessonContent.slice(0, 4000),
+				isAssessment,
+				messages.slice(-8)
+			);
+			if (res.ok && res.data) {
+				const reply =
+					res.data.reply ||
+					res.data.answer ||
+					res.data.response ||
+					res.data.content ||
+					'Here is a breakdown based on your lesson.';
+				messages = [...messages, { role: 'assistant', content: String(reply) }];
+			} else {
+				const isQuota = res.status === 403 || res.status === 429;
+				messages = [
+					...messages,
+					{
+						role: 'assistant',
+						content: getUserFriendlyAiError(res.data?.detail || `Status ${res.status}`, isQuota)
+					}
+				];
+			}
+		} catch (ex) {
+			messages = [...messages, { role: 'assistant', content: getUserFriendlyAiError(ex) }];
+		} finally {
+			sending = false;
+		}
+	}
+</script>
+
+{#if open}
+	<!-- Desktop docked right sidebar (380px) + Mobile clamped bottom sheet per GEMINI.md -->
+	<aside
+		class="fixed inset-x-2 bottom-2 z-40 flex h-[72dvh] flex-col overflow-hidden rounded-2xl border border-[var(--nu-outline)] bg-[var(--nu-card)] shadow-2xl md:static md:inset-auto md:h-full md:w-[360px] md:shrink-0 md:rounded-none md:border-t-0 md:border-r-0 md:border-b-0 md:shadow-none"
+		aria-label="Nu-AI Tutor Sidebar"
+	>
+		<!-- Header -->
+		<div class="flex items-center justify-between gap-2 border-b border-[var(--nu-outline)] px-3.5 py-2.5">
+			<div class="flex items-center gap-2 min-w-0">
+				<span
+					class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+					style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
+				>
+					{#if isAssessment}
+						<Shield size={12} /> Assessment Mode
+					{:else}
+						<Sparkles size={12} /> Nu-AI Tutor
+					{/if}
+				</span>
+				<span class="truncate text-[11px] text-[var(--nu-muted)]">{lessonTitle}</span>
+			</div>
+
+			<div class="flex items-center gap-1">
+				{#if messages.length > 0}
+					<button
+						type="button"
+						onclick={() => (messages = [])}
+						title="Clear chat"
+						class="nu-tactile flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
+					>
+						<Trash2 size={14} />
+					</button>
+				{/if}
+				<button
+					type="button"
+					onclick={() => onClose?.()}
+					aria-label="Close AI Tutor"
+					class="nu-tactile flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
+				>
+					<X size={16} />
+				</button>
+			</div>
+		</div>
+
+		<!-- Messages -->
+		<div class="flex-1 space-y-2.5 overflow-y-auto p-3.5">
+			{#if messages.length === 0}
+				<div class="space-y-3 py-4 text-center">
+					<img
+						src="/study_owl_mascot.png"
+						alt="Nu Owl"
+						class="mx-auto h-16 w-16 object-contain"
+					/>
+					<div class="space-y-1">
+						<div class="text-[13.5px] font-bold">Stuck on "{lessonTitle}"?</div>
+						<p class="text-[11.5px] text-[var(--nu-muted)]">
+							{isAssessment
+								? 'Assessment Mode gives Socratic hints without spoiling direct answers.'
+								: 'Ask any question grounded in this lesson.'}
+						</p>
+					</div>
+					<div class="flex flex-wrap justify-center gap-1.5">
+						{#each quickPrompts as qp}
+							<button
+								type="button"
+								onclick={() => sendPrompt(qp)}
+								class="nu-tactile rounded-full border border-[var(--nu-outline)] px-2.5 py-1 text-[11px] font-medium hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)]"
+							>
+								{qp}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{:else}
+				{#each messages as msg}
+					<div class="flex {msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+						<div
+							class="max-w-[85%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed whitespace-pre-wrap"
+							style="background: {msg.role === 'user'
+								? 'var(--nu-primary)'
+								: 'var(--nu-surface-container)'}; color: {msg.role === 'user'
+								? 'var(--nu-on-primary)'
+								: 'var(--nu-on-surface)'};"
+						>
+							{msg.content}
+							{#if msg.role === 'assistant'}
+								<div class="mt-1.5 flex justify-end">
+									<button
+										type="button"
+										onclick={() => safeSetClipboard(msg.content, 'Copied AI explanation')}
+										class="nu-tactile inline-flex items-center gap-1 text-[10px] text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]"
+									>
+										<Copy size={11} /> Copy
+									</button>
+								</div>
+							{/if}
+						</div>
+					</div>
+				{/each}
+				{#if sending}
+					<div class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--nu-surface-container)] px-3 py-2 text-[11.5px] text-[var(--nu-muted)]">
+						<span class="h-2 w-2 animate-bounce rounded-full bg-[var(--nu-primary)]"></span>
+						<span>Nu-AI is thinking...</span>
+					</div>
+				{/if}
+			{/if}
+		</div>
+
+		<!-- Composer -->
+		<form
+			onsubmit={(e) => {
+				e.preventDefault();
+				void sendPrompt();
+			}}
+			class="flex items-center gap-2 border-t border-[var(--nu-outline)] p-2.5"
+		>
+			<input
+				type="text"
+				bind:value={query}
+				placeholder="Ask about this lesson..."
+				class="nu-input h-9 flex-1 text-[12.5px]"
+			/>
+			<button
+				type="submit"
+				disabled={sending || !query.trim()}
+				aria-label="Send question"
+				class="nu-btn-primary nu-tactile h-9 w-9 shrink-0 p-0"
+			>
+				<Send size={15} />
+			</button>
+		</form>
+	</aside>
+{/if}
