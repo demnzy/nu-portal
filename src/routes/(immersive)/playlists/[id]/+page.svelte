@@ -17,7 +17,20 @@
 	let enrollingPath = $state(false);
 	let enrollingCourseId = $state<string | null>(null);
 
-	let courses = $derived<any[]>(Array.isArray(playlist?.courses) ? playlist.courses : []);
+	let courses = $derived.by<any[]>(() => {
+		if (!playlist) return [];
+		// 1:1 with NU-Front/src/playlist_view.py: backend returns `playlist_courses: [{ order_index, course: {...} }]`
+		if (Array.isArray(playlist.playlist_courses) && playlist.playlist_courses.length > 0) {
+			return [...playlist.playlist_courses]
+				.sort((a, b) => Number(a?.order_index ?? 0) - Number(b?.order_index ?? 0))
+				.map((item) => item?.course ?? item)
+				.filter((c) => c && typeof c === 'object' && (c.id || c.name));
+		}
+		if (Array.isArray(playlist.courses)) {
+			return playlist.courses;
+		}
+		return [];
+	});
 
 	let overallPct = $derived.by(() => {
 		if (!courses.length) return 0;

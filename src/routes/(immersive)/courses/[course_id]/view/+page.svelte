@@ -106,6 +106,7 @@
 
 	// Discussions state
 	let discLoading = $state(false);
+	let discLoaded = $state(false);
 	let discussions = $state<any[]>([]);
 	let discCategory = $state<'all' | 'question' | 'general' | 'resource' | 'solved'>('all');
 	let discSearch = $state('');
@@ -544,6 +545,7 @@
 			}
 		} finally {
 			discLoading = false;
+			discLoaded = true;
 		}
 	}
 
@@ -632,7 +634,7 @@
 	});
 
 	$effect(() => {
-		if (activeTab === 'discuss' && discussions.length === 0 && !discLoading && courseId) {
+		if (activeTab === 'discuss' && !discLoaded && !discLoading && courseId) {
 			void loadDiscussions();
 		}
 	});

@@ -92,18 +92,18 @@
 	>
 		<!-- Header -->
 		<div class="flex items-center justify-between gap-2 border-b border-[var(--nu-outline)] px-3.5 py-2.5">
-			<div class="flex items-center gap-2 min-w-0">
+			<div class="flex min-w-0 flex-1 items-center gap-2">
 				<span
-					class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+					class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold"
 					style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
 				>
 					{#if isAssessment}
-						<Shield size={12} /> Assessment Mode
+						<Shield size={12} class="shrink-0" /> Assessment Mode
 					{:else}
-						<Sparkles size={12} /> Nu-AI Tutor
+						<Sparkles size={12} class="shrink-0" /> Nu-AI Tutor
 					{/if}
 				</span>
-				<span class="truncate text-[11px] text-[var(--nu-muted)]">{lessonTitle}</span>
+				<span class="min-w-0 flex-1 truncate text-[11px] text-[var(--nu-muted)]">{lessonTitle}</span>
 			</div>
 
 			<div class="flex items-center gap-1">

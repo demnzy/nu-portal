@@ -141,9 +141,16 @@ async function seedAuthAndMocks(page: Page) {
 				]
 			});
 		}
-		if (url.includes('/courses/c-101/completion-stats')) {
+		if (url.includes('/enrollments/c-101/stats') || url.includes('/courses/c-101/completion-stats')) {
 			return route.fulfill({
-				json: { progress: 100, completed_lessons: 4, total_lessons: 4, certificates: [] }
+				json: {
+					course_title: 'CSC 201 — Data Structures & Algorithms',
+					time_spent_seconds: 5400,
+					faster_than_percentile: 82,
+					leaderboard_rank: 3,
+					total_completers: 45,
+					completed_at: '2026-12-20T10:00:00Z'
+				}
 			});
 		}
 		if (url.includes('/courses/c-101') && method === 'GET') {
@@ -166,7 +173,10 @@ async function seedAuthAndMocks(page: Page) {
 					id: 'pl-1',
 					name: '200L CS Core Path',
 					description: 'Essential computer science courses for 200 Level.',
-					courses: MOCK_COURSES
+					playlist_courses: [
+						{ order_index: 1, course: MOCK_COURSES[1] },
+						{ order_index: 0, course: MOCK_COURSES[0] }
+					]
 				}
 			});
 		}
@@ -194,25 +204,28 @@ async function seedAuthAndMocks(page: Page) {
 
 test.describe('Wave 1B: Courses Catalog, Overview, Lesson Player & Playlists', () => {
 	test('Desktop: Courses catalog tabs, Overview, and Immersive Lesson Player', async ({ page }) => {
+		test.setTimeout(60000);
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await seedAuthAndMocks(page);
 
-		// 1. Courses Catalog
-		await page.goto('/courses');
+		// 1. Courses Catalog — starts on Enrolled tab, Code Lab removed, Explore hides enrolled courses
+		await page.goto('/courses', { waitUntil: 'domcontentloaded' });
 		await expect(page.getByText('CSC 201 — Data Structures & Algorithms').first()).toBeVisible();
+		await expect(page.getByRole('button', { name: /Code Lab/i })).toHaveCount(0);
 		await page.screenshot({ path: `${ARTIFACT_DIR}/w1b_courses_desktop.png` });
 
-		// Switch to Code Lab tab
-		await page.getByRole('button', { name: /Code Lab/i }).click();
-		await expect(page.getByRole('button', { name: /Run Code/i })).toBeVisible();
+		// Switch to Explore -> MUST show MTH 202 (unenrolled) and NOT CSC 201 (already enrolled)
+		await page.getByRole('button', { name: /Explore/i }).click();
+		await expect(page.getByText('MTH 202 — Linear Algebra')).toBeVisible();
+		await expect(page.getByText('CSC 201 — Data Structures & Algorithms')).toHaveCount(0);
 
 		// 2. Course Overview (progress is 50% -> View Stats MUST NOT be shown!)
-		await page.goto('/courses/c-101');
+		await page.goto('/courses/c-101', { waitUntil: 'domcontentloaded' });
 		await expect(page.getByRole('heading', { name: /CSC 201/i })).toBeVisible();
 		await expect(page.getByRole('link', { name: /View Stats/i })).toHaveCount(0);
 
 		// 3. Immersive Lesson Player — MUST resume at l-2 (since l-1 is in completed_lesson_ids!)
-		await page.goto('/courses/c-101/view');
+		await page.goto('/courses/c-101/view', { waitUntil: 'domcontentloaded' });
 		await expect(page.getByRole('heading', { name: 'Complexity Flashcards' })).toBeVisible();
 		await expect(page.getByText('25% · 1/4')).toBeVisible();
 
@@ -235,16 +248,24 @@ test.describe('Wave 1B: Courses Catalog, Overview, Lesson Player & Playlists', (
 		await page.getByRole('button', { name: 'Discuss' }).first().click();
 		await expect(page.getByText('Quick question on Master Theorem')).toBeVisible();
 
-		// 4. Playlist Learning Path
-		await page.goto('/playlists/pl-1');
+		// 4. Playlist Learning Path — parses `playlist_courses` properly
+		await page.goto('/playlists/pl-1', { waitUntil: 'domcontentloaded' });
 		await expect(page.getByText('200L CS Core Path')).toBeVisible();
+		await expect(page.getByText('Curriculum Pathway (2)')).toBeVisible();
+		await expect(page.getByText('CSC 201 — Data Structures & Algorithms')).toBeVisible();
+
+		// 5. Course Stats — computes time_spent_seconds, faster_than_percentile, leaderboard_rank
+		await page.goto('/courses/c-101/stats', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByText('1h 30m')).toBeVisible();
+		await expect(page.getByText('Faster than 82%')).toBeVisible();
+		await expect(page.getByText('#3')).toBeVisible();
 	});
 
 	test('Mobile (375px): Zero horizontal overflow on Courses & Lesson Player', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 812 });
 		await seedAuthAndMocks(page);
 
-		await page.goto('/courses/c-101/view');
+		await page.goto('/courses/c-101/view', { waitUntil: 'domcontentloaded' });
 		await expect(page.getByRole('heading', { name: 'Complexity Flashcards' })).toBeVisible();
 
 		const overflow = await page.evaluate(
