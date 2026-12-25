@@ -1,0 +1,72 @@
+{
+  "source_file": "src/components/coding_playground.py",
+  "line_count": 987,
+  "byte_size": 41310,
+  "sha256": "95a51e99ba04f4bd35aac541bac875d91227473af4f6855ebf39dd58a42fa3da",
+  "semantic_hash": "aaed08def934848534b1f918f91938e3f8d1a036048444826fa498b188f54e9f",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/player/CodingPlayground.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "CodingPlayground",
+      "methods": [
+        "__init__",
+        "_get_palette",
+        "_get_file_info",
+        "_init_ui",
+        "_build_file_tab",
+        "_switch_language",
+        "_switch_panel_tab",
+        "_on_code_change",
+        "_on_stdin_change",
+        "_check_stdin_detection",
+        "_update_stats",
+        "_copy_code",
+        "_copy_terminal_output",
+        "_reset_code",
+        "_clear_console",
+        "_execute_code",
+        "_open_web_preview_dialog"
+      ],
+      "lineno": 121
+    }
+  ],
+  "flet_controls": {
+    "Text": 20,
+    "Container": 19,
+    "Row": 19,
+    "Icon": 11,
+    "Column": 7,
+    "IconButton": 4,
+    "FilledButton": 3,
+    "TextField": 2,
+    "ProgressRing": 1,
+    "ResponsiveRow": 1,
+    "SnackBar": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Run",
+    "Run Code (Executes in Sandbox)",
+    "Open Live Webpage Preview",
+    "Ready",
+    "Terminal ready.\nClick 'Run' to execute in sandbox...",
+    "Program Input (stdin)",
+    "Enter input here before clicking Run (e.g. Alice)...",
+    "Ln 1, Chars 0",
+    "0.0 ms",
+    "Each answer on a new line",
+    "Preview",
+    "TERMINAL",
+    "INPUT (STDIN)",
+    "Code requests user input! Tap here or click 'INPUT (STDIN)' tab above to supply inputs.",
+    "Type responses here before running (put each answer on a new line).",
+    "Run with Input",
+    "|  UTF-8  |"
+  ],
+  "total_ui_copy_strings": 17
+}

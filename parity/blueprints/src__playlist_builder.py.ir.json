@@ -1,0 +1,71 @@
+{
+  "source_file": "src/playlist_builder.py",
+  "line_count": 808,
+  "byte_size": 36153,
+  "sha256": "4768aa1e8165e295c5de3093e91d2a05b9c6c0abc46b32c3039e7cee5652ced4",
+  "semantic_hash": "9acb2cdbed1397d87d6b55760290818160e9c4666bf69a02b8b21c73dc4b8dd2",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/playlists/[id]/build/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_get_course_module_count",
+      "args": [
+        "c"
+      ],
+      "lineno": 18
+    },
+    {
+      "kind": "async_def",
+      "name": "playlist_builder_view",
+      "args": [
+        "page",
+        "playlist_id"
+      ],
+      "lineno": 32
+    }
+  ],
+  "flet_controls": {
+    "Container": 20,
+    "Text": 18,
+    "Row": 14,
+    "Column": 11,
+    "Icon": 9,
+    "IconButton": 6,
+    "FilledButton": 3,
+    "ProgressRing": 1,
+    "View": 1,
+    "TextField": 1,
+    "AlertDialog": 1,
+    "SafeArea": 1,
+    "OutlinedButton": 1,
+    "ListView": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.organisations.get_organisation_courses",
+    "src.requests.playlists.get_playlist",
+    "src.requests.playlists.save_bulk_playlist_courses"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/organisations'"
+  ],
+  "responsive_breakpoints": [
+    "(page.width or 800) < 768"
+  ],
+  "ui_copy_strings": [
+    "0 Courses Sequenced",
+    "Search courses by title...",
+    "Add Another Course to Pathway",
+    "Curriculum Pathway is Empty",
+    "Sequence courses to build an end-to-end guided learning journey.",
+    "Add First Course",
+    "Sequence Flow",
+    "Add Course to Pathway",
+    "Back to Playlists",
+    "Try Again",
+    "Pathway Curriculum Builder"
+  ],
+  "total_ui_copy_strings": 11
+}

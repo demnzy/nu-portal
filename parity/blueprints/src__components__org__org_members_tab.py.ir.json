@@ -1,0 +1,78 @@
+{
+  "source_file": "src/components/org/org_members_tab.py",
+  "line_count": 550,
+  "byte_size": 23652,
+  "sha256": "690d0f0fb89e5cb906fe32cb433f5cdbf1d2378ae310cdb4c6a5e38996cb4d54",
+  "semantic_hash": "8bcb023ecf8566da82f6e2f1ffd6ecc8066182f5aabfb3a8bf63410c7575a918",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgMembersTab.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_org_members_tab",
+      "args": [
+        "page",
+        "org_id",
+        "org_name",
+        "owner_id",
+        "members",
+        "theme_color",
+        "token",
+        "on_member_removed",
+        "on_member_role_updated"
+      ],
+      "lineno": 12
+    }
+  ],
+  "flet_controls": {
+    "Text": 24,
+    "Container": 13,
+    "Row": 10,
+    "Column": 9,
+    "Icon": 5,
+    "PopupMenuItem": 4,
+    "FilledButton": 3,
+    "TextButton": 2,
+    "OutlinedButton": 2,
+    "TextField": 1,
+    "AlertDialog": 1,
+    "ProgressRing": 1,
+    "PopupMenuButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.get_pending_invitations",
+    "src.requests.organisations.remove_organisation_member",
+    "src.requests.organisations.revoke_invitation"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/member/{u}'",
+    "f'/organisations/{org_id}/invite-members'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search members by name or email\u2026",
+    "Remove",
+    "Cancel",
+    "Invite Member",
+    "Removing\u2026",
+    "View Profile",
+    "Copy Email",
+    "Remove Member",
+    "Revoke",
+    "Change Role",
+    "Members & Faculty",
+    "They will immediately lose access to all courses and private resources in this organization.",
+    "Invitation Pending Acceptance",
+    "No pending invitations",
+    "All sent invites have been claimed or expired.",
+    "Send New Invite",
+    "No members match your search criteria.",
+    "Try clearing the query or toggling role filters.",
+    "Reset Filters",
+    "No members enrolled yet.",
+    "Invite instructors and students to build your workspace community.",
+    "Invite Members"
+  ],
+  "total_ui_copy_strings": 22
+}

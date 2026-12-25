@@ -1,0 +1,70 @@
+{
+  "source_file": "src/course_stats.py",
+  "line_count": 841,
+  "byte_size": 40224,
+  "sha256": "d8a07f37c7924079f58aaf2750411402503dea9557e2e26b31d8a681be7f0c07",
+  "semantic_hash": "f67e79d833580f98b9e2201dafb6dd7cb8db3d5f3cb4f5afa210e6f67a46fd55",
+  "wave": "wave_1b",
+  "target_web_path": "src/routes/(app)/courses/[course_id]/stats/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "format_time_ascension",
+      "args": [
+        "seconds"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "async_def",
+      "name": "course_stats_view",
+      "args": [
+        "page",
+        "course_id"
+      ],
+      "lineno": 65
+    }
+  ],
+  "flet_controls": {
+    "Text": 32,
+    "Container": 24,
+    "Row": 14,
+    "Icon": 11,
+    "Column": 10,
+    "ResponsiveRow": 3,
+    "Button": 3,
+    "IconButton": 2,
+    "ProgressRing": 2,
+    "View": 1,
+    "SafeArea": 1,
+    "Stack": 1
+  },
+  "api_dependencies": [
+    "src.requests.enrollments.get_enrollment_stats",
+    "src.requests.enrollments.get_weekly_activity"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/courses'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Course Results & Stats",
+    "Start",
+    "Completed",
+    "Could not load course completion stats",
+    "Failed to load statistics",
+    "Avg",
+    "You",
+    "Top 10%",
+    "Performance Comparison",
+    "Learning Momentum",
+    "Download Certificate",
+    "Your official credential is authenticated and verifiable across the Nu Age network.",
+    "Certificate of Completion",
+    "Top",
+    "Pace",
+    "VERIFIED"
+  ],
+  "total_ui_copy_strings": 16
+}

@@ -1,0 +1,51 @@
+{
+  "source_file": "src/progress_sync.py",
+  "line_count": 222,
+  "byte_size": 8965,
+  "sha256": "54700e6ce5eb76ff70aa5028a342537f5e45586abbb52eeffa2afb98c5692467",
+  "semantic_hash": "1740b37026903faf65a5d7d835cfb4239d8405c51754db07d101282afc70f171",
+  "wave": "excluded_offline",
+  "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "SyncResult",
+      "methods": [
+        "__init__"
+      ],
+      "lineno": 28
+    },
+    {
+      "kind": "async_def",
+      "name": "sync_offline_progress",
+      "args": [
+        "page",
+        "result"
+      ],
+      "lineno": 37
+    },
+    {
+      "kind": "async_def",
+      "name": "has_unsynced_progress",
+      "args": [
+        "page"
+      ],
+      "lineno": 207
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.Courses.api_url",
+    "src.requests.Courses.mark_complete",
+    "src.requests.study.post_review"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.get_local_db",
+    "src.local_db.get_unsynced_study_reviews",
+    "src.local_db.mark_study_reviews_synced"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

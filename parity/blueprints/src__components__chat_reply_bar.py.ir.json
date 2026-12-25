@@ -1,0 +1,37 @@
+{
+  "source_file": "src/components/chat_reply_bar.py",
+  "line_count": 84,
+  "byte_size": 3336,
+  "sha256": "581340cf62103ee58bad428df16554256ab03a2f6e30cd729b4fc3f9c28d0f13",
+  "semantic_hash": "abf674b9e1e56ecdfaaa544cba69d6ecea9a084ad348c33c9839e161e62081f4",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/chat/ChatReplyBar.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_chat_reply_bar",
+      "args": [
+        "reply_data",
+        "palette",
+        "on_cancel"
+      ],
+      "lineno": 13
+    }
+  ],
+  "flet_controls": {
+    "Container": 3,
+    "Text": 3,
+    "Row": 2,
+    "Icon": 1,
+    "Column": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "AI"
+  ],
+  "total_ui_copy_strings": 1
+}

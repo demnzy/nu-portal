@@ -1,0 +1,295 @@
+{
+  "source_file": "src/requests/platform_admin.py",
+  "line_count": 558,
+  "byte_size": 21764,
+  "sha256": "363abddafc60f69ac771b4514ea6819cb33f357916abd6db2a9181bdb72291e6",
+  "semantic_hash": "8a8fb9a7755a63badd21475aa7f9858b14d99a7ed40727387e7771ac353a5d56",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/platform-admin.ts",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "verify_admin_credentials",
+      "args": [
+        "username",
+        "password"
+      ],
+      "lineno": 11
+    },
+    {
+      "kind": "async_def",
+      "name": "get_platform_analytics",
+      "args": [
+        "token"
+      ],
+      "lineno": 30
+    },
+    {
+      "kind": "async_def",
+      "name": "get_platform_users",
+      "args": [
+        "token",
+        "q",
+        "role",
+        "is_verified",
+        "page",
+        "limit",
+        "sort_by"
+      ],
+      "lineno": 49
+    },
+    {
+      "kind": "async_def",
+      "name": "get_user_details",
+      "args": [
+        "token",
+        "user_id"
+      ],
+      "lineno": 88
+    },
+    {
+      "kind": "async_def",
+      "name": "update_user_attributes",
+      "args": [
+        "token",
+        "user_id",
+        "role",
+        "is_verified",
+        "streak",
+        "university"
+      ],
+      "lineno": 107
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_user_account",
+      "args": [
+        "token",
+        "user_id"
+      ],
+      "lineno": 143
+    },
+    {
+      "kind": "async_def",
+      "name": "export_users_data",
+      "args": [
+        "token",
+        "format",
+        "role"
+      ],
+      "lineno": 162
+    },
+    {
+      "kind": "async_def",
+      "name": "broadcast_bulk_email",
+      "args": [
+        "token",
+        "audience",
+        "subject",
+        "body_html",
+        "sender_name"
+      ],
+      "lineno": 194
+    },
+    {
+      "kind": "async_def",
+      "name": "broadcast_bulk_push",
+      "args": [
+        "token",
+        "audience",
+        "title",
+        "body",
+        "action_route",
+        "subtitle",
+        "image_url",
+        "action_button_label",
+        "priority",
+        "ttl_seconds",
+        "test_email",
+        "test_user_id"
+      ],
+      "lineno": 225
+    },
+    {
+      "kind": "async_def",
+      "name": "get_broadcast_history",
+      "args": [
+        "token",
+        "page",
+        "limit"
+      ],
+      "lineno": 270
+    },
+    {
+      "kind": "async_def",
+      "name": "get_platform_health",
+      "args": [
+        "token"
+      ],
+      "lineno": 295
+    },
+    {
+      "kind": "async_def",
+      "name": "queue_all_lesson_audio",
+      "args": [
+        "token",
+        "languages",
+        "course_id",
+        "force_regenerate"
+      ],
+      "lineno": 314
+    },
+    {
+      "kind": "async_def",
+      "name": "get_audio_queue_status",
+      "args": [
+        "token",
+        "course_id"
+      ],
+      "lineno": 346
+    },
+    {
+      "kind": "async_def",
+      "name": "cancel_audio_queue",
+      "args": [
+        "token"
+      ],
+      "lineno": 372
+    },
+    {
+      "kind": "async_def",
+      "name": "get_admin_objectives",
+      "args": [
+        "token"
+      ],
+      "lineno": 395
+    },
+    {
+      "kind": "async_def",
+      "name": "create_admin_objective",
+      "args": [
+        "token",
+        "payload"
+      ],
+      "lineno": 414
+    },
+    {
+      "kind": "async_def",
+      "name": "update_admin_objective",
+      "args": [
+        "token",
+        "objective_id",
+        "payload"
+      ],
+      "lineno": 433
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_admin_objective",
+      "args": [
+        "token",
+        "objective_id",
+        "permanent"
+      ],
+      "lineno": 452
+    },
+    {
+      "kind": "async_def",
+      "name": "test_trigger_admin_objective",
+      "args": [
+        "token",
+        "objective_id"
+      ],
+      "lineno": 471
+    },
+    {
+      "kind": "async_def",
+      "name": "_admin_call",
+      "args": [
+        "method",
+        "path",
+        "token"
+      ],
+      "lineno": 496
+    },
+    {
+      "kind": "async_def",
+      "name": "get_categories_admin",
+      "args": [
+        "token",
+        "name"
+      ],
+      "lineno": 513
+    },
+    {
+      "kind": "async_def",
+      "name": "create_category_admin",
+      "args": [
+        "token",
+        "name",
+        "description"
+      ],
+      "lineno": 517
+    },
+    {
+      "kind": "async_def",
+      "name": "update_category_admin",
+      "args": [
+        "token",
+        "category_id",
+        "name",
+        "description"
+      ],
+      "lineno": 521
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_category_admin",
+      "args": [
+        "token",
+        "category_id"
+      ],
+      "lineno": 526
+    },
+    {
+      "kind": "async_def",
+      "name": "get_engine_preview_admin",
+      "args": [
+        "token",
+        "preferred_tier",
+        "category"
+      ],
+      "lineno": 530
+    },
+    {
+      "kind": "async_def",
+      "name": "run_engine_evaluations_admin",
+      "args": [
+        "token",
+        "dry_run",
+        "force",
+        "user_id",
+        "preferred_tier",
+        "category"
+      ],
+      "lineno": 539
+    },
+    {
+      "kind": "async_def",
+      "name": "get_onesignal_diagnostics_admin",
+      "args": [
+        "token"
+      ],
+      "lineno": 557
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

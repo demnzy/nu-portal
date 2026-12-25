@@ -1,0 +1,121 @@
+{
+  "source_file": "src/requests/discussions.py",
+  "line_count": 294,
+  "byte_size": 10928,
+  "sha256": "90344ff076141d16d9c077485730767dba951c7c9341d3812c1a832063c4b300",
+  "semantic_hash": "f76282bc32dc6a983ae9605847d412b98d10c8b17bf83a0d6ed038335b9198da",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/discussions.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_get_local_course_discussions",
+      "args": [
+        "course_id"
+      ],
+      "lineno": 21
+    },
+    {
+      "kind": "async_def",
+      "name": "get_course_discussions_api",
+      "args": [
+        "token",
+        "course_id",
+        "module_id",
+        "category",
+        "search",
+        "sort_by"
+      ],
+      "lineno": 56
+    },
+    {
+      "kind": "async_def",
+      "name": "create_course_discussion_api",
+      "args": [
+        "token",
+        "course_id",
+        "title",
+        "content",
+        "category",
+        "module_id"
+      ],
+      "lineno": 99
+    },
+    {
+      "kind": "async_def",
+      "name": "get_discussion_details_api",
+      "args": [
+        "token",
+        "discussion_id",
+        "course_id"
+      ],
+      "lineno": 146
+    },
+    {
+      "kind": "async_def",
+      "name": "create_discussion_reply_api",
+      "args": [
+        "token",
+        "discussion_id",
+        "content",
+        "course_id"
+      ],
+      "lineno": 171
+    },
+    {
+      "kind": "async_def",
+      "name": "toggle_discussion_upvote_api",
+      "args": [
+        "token",
+        "discussion_id"
+      ],
+      "lineno": 205
+    },
+    {
+      "kind": "async_def",
+      "name": "toggle_reply_upvote_api",
+      "args": [
+        "token",
+        "reply_id"
+      ],
+      "lineno": 223
+    },
+    {
+      "kind": "async_def",
+      "name": "toggle_reply_endorse_api",
+      "args": [
+        "token",
+        "reply_id"
+      ],
+      "lineno": 241
+    },
+    {
+      "kind": "async_def",
+      "name": "toggle_resolve_discussion_api",
+      "args": [
+        "token",
+        "discussion_id"
+      ],
+      "lineno": 259
+    },
+    {
+      "kind": "async_def",
+      "name": "report_discussion_api",
+      "args": [
+        "token",
+        "discussion_id",
+        "reason"
+      ],
+      "lineno": 277
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

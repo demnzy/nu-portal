@@ -1,0 +1,57 @@
+{
+  "source_file": "src/components/study_exam.py",
+  "line_count": 882,
+  "byte_size": 35619,
+  "sha256": "adb6af6e1a9da597dc79419ffd089a967d45a8e43e16dc7c4e8402e476980f3e",
+  "semantic_hash": "e2d560d10d06f10971fe0671751295d7808e030e17e5dbc46152a11a929edf66",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/StudyExam.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_exam",
+      "args": [
+        "page",
+        "questions",
+        "duration_seconds"
+      ],
+      "lineno": 30
+    }
+  ],
+  "flet_controls": {
+    "Container": 30,
+    "Row": 25,
+    "Text": 21,
+    "Column": 17,
+    "Icon": 10,
+    "Image": 3,
+    "Markdown": 2,
+    "ProgressBar": 1,
+    "Stack": 1,
+    "AlertDialog": 1,
+    "IconButton": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Next",
+    "Flag",
+    "Previous",
+    "Current",
+    "Answered",
+    "Flagged",
+    "Unanswered",
+    "Before you submit",
+    "Check anything you left blank or flagged.\nYou can't change answers after submitting.",
+    "Tap a number to jump straight to it.",
+    "Time's up \u2014 your exam was submitted automatically.",
+    "Calculator",
+    "Could not load diagram",
+    "Tap diagram to enlarge",
+    "Pinch or scroll to zoom (up to 4x) \u2022 Drag to pan"
+  ],
+  "total_ui_copy_strings": 15
+}

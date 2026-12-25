@@ -1,0 +1,82 @@
+{
+  "source_file": "src/create_playlist.py",
+  "line_count": 601,
+  "byte_size": 29891,
+  "sha256": "bf15d4958788cae824f6945f60704a187a1ef986d9daa2c4e3542fca19209c5e",
+  "semantic_hash": "c9a8d6103b4ddafdabe63cf11a8d8c1d842c9dc22c3f2f8a79bbf12fa31417cf",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/organisations/[org_id]/playlists/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_section_label",
+      "args": [
+        "text"
+      ],
+      "lineno": 27
+    },
+    {
+      "kind": "def",
+      "name": "_safe_go",
+      "args": [
+        "page",
+        "route"
+      ],
+      "lineno": 35
+    },
+    {
+      "kind": "async_def",
+      "name": "create_playlists_view",
+      "args": [
+        "page",
+        "org_id"
+      ],
+      "lineno": 41
+    }
+  ],
+  "flet_controls": {
+    "Text": 21,
+    "Container": 13,
+    "Row": 11,
+    "Column": 10,
+    "Icon": 7,
+    "Button": 4,
+    "IconButton": 2,
+    "TextField": 2,
+    "Divider": 2,
+    "ResponsiveRow": 1,
+    "View": 1,
+    "OutlinedButton": 1,
+    "Switch": 1,
+    "AlertDialog": 1,
+    "SafeArea": 1,
+    "ProgressRing": 1,
+    "Image": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.playlists.create_playlist",
+    "src.requests.playlists.get_org_playlists"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "route",
+    "f'/organisations/{oid}/playlists/{cid}/analytics'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Playlist Title *",
+    "Short Description",
+    "Upload Cover Image (Optional)",
+    "Create Playlist",
+    "Could not load playlists",
+    "Creating\u2026",
+    "Manage",
+    "Analytics",
+    "New Playlist",
+    "No playlists yet.",
+    "Click 'New Playlist' to get started.",
+    "Playlist Library"
+  ],
+  "total_ui_copy_strings": 12
+}

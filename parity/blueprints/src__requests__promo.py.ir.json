@@ -1,0 +1,191 @@
+{
+  "source_file": "src/requests/promo.py",
+  "line_count": 377,
+  "byte_size": 17773,
+  "sha256": "ad1c1f7cd98f5f2a21ed18ffaa361827ecb82003c8d83be9a2415b3516be26f6",
+  "semantic_hash": "2f5edc774c342a53b6d8e4f89aa1d10af78d94050d7f221f052dce5d1c2a4efb",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/promo.ts",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "redeem_promo_code_api",
+      "args": [
+        "token",
+        "code"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "async_def",
+      "name": "get_my_badges_api",
+      "args": [
+        "token"
+      ],
+      "lineno": 40
+    },
+    {
+      "kind": "async_def",
+      "name": "equip_primary_badge_api",
+      "args": [
+        "token",
+        "badge_id"
+      ],
+      "lineno": 63
+    },
+    {
+      "kind": "async_def",
+      "name": "accept_ambassador_invitation_api",
+      "args": [
+        "token",
+        "invite_token"
+      ],
+      "lineno": 82
+    },
+    {
+      "kind": "async_def",
+      "name": "get_admin_promo_codes_api",
+      "args": [
+        "token"
+      ],
+      "lineno": 105
+    },
+    {
+      "kind": "async_def",
+      "name": "create_admin_promo_code_api",
+      "args": [
+        "token",
+        "payload"
+      ],
+      "lineno": 124
+    },
+    {
+      "kind": "async_def",
+      "name": "toggle_admin_promo_code_api",
+      "args": [
+        "token",
+        "code_id"
+      ],
+      "lineno": 141
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_admin_promo_code_api",
+      "args": [
+        "token",
+        "code_id"
+      ],
+      "lineno": 158
+    },
+    {
+      "kind": "async_def",
+      "name": "get_admin_badges_api",
+      "args": [
+        "token"
+      ],
+      "lineno": 179
+    },
+    {
+      "kind": "async_def",
+      "name": "create_admin_badge_api",
+      "args": [
+        "token",
+        "payload"
+      ],
+      "lineno": 198
+    },
+    {
+      "kind": "async_def",
+      "name": "update_admin_badge_api",
+      "args": [
+        "token",
+        "badge_id",
+        "payload"
+      ],
+      "lineno": 215
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_admin_badge_api",
+      "args": [
+        "token",
+        "badge_id"
+      ],
+      "lineno": 232
+    },
+    {
+      "kind": "async_def",
+      "name": "award_badge_to_user_api",
+      "args": [
+        "token",
+        "user_id",
+        "badge_slug",
+        "is_primary"
+      ],
+      "lineno": 249
+    },
+    {
+      "kind": "async_def",
+      "name": "get_admin_ambassadors_api",
+      "args": [
+        "token"
+      ],
+      "lineno": 270
+    },
+    {
+      "kind": "async_def",
+      "name": "invite_admin_ambassador_api",
+      "args": [
+        "token",
+        "payload"
+      ],
+      "lineno": 289
+    },
+    {
+      "kind": "async_def",
+      "name": "update_admin_ambassador_status_api",
+      "args": [
+        "token",
+        "ambassador_id",
+        "new_status"
+      ],
+      "lineno": 306
+    },
+    {
+      "kind": "async_def",
+      "name": "get_admin_ambassador_applications_api",
+      "args": [
+        "token",
+        "status_filter"
+      ],
+      "lineno": 323
+    },
+    {
+      "kind": "async_def",
+      "name": "approve_ambassador_application_api",
+      "args": [
+        "token",
+        "application_id"
+      ],
+      "lineno": 345
+    },
+    {
+      "kind": "async_def",
+      "name": "reject_ambassador_application_api",
+      "args": [
+        "token",
+        "application_id"
+      ],
+      "lineno": 362
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

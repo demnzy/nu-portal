@@ -1,0 +1,314 @@
+{
+  "source_file": "src/requests/study.py",
+  "line_count": 750,
+  "byte_size": 31933,
+  "sha256": "2366b20f0f3815241a849ca20f1a5bb48dc9e130e041a4066aa76ab2895dff9c",
+  "semantic_hash": "36762f9b52cff037233f524d4f8d18cac62edcdbb058f7074ac006c495e84a69",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/study.ts",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "get_due_cards",
+      "args": [
+        "token",
+        "material_ids",
+        "all_cards"
+      ],
+      "lineno": 12
+    },
+    {
+      "kind": "async_def",
+      "name": "get_all_cards",
+      "args": [
+        "token",
+        "material_ids"
+      ],
+      "lineno": 40
+    },
+    {
+      "kind": "async_def",
+      "name": "post_review",
+      "args": [
+        "token",
+        "card_id",
+        "quality"
+      ],
+      "lineno": 45
+    },
+    {
+      "kind": "async_def",
+      "name": "save_card",
+      "args": [
+        "token",
+        "front",
+        "back",
+        "source_material_id"
+      ],
+      "lineno": 65
+    },
+    {
+      "kind": "async_def",
+      "name": "get_materials",
+      "args": [
+        "token"
+      ],
+      "lineno": 89
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_material",
+      "args": [
+        "token",
+        "title",
+        "text",
+        "file_bytes",
+        "file_name",
+        "extra_files"
+      ],
+      "lineno": 112
+    },
+    {
+      "kind": "async_def",
+      "name": "get_quiz_questions",
+      "args": [
+        "token",
+        "material_ids"
+      ],
+      "lineno": 156
+    },
+    {
+      "kind": "async_def",
+      "name": "get_exam_categories",
+      "args": [
+        "token",
+        "material_ids"
+      ],
+      "lineno": 184
+    },
+    {
+      "kind": "async_def",
+      "name": "get_exam_questions",
+      "args": [
+        "token",
+        "material_ids",
+        "limit",
+        "topics",
+        "duration_seconds"
+      ],
+      "lineno": 200
+    },
+    {
+      "kind": "async_def",
+      "name": "generate_from_materials",
+      "args": [
+        "token",
+        "material_ids",
+        "types"
+      ],
+      "lineno": 239
+    },
+    {
+      "kind": "async_def",
+      "name": "check_generation_status",
+      "args": [
+        "token",
+        "material_id"
+      ],
+      "lineno": 262
+    },
+    {
+      "kind": "async_def",
+      "name": "check_journal_generation_status_api",
+      "args": [
+        "token",
+        "journal_id"
+      ],
+      "lineno": 281
+    },
+    {
+      "kind": "async_def",
+      "name": "import_youtube_material",
+      "args": [
+        "token",
+        "youtube_url",
+        "title"
+      ],
+      "lineno": 299
+    },
+    {
+      "kind": "async_def",
+      "name": "get_youtube_recommendations",
+      "args": [
+        "token",
+        "query"
+      ],
+      "lineno": 354
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_study_material",
+      "args": [
+        "token",
+        "material_id"
+      ],
+      "lineno": 380
+    },
+    {
+      "kind": "async_def",
+      "name": "log_study_session_api",
+      "args": [
+        "token",
+        "minutes_spent",
+        "questions_completed"
+      ],
+      "lineno": 405
+    },
+    {
+      "kind": "async_def",
+      "name": "get_journals_api",
+      "args": [
+        "token"
+      ],
+      "lineno": 429
+    },
+    {
+      "kind": "async_def",
+      "name": "create_journal_api",
+      "args": [
+        "token",
+        "title",
+        "description",
+        "color",
+        "icon",
+        "material_ids"
+      ],
+      "lineno": 444
+    },
+    {
+      "kind": "async_def",
+      "name": "create_multi_journal_api",
+      "args": [
+        "token",
+        "title",
+        "description",
+        "color",
+        "icon",
+        "pasted_texts",
+        "pasted_titles",
+        "files_payload",
+        "auto_generate",
+        "generate_types"
+      ],
+      "lineno": 476
+    },
+    {
+      "kind": "async_def",
+      "name": "get_journal_details_api",
+      "args": [
+        "token",
+        "journal_id"
+      ],
+      "lineno": 545
+    },
+    {
+      "kind": "async_def",
+      "name": "update_journal_api",
+      "args": [
+        "token",
+        "journal_id",
+        "payload"
+      ],
+      "lineno": 559
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_journal_api",
+      "args": [
+        "token",
+        "journal_id"
+      ],
+      "lineno": 573
+    },
+    {
+      "kind": "async_def",
+      "name": "add_materials_to_journal_api",
+      "args": [
+        "token",
+        "journal_id",
+        "material_ids"
+      ],
+      "lineno": 587
+    },
+    {
+      "kind": "async_def",
+      "name": "remove_material_from_journal_api",
+      "args": [
+        "token",
+        "journal_id",
+        "material_id"
+      ],
+      "lineno": 606
+    },
+    {
+      "kind": "async_def",
+      "name": "generate_journal_content_api",
+      "args": [
+        "token",
+        "journal_id",
+        "types",
+        "replace_existing"
+      ],
+      "lineno": 620
+    },
+    {
+      "kind": "async_def",
+      "name": "get_ai_tutor_quota_api",
+      "args": [
+        "token"
+      ],
+      "lineno": 645
+    },
+    {
+      "kind": "async_def",
+      "name": "ask_journal_tutor_api",
+      "args": [
+        "token",
+        "journal_id",
+        "query",
+        "conversation_history"
+      ],
+      "lineno": 681
+    },
+    {
+      "kind": "async_def",
+      "name": "get_journal_due_cards_api",
+      "args": [
+        "token",
+        "journal_id"
+      ],
+      "lineno": 720
+    },
+    {
+      "kind": "async_def",
+      "name": "get_journal_questions_api",
+      "args": [
+        "token",
+        "journal_id",
+        "limit"
+      ],
+      "lineno": 735
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.chats.ask_ai_tutor_api",
+    "src.requests.net.ssl_context",
+    "src.requests.subscription.get_subscription_status"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

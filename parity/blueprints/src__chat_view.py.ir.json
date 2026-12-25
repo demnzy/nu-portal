@@ -1,0 +1,203 @@
+{
+  "source_file": "src/chat_view.py",
+  "line_count": 5121,
+  "byte_size": 236138,
+  "sha256": "915d7f3e51b293b02074e1ce26febcad81f42584623766dbdde251d6c17be346",
+  "semantic_hash": "bd24833ce9361f382a39dea2cacf9e4147ab9fe3dbd832769491057f51a0ef52",
+  "wave": "wave_1d",
+  "target_web_path": "src/routes/(app)/nu-chat/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_unfreeze_control",
+      "args": [
+        "ctrl"
+      ],
+      "lineno": 82
+    },
+    {
+      "kind": "def",
+      "name": "has_block_markdown",
+      "args": [
+        "text"
+      ],
+      "lineno": 102
+    },
+    {
+      "kind": "def",
+      "name": "_inject_markdown_mentions",
+      "args": [
+        "text"
+      ],
+      "lineno": 113
+    },
+    {
+      "kind": "def",
+      "name": "build_chat_markdown",
+      "args": [
+        "text",
+        "default_color",
+        "palette_map",
+        "on_mention_click",
+        "is_me",
+        "page"
+      ],
+      "lineno": 127
+    },
+    {
+      "kind": "def",
+      "name": "build_whatsapp_spans",
+      "args": [
+        "text",
+        "default_color",
+        "palette_map",
+        "on_mention_click",
+        "is_me"
+      ],
+      "lineno": 219
+    },
+    {
+      "kind": "async_def",
+      "name": "chat_view",
+      "args": [
+        "page",
+        "target_dm_user_id",
+        "target_channel_id"
+      ],
+      "lineno": 362
+    }
+  ],
+  "flet_controls": {
+    "Container": 104,
+    "Text": 101,
+    "Row": 56,
+    "Icon": 38,
+    "Column": 34,
+    "SnackBar": 13,
+    "TextField": 10,
+    "IconButton": 9,
+    "AlertDialog": 9,
+    "TextButton": 9,
+    "ListView": 7,
+    "FilledButton": 6,
+    "Checkbox": 3,
+    "RefreshIndicator": 2,
+    "Stack": 2,
+    "FloatingActionButton": 2,
+    "ProgressRing": 2,
+    "Markdown": 1,
+    "View": 1,
+    "Switch": 1,
+    "ProgressBar": 1,
+    "RadioGroup": 1,
+    "SafeArea": 1,
+    "PopupMenuButton": 1,
+    "PopupMenuItem": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.get_current_user_request",
+    "src.requests.chats.ChatWebSocketClient",
+    "src.requests.chats.add_group_members",
+    "src.requests.chats.create_group_channel",
+    "src.requests.chats.delete_channel_message_api",
+    "src.requests.chats.delete_chat_channel",
+    "src.requests.chats.get_all_users",
+    "src.requests.chats.get_channel_messages",
+    "src.requests.chats.get_group_members",
+    "src.requests.chats.get_pinned_chat_message",
+    "src.requests.chats.get_user_channels",
+    "src.requests.chats.leave_group_channel",
+    "src.requests.chats.send_channel_message_api",
+    "src.requests.chats.start_direct_message",
+    "src.requests.chats.vote_poll_message_api"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.get_cached_chat_channels",
+    "src.local_db.get_cached_messages",
+    "src.local_db.mark_cached_message_deleted",
+    "src.local_db.upsert_chat_channels",
+    "src.local_db.upsert_chat_messages"
+  ],
+  "route_navigations": [
+    "'/profile'",
+    "f'/member/{target_uid}'",
+    "f'/nu-chat?channel={cid}'",
+    "f'/member/{uid}'",
+    "f'/member/{matched_uid}'",
+    "f'/member/{sid}'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search messages in this chat...",
+    "Type a message...",
+    "Search conversations...",
+    "Poll Question *",
+    "e.g., Which framework should we use?",
+    "Option 1 *",
+    "e.g., FastAPI + Flet",
+    "Option 2 *",
+    "e.g., Django + React",
+    "Option 3 (Optional)",
+    "Option 4 (Optional)",
+    "Search members...",
+    "Group Name *",
+    "New Direct Message",
+    "Add Members",
+    "You will no longer receive messages from this group.",
+    "This will permanently remove this chat from your history.",
+    "typing\u2026",
+    "\u2022 View votes",
+    "Got it",
+    "Cancel",
+    "Post Poll",
+    "Close",
+    "Create Group",
+    "Add to Group",
+    "Leave Group",
+    "Delete",
+    "This message was deleted",
+    "Nu Chat Commands & Tips",
+    "Launch In-Chat Poll",
+    "Poll Votes",
+    "New Group Chat",
+    "Understood",
+    "Nu Chat",
+    "Select a conversation from the left to start messaging.",
+    "Message text copied",
+    "Please enter a question and at least 2 options.",
+    "Not connected to active chat room.",
+    "No votes yet",
+    "No members found.",
+    "All available members are in this chat.",
+    "Course Group",
+    "@all",
+    "Notify entire group",
+    "@admin",
+    "Group Admin / Instructor",
+    "Nu Study AI",
+    "Pinned",
+    "Vote failed to send. Check connection.",
+    "SLASH COMMANDS",
+    "TEXT FORMATTING SHORTCUTS",
+    "Failed to send poll. Connection lost.",
+    "Select participants:",
+    "End-to-end encrypted messaging inside Nu-Age.",
+    "No chats found",
+    "Clear search",
+    "No chats yet",
+    "Start connecting with course groups, fellow students, or instructors.",
+    "Voice Note",
+    "Code snippet copied to clipboard!",
+    "Admin Only",
+    "ASSISTANT",
+    "Open in browser",
+    "\ud83d\udce2 Mentioned all members in this group",
+    "Tagged Group Admin / Course Instructor",
+    "No messages yet",
+    "Send a message or launch a poll below!",
+    "Admin",
+    "Start a Chat"
+  ],
+  "total_ui_copy_strings": 69
+}

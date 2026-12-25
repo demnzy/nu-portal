@@ -1,0 +1,48 @@
+{
+  "source_file": "src/components/org/org_member_role_modal.py",
+  "line_count": 193,
+  "byte_size": 7523,
+  "sha256": "d03f60cbe3d195b2c7bc8ad45062da56e1bc547e446379c6a4d4938bc298a964",
+  "semantic_hash": "11a3b39e2a0bcbd8e653189ff6cc34e48daca858f33557a921772e3c9eda6d89",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgMemberRoleModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_change_role_modal",
+      "args": [
+        "page",
+        "org_id",
+        "member_data",
+        "theme_color",
+        "token",
+        "on_role_changed"
+      ],
+      "lineno": 7
+    }
+  ],
+  "flet_controls": {
+    "Text": 8,
+    "Container": 5,
+    "Column": 3,
+    "Row": 3,
+    "Icon": 3,
+    "FilledButton": 1,
+    "TextButton": 1,
+    "AlertDialog": 1,
+    "ProgressRing": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.update_org_member_role"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Save Role",
+    "Cancel",
+    "Updating Role\u2026",
+    "Select a permission level within this workspace:"
+  ],
+  "total_ui_copy_strings": 4
+}

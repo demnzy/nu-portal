@@ -1,0 +1,40 @@
+{
+  "source_file": "src/components/study_quiz.py",
+  "line_count": 479,
+  "byte_size": 17118,
+  "sha256": "aca1788432787c9e151e27e8b629ab6034d0ea23c3e958baf7bbbbee997c3c30",
+  "semantic_hash": "1e9496504e9884e3dbc39348607ad90d93b02a6889422e4edccccaf993f44b2c",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/StudyQuiz.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_quiz",
+      "args": [
+        "page",
+        "questions"
+      ],
+      "lineno": 25
+    }
+  ],
+  "flet_controls": {
+    "Container": 13,
+    "Column": 8,
+    "Text": 6,
+    "Row": 5,
+    "Markdown": 3,
+    "Icon": 3,
+    "Image": 2,
+    "AlertDialog": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Tap diagram to enlarge",
+    "Pinch or scroll to zoom (up to 4x) \u2022 Drag to pan"
+  ],
+  "total_ui_copy_strings": 2
+}

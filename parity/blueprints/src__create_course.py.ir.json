@@ -1,0 +1,69 @@
+{
+  "source_file": "src/create_course.py",
+  "line_count": 479,
+  "byte_size": 24841,
+  "sha256": "491e9c24ff0065a4e2f58281fcbb936a972460f2bac265a5846ed8a28c819ace",
+  "semantic_hash": "18db5b4d44184d049743366f3335c5a5c6d481f56dec96d13e9463e7c48e6b1c",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/create-course/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_section_label",
+      "args": [
+        "text"
+      ],
+      "lineno": 33
+    },
+    {
+      "kind": "async_def",
+      "name": "create_courses_view",
+      "args": [
+        "page",
+        "org_id"
+      ],
+      "lineno": 40
+    }
+  ],
+  "flet_controls": {
+    "Text": 15,
+    "Container": 10,
+    "Row": 10,
+    "Column": 8,
+    "Icon": 7,
+    "Button": 3,
+    "ResponsiveRow": 1,
+    "View": 1,
+    "OutlinedButton": 1,
+    "IconButton": 1,
+    "SafeArea": 1,
+    "Image": 1,
+    "Divider": 1,
+    "FilledButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.create_course",
+    "src.requests.Courses.get_categories",
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.organisations.get_organisation_courses",
+    "src.requests.organisations.get_organisation_members"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/courses/{cid}/manage'",
+    "f'/organisations/{oid}/courses/{cid}/analytics'",
+    "f'/organisations/{oid}/courses/{cid}/settings'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Could not load courses",
+    "Curriculum",
+    "Analytics",
+    "No courses yet.",
+    "Click 'New Course' to get started.",
+    "Course Library",
+    "Standard Create",
+    "AI Parallel Studio"
+  ],
+  "total_ui_copy_strings": 8
+}

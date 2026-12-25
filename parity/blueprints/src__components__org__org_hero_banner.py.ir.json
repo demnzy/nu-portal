@@ -1,0 +1,40 @@
+{
+  "source_file": "src/components/org/org_hero_banner.py",
+  "line_count": 222,
+  "byte_size": 9654,
+  "sha256": "97371078a3725bcd7b5ef75967ccd653d7717ffc12212569f4abc37b201235d9",
+  "semantic_hash": "6e410bb7f5e595a3120a97902b6aa53accd77c8fc09209634aaafa37e59fe6d3",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgHeroBanner.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_org_hero_banner",
+      "args": [
+        "page",
+        "org_data",
+        "theme_color",
+        "on_info_click",
+        "on_teacher_portal_click",
+        "on_edit_click"
+      ],
+      "lineno": 5
+    }
+  ],
+  "flet_controls": {
+    "Row": 9,
+    "Container": 7,
+    "Text": 7,
+    "Icon": 4,
+    "IconButton": 4,
+    "Column": 2
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Academy Portal"
+  ],
+  "total_ui_copy_strings": 1
+}

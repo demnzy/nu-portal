@@ -1,0 +1,56 @@
+{
+  "source_file": "src/components/org/org_edit_modal.py",
+  "line_count": 322,
+  "byte_size": 11682,
+  "sha256": "b09da6b7942afaaafb677101fb591da47b8375fa08e83a61b532f5b239e918c3",
+  "semantic_hash": "be9426e30021865fe4005dfea4c7912bd3f471d2d479ff5a8fb7b5937c76f9c8",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgEditModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_org_edit_modal",
+      "args": [
+        "page",
+        "org_data",
+        "theme_color",
+        "token",
+        "on_updated"
+      ],
+      "lineno": 9
+    }
+  ],
+  "flet_controls": {
+    "Text": 9,
+    "Container": 6,
+    "Row": 5,
+    "TextField": 4,
+    "Icon": 3,
+    "Column": 3,
+    "FilledButton": 1,
+    "TextButton": 1,
+    "AlertDialog": 1,
+    "ProgressRing": 1,
+    "OutlinedButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.update_organisation"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Organization Name *",
+    "Contact Phone *",
+    "Official Website (Optional)",
+    "Campus / Physical Address *",
+    "Save Changes",
+    "Cancel",
+    "Saving Changes\u2026",
+    "Edit Workspace Details",
+    "Browse",
+    "Brand Accent Color",
+    "Workspace Logo"
+  ],
+  "total_ui_copy_strings": 11
+}

@@ -1,0 +1,1114 @@
+{
+  "generated_at": "2026-12-25T10:59:28.480707+00:00",
+  "nu_front_root": "C:\\Users\\Admin\\Desktop\\Code\\NU-Front",
+  "total_files": 158,
+  "total_lines": 150133,
+  "files": {
+    "main.py": {
+      "sha256": "477f35b45725806b406d24b5f4afa25701e761c19450239eac0728ca1f02b510",
+      "semantic_hash": "f653c02e577a1aa98a314d2f4cdc49436d39b88df6b84d23ca37bea99457301a",
+      "line_count": 2654,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/+layout.svelte"
+    },
+    "src/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "semantic_hash": "795881fbf3cf1240d0b7815a27d7952d2601a6bd199daf3df478d97fef5f77ff",
+      "line_count": 0,
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)"
+    },
+    "src/chat_view.py": {
+      "sha256": "915d7f3e51b293b02074e1ce26febcad81f42584623766dbdde251d6c17be346",
+      "semantic_hash": "bd24833ce9361f382a39dea2cacf9e4147ab9fe3dbd832769491057f51a0ef52",
+      "line_count": 5121,
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/nu-chat/+page.svelte"
+    },
+    "src/cohort_exam_view.py": {
+      "sha256": "bfacca3d6a23acfcc876066311657f19ebfd360787bee844c3455e8a889dafdc",
+      "semantic_hash": "783efb1885c38681720af7d401317cb5d18107b27e930d915f9367f53d9a1427",
+      "line_count": 173,
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(immersive)/cohorts/[cohort_id]/exams/[exam_id]/+page.svelte"
+    },
+    "src/cohort_page.py": {
+      "sha256": "84e41ebc3ea6bc56a9121a4f8731425c0854097b9b9d906b5f161f914632737f",
+      "semantic_hash": "0b7800a163a077f61eb57384ec4814f763f0c8fccd9959e599938b7e6fb9b3a0",
+      "line_count": 2106,
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/cohorts/[cohort_id]/+page.svelte"
+    },
+    "src/components/adaptive_video_player.py": {
+      "sha256": "d083b8355548014fe1c32cdae69c138c2f615f9123928a5878e2d20f5ce9bf0b",
+      "semantic_hash": "1bd85546dbd615020f6abcbb754ecae1f02c214dbd730d0bc7ff9299463c8e1e",
+      "line_count": 799,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/AdaptiveVideoPlayer.svelte"
+    },
+    "src/components/admin_system_panels.py": {
+      "sha256": "dae16cd2197c73b020670409489dc0ba4de60d11dac44450ca8f42c27575acff",
+      "semantic_hash": "003a8eb40632146d21f84fb029868ccdfb3b6da1aae941d2f27fc8226a0907f9",
+      "line_count": 581,
+      "wave": "wave_3",
+      "target_web_path": "src/lib/components/admin/AdminSystemPanels.svelte"
+    },
+    "src/components/badge_pill.py": {
+      "sha256": "0103abb526f77da4b474ee8a60c6736d80a71aa867ae8db0033e3f9e1be106cd",
+      "semantic_hash": "cf2e021b7020f89749d21cab6c011ea1e37957ffd60d9d58cb1f1417b2759a47",
+      "line_count": 218,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/BadgePill.svelte"
+    },
+    "src/components/bottom_appbar.py": {
+      "sha256": "5e9d2d82593e6db7c0a61e03c033f839eee81721dae4d633d35c863c06b3cab1",
+      "semantic_hash": "ac21ae5ee3ab20550a719fa4f700e38fcb515ff1f3203924d81537cedae7863b",
+      "line_count": 442,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/shell/FloatingCapsuleNav.svelte"
+    },
+    "src/components/bundle_builder_modal.py": {
+      "sha256": "c3b79e954cca40082338eed71196b3449216576033b6ebb8ecbf166172e8b1b6",
+      "semantic_hash": "9d21e66ffc502d2d0fa38facdace5883bfdd59cf605e445267570166b700d21f",
+      "line_count": 690,
+      "wave": "wave_3",
+      "target_web_path": "src/lib/components/admin/BundleBuilderModal.svelte"
+    },
+    "src/components/cbt_exam_engine.py": {
+      "sha256": "634f7483d4d9348c7ca287a2fb21ad23bc4907b00fd21c6c0c50c4ed8bc12911",
+      "semantic_hash": "4f50a1b378fba7f963cde49ea20dfa61c7a435632d3733e0a7f2d8fa3f70fdd1",
+      "line_count": 2459,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/CbtExamEngine.svelte"
+    },
+    "src/components/cbt_setup_modal.py": {
+      "sha256": "8a44e73d378215a75b2c51a52f294dc4315edd692182ca46648ef412d9ee7953",
+      "semantic_hash": "5696531a50594e611af73d242993ca27b64891c4a4a7b4eebd8c13271c3618bd",
+      "line_count": 685,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/CbtSetupModal.svelte"
+    },
+    "src/components/chat_attachment_sheet.py": {
+      "sha256": "c5156484429a62b911b1b05d3f5e2b52c4f626df1ee202b3e41f16fd596ee3d0",
+      "semantic_hash": "ca72a26ea78d2e56c97e73e811986113cef39195d9a45468c4f6c7a9976db959",
+      "line_count": 141,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatAttachmentSheet.svelte"
+    },
+    "src/components/chat_commands.py": {
+      "sha256": "30320885683f77cf2bcade3eefb334c5e532e85d6c6a6fc220bff86b221d2d8c",
+      "semantic_hash": "d2ed1acbd18ab86470deb3375634347e860811ee0f08c9b6dd95e67d42dc99f2",
+      "line_count": 355,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/chatCommands.ts"
+    },
+    "src/components/chat_message_actions.py": {
+      "sha256": "484f92a6486233ebb1de1a47184057b6a108b2c21cf99d87ffad466c6efc479f",
+      "semantic_hash": "ece5cf6d0a6032fe0ad7165136d15eca233643c021cdee587e86244db5ab2b04",
+      "line_count": 599,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatMessageActions.svelte"
+    },
+    "src/components/chat_quota_modal.py": {
+      "sha256": "9d8e87c1ab34ea3fd5fff057b00ef33c57d66520de43dce823abf4c1389a8f69",
+      "semantic_hash": "5a5ba587bc3630ba2e6cff25060d6255a0ba23a539da0a253212077fce8afa30",
+      "line_count": 203,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatQuotaModal.svelte"
+    },
+    "src/components/chat_reactions.py": {
+      "sha256": "87b9fd4e39a096d0f092547ce3ca3c7125b80b90946048f9f3450e5f70f704e4",
+      "semantic_hash": "b346ea14259228f688525773b03b7207230f50f5e7d5ef1ad37cda4b4c70429b",
+      "line_count": 120,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatReactions.svelte"
+    },
+    "src/components/chat_reply_bar.py": {
+      "sha256": "581340cf62103ee58bad428df16554256ab03a2f6e30cd729b4fc3f9c28d0f13",
+      "semantic_hash": "abf674b9e1e56ecdfaaa544cba69d6ecea9a084ad348c33c9839e161e62081f4",
+      "line_count": 84,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatReplyBar.svelte"
+    },
+    "src/components/coding_playground.py": {
+      "sha256": "95a51e99ba04f4bd35aac541bac875d91227473af4f6855ebf39dd58a42fa3da",
+      "semantic_hash": "aaed08def934848534b1f918f91938e3f8d1a036048444826fa498b188f54e9f",
+      "line_count": 987,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/CodingPlayground.svelte"
+    },
+    "src/components/cohort_exam_runner.py": {
+      "sha256": "a4c35c9ebe12822a3601b9173633e77424e4cf44e7f425231cf6b5960be9ae03",
+      "semantic_hash": "f0b53cf5bd8b6183274165c2a4ea414001ef1627c3f2258e0689643ba1d77227",
+      "line_count": 1631,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/cohorts/CohortExamRunner.svelte"
+    },
+    "src/components/cohorts_hub.py": {
+      "sha256": "41a19df1e17264cbc2c73bf6e06eb692770a2cbcf3cb90f88824f1e8c4fd474c",
+      "semantic_hash": "f2cf97bb56e274cb52bfd56b1fe7d4608f4983e26d19797f1eb38db6aa68384f",
+      "line_count": 2934,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/CohortsHub.svelte"
+    },
+    "src/components/completed_card.py": {
+      "sha256": "59abaf924be11960b315709ecaf31be020fed189e64592d9e454d494063e8734",
+      "semantic_hash": "d445bc6652b45f9e19d43a51ff73d1f5c60486f3ec60f7362355491af0c527bb",
+      "line_count": 281,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte"
+    },
+    "src/components/course_card.py": {
+      "sha256": "03fffcdc99b5206cf41529413952d9c0361fb15fa60778e17680712796ef4e91",
+      "semantic_hash": "9a52210c9fc0f1859fd13b0042464281eb25a07639c738d2dcb0b1a03caffbbb",
+      "line_count": 283,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/CourseCard.svelte"
+    },
+    "src/components/course_card_theme.py": {
+      "sha256": "3a03b8ec664cddf03d33b7e3eea2572136d0f7832b169ae5f7ede988a07380ef",
+      "semantic_hash": "84e64e0f4aae81169824a6f4e0578a340a7bdf25e8a6e07e0b489ae1b82f2568",
+      "line_count": 234,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/courseCardTheme.ts"
+    },
+    "src/components/course_creation_studio.py": {
+      "sha256": "58c048df58ed2bf707c8acc809af8fee2bc2f53285dea6c39ca6d0e4b12bfe56",
+      "semantic_hash": "437acfc1a19c82fb6c3e30c5477831bbf19385845e377a871db7fd812e0b20bd",
+      "line_count": 1776,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/CourseCreationStudio.svelte"
+    },
+    "src/components/course_spaces_section.py": {
+      "sha256": "b05030a100aac2ca97c200573ba07711b8ecfa9071a8c5d9d6dd79909050f831",
+      "semantic_hash": "1b2466bd91ac67766dcf0650b366a50d2e8cccfaebe90a5b397ff801023da812",
+      "line_count": 762,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/CourseSpacesSection.svelte"
+    },
+    "src/components/course_tabs.py": {
+      "sha256": "3febf192a9b6b0478a28e035f3be1cb3751099a3575313b86c3f2d6e5aa5fcb5",
+      "semantic_hash": "ddfbd947bc6b89290e29bc0ab6e53f26340413ef0f057f6db5a4f5ef3753cb72",
+      "line_count": 2235,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/CourseTabs.svelte"
+    },
+    "src/components/create_journal_modal.py": {
+      "sha256": "6c5e896fc168144939848646bb25c21ea9b94816d24bb490eda0ad1c66a94c20",
+      "semantic_hash": "bddc0db1d7e69f38dc18a661f98f070b1a2321c4c30a839911b5b61a811a45a7",
+      "line_count": 1318,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/CreateJournalModal.svelte"
+    },
+    "src/components/dashboard_card.py": {
+      "sha256": "17dabacdcc49b5323fb3c1c72a22fb68b8f1679017a6106ec039c59de92829dc",
+      "semantic_hash": "cee60ac70c8de7433ddd7c0c32fae16adbc827eb0cf28ab4bf6b8678de808b3a",
+      "line_count": 325,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte"
+    },
+    "src/components/dashboard_duo_section.py": {
+      "sha256": "3d2fc84308845f58b33de29360611ea55bd93ed9e2b78bb8eb4b04a07e854e7e",
+      "semantic_hash": "f691e02ac6a525bcec5708947f7c35587236125e9b65405f7d9b6f6e6ca90bb7",
+      "line_count": 698,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte"
+    },
+    "src/components/deck_inspector.py": {
+      "sha256": "8f853df91bf79422b7c21dcc11c01521a711329742dd54349639d94c82b0e773",
+      "semantic_hash": "363295dd37a2cdef1e9486d1d05f407c3593364aa3bee324ece9924a04294abf",
+      "line_count": 455,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/DeckInspector.svelte"
+    },
+    "src/components/enrolled_card.py": {
+      "sha256": "819cf711429cf3b55b971c518a4cb7e312a25edf9ae162f3b571130f9e4a1e92",
+      "semantic_hash": "de6caf462627cb94e7370e29362e4c2cbd42e14701b28700e0ae46c2de579cc5",
+      "line_count": 465,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte"
+    },
+    "src/components/exam_calculator.py": {
+      "sha256": "4212e55671ab2e9f80d81a45542420d26898ddf0972bbc6f7736b5ec7589c217",
+      "semantic_hash": "649f0cb375e34960f9fa71854834184b0298407bf1c61a424718c4427518c7e4",
+      "line_count": 445,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/ExamCalculator.svelte"
+    },
+    "src/components/google_auth_button.py": {
+      "sha256": "821f4a18944e9e982b6225e87c90eed520b43a014609c5b9037e49a09873b181",
+      "semantic_hash": "ec17cc8f6ea441d7e32350e34261f692fd52be9d97dc100a19ac6d1eafcf96c7",
+      "line_count": 241,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/GoogleAuthButton.svelte"
+    },
+    "src/components/journal_cockpit.py": {
+      "sha256": "b301868541a7c8f5b8de3baadb4ac9c9f35301242735a6a1428904d9d84c5bf2",
+      "semantic_hash": "3996a593bf2d254b95ffb714e51b8eb55bc2497b7550f3bd4712d452c322ccab",
+      "line_count": 2739,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/JournalCockpit.svelte"
+    },
+    "src/components/landing_navbar.py": {
+      "sha256": "e0b253769b7ff414a5b3b0da96668bed2d309c9fa024db92b4b1715956553dc5",
+      "semantic_hash": "e8e8dfe9bb1a413345ce2b6345efc3267f4faeb372ee8070cde3e6cfe96602f0",
+      "line_count": 76,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/shell/PublicNavbar.svelte"
+    },
+    "src/components/learner_cohorts_hub.py": {
+      "sha256": "fdff565700beb729de2ed45ba1de0b0d15c3857f48bd71bfc89cf40f5d5c0fd3",
+      "semantic_hash": "bb61273e09f0d7f413d6858e87393ebdafd2ba5e08108b5fdc34a43e95e6f3b2",
+      "line_count": 810,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/cohorts/LearnerCohortsHub.svelte"
+    },
+    "src/components/lesson_audio_player.py": {
+      "sha256": "89ea9eb55249f798915579a549da18c0b18999995fba6bca64657c348f4b1e54",
+      "semantic_hash": "ea21f86da1ccdc1efcf802dd67a1ab345275703fb823dc7916fbb453e77d8688",
+      "line_count": 1487,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/LessonAudioPlayer.svelte"
+    },
+    "src/components/milestone_share_modal.py": {
+      "sha256": "e2b062b84bc0cf81039ca207944310e46915eb923375e6c5f1c6ab4e282c33e6",
+      "semantic_hash": "9d685f120c9be9eeebb602796fdc44319b78e902655ce9e4e7433d6117210c47",
+      "line_count": 418,
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/components/gamification/MilestoneShareModal.svelte"
+    },
+    "src/components/need_help_drawer.py": {
+      "sha256": "c9d24bc3a69642f3fcaf8dd18b7e8a27c9d0630eb2480251ba307cd8848dae35",
+      "semantic_hash": "8cc3a5304226cfd98d310e6852cfd94cd8d969fe893c34dc4934f94368b446d1",
+      "line_count": 1984,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/AiTutorSidebar.svelte"
+    },
+    "src/components/next_best_action_card.py": {
+      "sha256": "a88ae6492c7c1397f375ff45d872a57b80faf73950fcc9b1a53c265846139484",
+      "semantic_hash": "0e799f1439c83d2fde21915a54c4d61282096b556ae2918e32041cbc12417d60",
+      "line_count": 267,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte"
+    },
+    "src/components/notifications_drawer.py": {
+      "sha256": "cc93232f405c25ea14b54f90953eeebfbe86b84277cd2d3b7381b38bb51d6cad",
+      "semantic_hash": "50996dd888c2a7b2094c7e90fe54e1bbd9c45e229e4d8cb21c364e07539075ce",
+      "line_count": 740,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/modals/NotificationsDrawer.svelte"
+    },
+    "src/components/nu_coin_icon.py": {
+      "sha256": "d18a9203a1ba7665f13c5984572d31023067a22fdab76f69d4751960652344b7",
+      "semantic_hash": "a345825ff180402d7af86eeb2277549a7997f1130f1505bef2cc7044179aea8d",
+      "line_count": 17,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/NuCoinIcon.svelte"
+    },
+    "src/components/objectives_and_leaderboard_modal.py": {
+      "sha256": "f1bc5335a1fadf7e6955617933b59c7ec1b1b23597380f4d25cff170ba9595bf",
+      "semantic_hash": "94403d82219fbc573a29eab451b81748545423c95dc1808590f2432626fe78d2",
+      "line_count": 787,
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/components/gamification/ObjectivesModal.svelte"
+    },
+    "src/components/onboarding_overlay.py": {
+      "sha256": "1aa55d5fe9d219949d44b4906afeb76ef93f3599c6c822368731b5cc8d4e5a38",
+      "semantic_hash": "a2f3250fae122c08536f04398dfe2bbcbfb9e0463edce72555b0ff0d634768f5",
+      "line_count": 1904,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/onboarding/+page.svelte"
+    },
+    "src/components/org/__init__.py": {
+      "sha256": "b36a7ca7d30cc9b10637da23c16c3020ad2c9420468ce03f5751c1d5b15510b9",
+      "semantic_hash": "795881fbf3cf1240d0b7815a27d7952d2601a6bd199daf3df478d97fef5f77ff",
+      "line_count": 29,
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)"
+    },
+    "src/components/org/org_bento_grid.py": {
+      "sha256": "da0b7d7990ae3070bb9fb725288dd203c7ce92e4a577c4f90c7dbbd6e64020ec",
+      "semantic_hash": "1a3e43bd06d2a71b91e163690e2256f2d92842bdda17ea90e224fcfb248d51d2",
+      "line_count": 117,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgBentoGrid.svelte"
+    },
+    "src/components/org/org_courses_tab.py": {
+      "sha256": "bc5ad3ae5d2ddb4abe64066e1b409ae3d6c1963e6a75582184ca6091dda87c6e",
+      "semantic_hash": "3b32736ddb6906a0a9b418e4121bdfd8188776281bb45a19e253b3a0d17351a3",
+      "line_count": 1218,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgCoursesTab.svelte"
+    },
+    "src/components/org/org_edit_modal.py": {
+      "sha256": "b09da6b7942afaaafb677101fb591da47b8375fa08e83a61b532f5b239e918c3",
+      "semantic_hash": "be9426e30021865fe4005dfea4c7912bd3f471d2d479ff5a8fb7b5937c76f9c8",
+      "line_count": 322,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgEditModal.svelte"
+    },
+    "src/components/org/org_hero_banner.py": {
+      "sha256": "97371078a3725bcd7b5ef75967ccd653d7717ffc12212569f4abc37b201235d9",
+      "semantic_hash": "6e410bb7f5e595a3120a97902b6aa53accd77c8fc09209634aaafa37e59fe6d3",
+      "line_count": 222,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgHeroBanner.svelte"
+    },
+    "src/components/org/org_info_tab.py": {
+      "sha256": "080affe9e843a66ba389933ed66ba8705a73245ed8814f327d2a60ca962c0af6",
+      "semantic_hash": "02a22a2b3fc4d3bd3d5b9848e09dcd392fbe91a13ed68a6e061d614374fd17b6",
+      "line_count": 551,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgInfoTab.svelte"
+    },
+    "src/components/org/org_member_role_modal.py": {
+      "sha256": "d03f60cbe3d195b2c7bc8ad45062da56e1bc547e446379c6a4d4938bc298a964",
+      "semantic_hash": "11a3b39e2a0bcbd8e653189ff6cc34e48daca858f33557a921772e3c9eda6d89",
+      "line_count": 193,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgMemberRoleModal.svelte"
+    },
+    "src/components/org/org_members_tab.py": {
+      "sha256": "690d0f0fb89e5cb906fe32cb433f5cdbf1d2378ae310cdb4c6a5e38996cb4d54",
+      "semantic_hash": "8bcb023ecf8566da82f6e2f1ffd6ecc8066182f5aabfb3a8bf63410c7575a918",
+      "line_count": 550,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgMembersTab.svelte"
+    },
+    "src/components/org/org_plan_modal.py": {
+      "sha256": "e8339beb5dced8dc85890439619ee24af8a419e2176c20b670d27b3fb78b309f",
+      "semantic_hash": "12c353de355acb44a0ef42e40970f6fa4aa949ece88a3290278e2051517ae60e",
+      "line_count": 590,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgPlanModal.svelte"
+    },
+    "src/components/org/org_playlists_tab.py": {
+      "sha256": "dc76a8278cef624c1f4b7b381b1ae930cce4d63f2897da4ee7efb9d94966ad38",
+      "semantic_hash": "e5138983b494b99c8154ce9a06802b2ab4959bf65f8ba1bab5571e3c6b297678",
+      "line_count": 389,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgPlaylistsTab.svelte"
+    },
+    "src/components/org/org_registration_flow.py": {
+      "sha256": "2691e42a84ee4da02c219735c08819d6e2de0cb6ca400dfbe95a593c641a19d4",
+      "semantic_hash": "9060b2d136de99c2524aafe5afc2dbc12decd6f527ee564c1132be736c92e3dd",
+      "line_count": 338,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgRegistrationFlow.svelte"
+    },
+    "src/components/org/org_spaces_tab.py": {
+      "sha256": "208c3bf4419608c9892b333a72a157ed5e1fde8c7e7865a7a4abcfe116d5a80a",
+      "semantic_hash": "30a681a7c3fd706c571995df0fd952caf07a1349845cf2c1998dd4b0ae011313",
+      "line_count": 1290,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgSpacesTab.svelte"
+    },
+    "src/components/org/org_teacher_portal.py": {
+      "sha256": "36da078d988c40715568f544eb7fa87125626bee96b35ab3030ee79627fd5ce4",
+      "semantic_hash": "36b0153f9d00a1e7e597c76cd8a3c57b47676efe4890493b1455439accaa32e9",
+      "line_count": 1126,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgTeacherPortal.svelte"
+    },
+    "src/components/org_course_card.py": {
+      "sha256": "bc7682d1329e4666371b0481fdecd0f91566ab40f28fbfacd32cad121656ec3e",
+      "semantic_hash": "d8cb6c02edfc5e0fe0d3f5e8cd346c65282b333dfc40bb4712122362d94a299d",
+      "line_count": 368,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgCourseCard.svelte"
+    },
+    "src/components/partner_challenge_modal.py": {
+      "sha256": "df6f49daf235382bb6f2285dc78967747a22ca49d430c9ffc1073b146d16bea6",
+      "semantic_hash": "5bb5ed9df51fd4c66dfd9cfea5b576a1233a6537533b761bccbe000bcbb29b63",
+      "line_count": 1779,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/PartnerChallengeModal.svelte"
+    },
+    "src/components/playlist_card.py": {
+      "sha256": "42230b4667be49a5b07a80745146de1e8706b6e651364f8c929d8399cf9e1161",
+      "semantic_hash": "f476f5a0c43b3a74688db937ee8bf2c663606e7469e44f8124bd36b930f20e0a",
+      "line_count": 196,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/PlaylistCard.svelte"
+    },
+    "src/components/pulsing_typing_indicator.py": {
+      "sha256": "d0ad99b8fa5ee5ae4c0fda2dc459baa31d37ea02e562db8937f2e929101c8611",
+      "semantic_hash": "5061a55188764213d58799c862e3dd69d4cab07d3cfd2bda68f573d79e98a3d5",
+      "line_count": 160,
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/PulsingTypingIndicator.svelte"
+    },
+    "src/components/question_curator_modal.py": {
+      "sha256": "72c4b2905382da7d83d81b5a1bbed1ae134ae978dde981b34842b1c7f23f6ff6",
+      "semantic_hash": "2798594d883529b3bca96d1825f515aa50b3d1f6d6fcf243408416d5560596a3",
+      "line_count": 974,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/QuestionCuratorModal.svelte"
+    },
+    "src/components/quick_hub.py": {
+      "sha256": "878878cff0101f5bb9c08352284855d44922b1020b7c263b2266c6e4d66f0c43",
+      "semantic_hash": "b00f898ef31bc3dd7e0ada5ba66fd3c00d644dd02b08e2d1f31ee2af311fedc1",
+      "line_count": 132,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte"
+    },
+    "src/components/shimmer_skeletons.py": {
+      "sha256": "8575bce097636015ba2927878374c8d29f3da724a17c50f490f267831ed3b1f9",
+      "semantic_hash": "333924e0c4a403590eae095bcda00ad429259ca4ea0537e70c759871bde295dc",
+      "line_count": 3351,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/shell/RouteShimmerSkeleton.svelte"
+    },
+    "src/components/standard_create_modal.py": {
+      "sha256": "42420fbb510f028133d7dbab7ed2bbfb93e3e7cac81efb27897f887ab265e694",
+      "semantic_hash": "aeb63fa24a80987465f41d56f0f4345eed440e67e9e2a6e89b2a56d897200c8e",
+      "line_count": 351,
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/StandardCreateModal.svelte"
+    },
+    "src/components/streak_celebration_dialog.py": {
+      "sha256": "a455cb267229f57c840e20b0dfe3546db02074294a730745d526e49729be03df",
+      "semantic_hash": "3c0805daa0122e43cbf76b0a5ccd051e385debf748b3d77961773c78442ed3da",
+      "line_count": 35,
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/components/gamification/StreakCelebrationDialog.svelte"
+    },
+    "src/components/study_bundle_card.py": {
+      "sha256": "93d72d75d6f4c55557b857b96bc338d088f07d5b884af99ab2148c64eacf8619",
+      "semantic_hash": "aac85ac9c24b9db72d77885422c4bce49da8514160f22f141e6bd8a3e6783907",
+      "line_count": 337,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyBundleCard.svelte"
+    },
+    "src/components/study_exam.py": {
+      "sha256": "adb6af6e1a9da597dc79419ffd089a967d45a8e43e16dc7c4e8402e476980f3e",
+      "semantic_hash": "e2d560d10d06f10971fe0671751295d7808e030e17e5dbc46152a11a929edf66",
+      "line_count": 882,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyExam.svelte"
+    },
+    "src/components/study_flashcards.py": {
+      "sha256": "a9c526dbaba52f56b80d503acf325b4e397a5f2549614caefd354695076caee5",
+      "semantic_hash": "85c73e56255deae7c767af44bdad1622888e07066714f17de5ad6ccc4471a912",
+      "line_count": 672,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyFlashcards.svelte"
+    },
+    "src/components/study_marketplace.py": {
+      "sha256": "4bb541444544d55d2462977848f2e1ed88961d81ad6033ef5e03baf980550305",
+      "semantic_hash": "44e5bacbee50c54d15db8297b38595f72e9ac25185a39dcf1dc2f06b333a402a",
+      "line_count": 2675,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyMarketplace.svelte"
+    },
+    "src/components/study_pack_card.py": {
+      "sha256": "0388342f3aff883a32fddb8a454d657abf42acfbd66a1979915b49d099cddd4b",
+      "semantic_hash": "8c1cd7c59900c6c30c050c35fc506f54976fac0de53042c2dd3d46fbf222252c",
+      "line_count": 431,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyPackCard.svelte"
+    },
+    "src/components/study_partner_cockpit.py": {
+      "sha256": "61caaf4ac531a49b9681baf85e2df71d470b8d328dfa10265e7f7b5406e1ba54",
+      "semantic_hash": "31d3e2ba82dbdadaaa746fc91972bc27d7ed46e3f5b629776ff79c0baae33749",
+      "line_count": 1252,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyPartnerCockpit.svelte"
+    },
+    "src/components/study_quiz.py": {
+      "sha256": "aca1788432787c9e151e27e8b629ab6034d0ea23c3e958baf7bbbbee997c3c30",
+      "semantic_hash": "1e9496504e9884e3dbc39348607ad90d93b02a6889422e4edccccaf993f44b2c",
+      "line_count": 479,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyQuiz.svelte"
+    },
+    "src/components/study_ui.py": {
+      "sha256": "5041cdcc320fefaa33ce4d705fb34ffeac780730a19ff241343cc73161dae42d",
+      "semantic_hash": "de26d137e8c0dfbc7d18268048c5e6226cc383febb18b2d6d6ca3e5664783f90",
+      "line_count": 1084,
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/studyUi.ts"
+    },
+    "src/components/user_avatar.py": {
+      "sha256": "6c6e726de093ea86fe04b7d5fa65cc72d619a10b9fd132e03e9076e4ab32f658",
+      "semantic_hash": "6e3ae5311cf74a374f6f50fb257c2d53b4a9c169736ffd63247b21de6985a762",
+      "line_count": 140,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/UserAvatar.svelte"
+    },
+    "src/course_analytics.py": {
+      "sha256": "f37b219133ddcd10f18eaa2028d333c2c2691f2206402932f682e4319f88ba64",
+      "semantic_hash": "dc66bd0a96db2a67c7d75eb10a8c311026cc0f0356523e9815b6fe6d76c2fc25",
+      "line_count": 1026,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/[org_id]/courses/[course_id]/analytics/+page.svelte"
+    },
+    "src/course_builder.py": {
+      "sha256": "a252f61dc93900f0b9d165fdbc03b29469528d378fd97e5224192d7a6c54859a",
+      "semantic_hash": "d2c4aba12f222ada66af5bca66cde2767768fe615733470068724f3ed9e3f199",
+      "line_count": 5419,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/manage/+page.svelte"
+    },
+    "src/course_page.py": {
+      "sha256": "c73601a41fcf171a1501e24d63fa49683d5bef82cd7ed827471563ab4f4ab022",
+      "semantic_hash": "fff51634b9febf5b3b60fd2df166de6561c211576699d14714196e67b5767619",
+      "line_count": 4339,
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(immersive)/courses/[course_id]/view/+page.svelte"
+    },
+    "src/course_settings.py": {
+      "sha256": "ec5b894c282648c576fd7a75ea31b09845cf6e2e26a3932bb7b56b1db47a5efd",
+      "semantic_hash": "7afe50486ad09fc7ad9d6593dcc46b0eb906ee12de6a45cc5a6d559d302dc6e7",
+      "line_count": 917,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/settings/+page.svelte"
+    },
+    "src/course_space_hub.py": {
+      "sha256": "9fb03a5536725982c307286090826b07f6fde049249588100e26848a883b05ac",
+      "semantic_hash": "0ba9aa4cd1970c61d000f269b4d34ed6f2952ea0ebe4d9be4e54187b5114fe33",
+      "line_count": 3656,
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/spaces/[space_id]/+page.svelte"
+    },
+    "src/course_stats.py": {
+      "sha256": "d8a07f37c7924079f58aaf2750411402503dea9557e2e26b31d8a681be7f0c07",
+      "semantic_hash": "f67e79d833580f98b9e2201dafb6dd7cb8db3d5f3cb4f5afa210e6f67a46fd55",
+      "line_count": 841,
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/stats/+page.svelte"
+    },
+    "src/course_view.py": {
+      "sha256": "347e9d3607e5edcec40d648129754774e5da75af5cf9f7f781ba094af6be7aa2",
+      "semantic_hash": "cde958980bf80fe35a15ac67a9f08fee2fe85e8b4375d4f885f42ab1cdf34160",
+      "line_count": 1008,
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/+page.svelte"
+    },
+    "src/courses.py": {
+      "sha256": "9d13971745423db37ce6f28911b8b111db7d5e0c74a0f51209cad3fa3028bf22",
+      "semantic_hash": "67c4571186599ab6182d9f3b702be3a97181e88608699680a6a2057edd6ec0d9",
+      "line_count": 1342,
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(app)/courses/+page.svelte"
+    },
+    "src/create_course.py": {
+      "sha256": "491e9c24ff0065a4e2f58281fcbb936a972460f2bac265a5846ed8a28c819ace",
+      "semantic_hash": "18db5b4d44184d049743366f3335c5a5c6d481f56dec96d13e9463e7c48e6b1c",
+      "line_count": 479,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/create-course/+page.svelte"
+    },
+    "src/create_playlist.py": {
+      "sha256": "bf15d4958788cae824f6945f60704a187a1ef986d9daa2c4e3542fca19209c5e",
+      "semantic_hash": "c9a8d6103b4ddafdabe63cf11a8d8c1d842c9dc22c3f2f8a79bbf12fa31417cf",
+      "line_count": 601,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/[org_id]/playlists/+page.svelte"
+    },
+    "src/dashboard.py": {
+      "sha256": "3b17315841010e19cfe94bdea90915429a77a1e3916cb7d529af183086a02547",
+      "semantic_hash": "8cff1184e55d3d984ac114d42776f85217ec1c48715121d778caaf6cd9dfa8c5",
+      "line_count": 2040,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte"
+    },
+    "src/download_manager.py": {
+      "sha256": "8a0108caeabfb577930efa0b66cdc6d6e6e356857c84b981d84f91d637fe8344",
+      "semantic_hash": "5b7fcfa5c6604563bce4cfc0811b6fdd217eb33dc081da4c1f5c0a9bdb6e9ac7",
+      "line_count": 847,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/edit_profile.py": {
+      "sha256": "f22b7551d12628db1d0be775ecfab9bd5f33632e466a5607fb0c3c0570a4ee56",
+      "semantic_hash": "ff74af54a80d1f4713f31301365a8fb1dc8378e3f614f0f8d6702d1f19513fee",
+      "line_count": 576,
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/edit-profile/+page.svelte"
+    },
+    "src/invite_members.py": {
+      "sha256": "9c53eab6d25feece8d0f673899978dcdeae8a89a52fd5a84c2b051ab6a723dd8",
+      "semantic_hash": "976e0aea89a9feed77ec603b7735ae06cb6512cbc6c0c59f4f68add5833e2fcb",
+      "line_count": 592,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/[org_id]/invite-members/+page.svelte"
+    },
+    "src/leaderboards_view.py": {
+      "sha256": "db66843c9a69384b0903f36c412c5d5c7ddc0b82eedbc8cd0cd55d4fad5771ab",
+      "semantic_hash": "c42398fc48e339c660a3a44ae6ba98623896d45e715df69b8df0754db1db924b",
+      "line_count": 1031,
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/leaderboards/+page.svelte"
+    },
+    "src/local_db.py": {
+      "sha256": "bd5a2ea476ffe8795d6b369744c1408f951e06e709161140954c8e117ab2de20",
+      "semantic_hash": "5417fab6caec48339045ffff6b883c9b49eaa24dec11b8a03b2a77ef473bb9fa",
+      "line_count": 1214,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/local_media_server.py": {
+      "sha256": "c2317cd742681587d8596bd62196805f54761ae240c875d277b3f94e3e91438f",
+      "semantic_hash": "d2480457b4025b1fbfbea9db873b962f527527b2da75751837f6e5b590a04ca8",
+      "line_count": 197,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/Login.py": {
+      "sha256": "80bf0cc8c0c8f50771f24f6788cab1d9928db4275021b0371a1ba829077807e6",
+      "semantic_hash": "113a69eea0a85c9c7a61e815020d14d81c3252ba5633483f0dc1ead1119a1498",
+      "line_count": 1412,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/login/+page.svelte"
+    },
+    "src/member_invite_view.py": {
+      "sha256": "1d67261d12f9939ba578528b720524fc2767aa0d871d1171344803ba55393fed",
+      "semantic_hash": "f650d6cdc213a17c9111f938ca50973e14b6fdd6f274f5e854c22e35d68a56e4",
+      "line_count": 144,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/accept-invite/[token]/+page.svelte"
+    },
+    "src/member_profile.py": {
+      "sha256": "5952efcfab31a2c98881ddfc0713ab7b3bc74e8db1f3a69e2eb6964e98fe7a1c",
+      "semantic_hash": "279e603ac2c44354c5a86ede8713f4eeb9117eec11ba3dac044db7220f38a5cb",
+      "line_count": 453,
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/member/[user_id]/+page.svelte"
+    },
+    "src/network.py": {
+      "sha256": "79b9f9bad2be8bac97b8541b44257ea447cb72b0fd4138a75be3b96c885b597c",
+      "semantic_hash": "6837fe2d8762317852932fe71dd30317255d3e500102fbcad9820b250a4d2cb1",
+      "line_count": 2397,
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/network/+page.svelte"
+    },
+    "src/notifications_view.py": {
+      "sha256": "e88ecc55dfb5cd448ef8140bf76c8fc74158aff138defd63ecf9370ddf6092bf",
+      "semantic_hash": "4769f2d903799d129025bafd6bd0e6b2bbef40cc56978e54279b31f83120948c",
+      "line_count": 752,
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/notifications/+page.svelte"
+    },
+    "src/offline_course_page.py": {
+      "sha256": "067a8702ab261091cf0b653508eb5d345401fd5661d7aaf64a75dd5334262dd3",
+      "semantic_hash": "6fd2cb661ce07cf122316aa2ffa59ad78a5b59b23f3ea7f7f8aa7af39e42355c",
+      "line_count": 159,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/offline_courses_view.py": {
+      "sha256": "9d4646950bb1f0c78230243e1455e48428633de1de659a76151b572ae559e4ab",
+      "semantic_hash": "083c514bf9e874d8a3ec47f625ba31f99cb90745e7cb25f1a4f1e1483511c810",
+      "line_count": 1282,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/onboarding.py": {
+      "sha256": "a599cfca1f42dbfc35937aea77022d38bf6dc37b8c9518731da4bc3e43e91434",
+      "semantic_hash": "15058d89a31834652424d866b9305b6cb113b2aa13a1d1db45be11b153457175",
+      "line_count": 123,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/onboarding/+page.svelte"
+    },
+    "src/org_view.py": {
+      "sha256": "e6f7cf27a40c5e6c50298d81232c157baad5071118a1e6781e1b87682fb4c839",
+      "semantic_hash": "0bb1729ecc17cf3f6b529e1e8a3c65e7f58d1631616ed94fafbe506201b9c768",
+      "line_count": 1018,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/+page.svelte"
+    },
+    "src/platform_admin_view.py": {
+      "sha256": "14cece731304b7abcd11e26f72bca40b145c9b96c73c3671d5d84731a3ba7ee3",
+      "semantic_hash": "fb71841a822ca8098639cf5deab5b2990b491c994f232d1887e8615b86697da6",
+      "line_count": 17131,
+      "wave": "wave_3",
+      "target_web_path": "src/routes/(app)/platform-admin/+page.svelte"
+    },
+    "src/playlist_analytics.py": {
+      "sha256": "182576f350cec9bf6577a2d5335e5a985cf54703561016034bd1ec8cda05044d",
+      "semantic_hash": "d800c4dbafb0484cce3f0fec401ed4931e851ccab91f104afb2debf01c169d2a",
+      "line_count": 859,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/playlists/[id]/analytics/+page.svelte"
+    },
+    "src/playlist_builder.py": {
+      "sha256": "4768aa1e8165e295c5de3093e91d2a05b9c6c0abc46b32c3039e7cee5652ced4",
+      "semantic_hash": "9acb2cdbed1397d87d6b55760290818160e9c4666bf69a02b8b21c73dc4b8dd2",
+      "line_count": 808,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/playlists/[id]/build/+page.svelte"
+    },
+    "src/playlist_settings.py": {
+      "sha256": "6c0aa84b6af6a2145d9f7661a401a299aaf144c5fa98bc2dd3c72c6f8e27a213",
+      "semantic_hash": "70a1ad5d0ee5030683d7a7e2e75850e113b20f978d2c2889e4ef165bf4109af8",
+      "line_count": 523,
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/playlists/[id]/settings/+page.svelte"
+    },
+    "src/playlist_view.py": {
+      "sha256": "4bb3456d2458761e7ce215c936adb8b46cfd0ce60752e3ad75d7340353251ca1",
+      "semantic_hash": "e9df264e94c59b0c82517e4010ea49c91dba0576f907ec6b47da70f03ae14859",
+      "line_count": 988,
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(immersive)/playlists/[id]/+page.svelte"
+    },
+    "src/profile.py": {
+      "sha256": "7040328fca830074ba3b8a81fd73ba45e5c162adc5bda76c1814160ec324dd64",
+      "semantic_hash": "e07708476b1fd2bb6d309a428abce062db63b8e54f2269e1bab66f08c4d03f2d",
+      "line_count": 1599,
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/profile/+page.svelte"
+    },
+    "src/progress_sync.py": {
+      "sha256": "54700e6ce5eb76ff70aa5028a342537f5e45586abbb52eeffa2afb98c5692467",
+      "semantic_hash": "1740b37026903faf65a5d7d835cfb4239d8405c51754db07d101282afc70f171",
+      "line_count": 222,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/requests/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "semantic_hash": "795881fbf3cf1240d0b7815a27d7952d2601a6bd199daf3df478d97fef5f77ff",
+      "line_count": 0,
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)"
+    },
+    "src/requests/auth.py": {
+      "sha256": "29eb3f4c803998c9b42677eafe6f8a367a3385c590a24da8ee5b8128292a50b9",
+      "semantic_hash": "f4899a8addaf0c47811abf9c848a1490d8005e188ea11daf03fb12e24e9c6d65",
+      "line_count": 323,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/auth.ts"
+    },
+    "src/requests/chats.py": {
+      "sha256": "ce0a43c07413b3793c6d34c5f9abd94859a5a6bcbda38f587eb0ed0f0bc7eac6",
+      "semantic_hash": "b2562e0cc79ea2999bd8c39c2bc8dff2dab6622e2320946d8ec61eeb3619e6bd",
+      "line_count": 532,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/chats.ts"
+    },
+    "src/requests/Cohorts.py": {
+      "sha256": "7eb379d8d1ae1ef8b225efb5c26260de0a50c05617828657d996a2c1f1c4a5e1",
+      "semantic_hash": "ed3e6017b24a1a19fe2349cc91934ace762db82b9a4a1c623df77540d8010081",
+      "line_count": 408,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/cohorts.ts"
+    },
+    "src/requests/course_spaces.py": {
+      "sha256": "7670f8eaf735d947c5c6917c53f7ce218acabb5e8bbcef9aae0aa9f34c7b8402",
+      "semantic_hash": "2d959f068ecd7728b03d0d1e1ade988803c3ae83d41dfdd788cd2c82d82579e2",
+      "line_count": 682,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/course-spaces.ts"
+    },
+    "src/requests/Courses.py": {
+      "sha256": "a7bef7e9d9870f5bc4d4215b531938b9cd34b4816c7fbbc13080b17407e1e169",
+      "semantic_hash": "115067dd2b7de744b56e416ea927272d76add697e6c72d3478b114cba7a967a9",
+      "line_count": 620,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/courses.ts"
+    },
+    "src/requests/discussions.py": {
+      "sha256": "90344ff076141d16d9c077485730767dba951c7c9341d3812c1a832063c4b300",
+      "semantic_hash": "f76282bc32dc6a983ae9605847d412b98d10c8b17bf83a0d6ed038335b9198da",
+      "line_count": 294,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/discussions.ts"
+    },
+    "src/requests/enrollments.py": {
+      "sha256": "78da614e4a7749c782147af47129f3884ff7c0880a82fa75013f2973599106d3",
+      "semantic_hash": "c7da1ea72352f28bd027f5000cd7c57477cf37eee57720ee9b331e3de8460b45",
+      "line_count": 249,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/enrollments.ts"
+    },
+    "src/requests/marketplace.py": {
+      "sha256": "680c3663611a3ff6afb95361e3048ab2c8e74251d8d6bbec9a80cc7422664d83",
+      "semantic_hash": "0ab1a1627ed0403d592f99d846714e9300d2f4806b6fc78803c2fb210130ad9d",
+      "line_count": 581,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/marketplace.ts"
+    },
+    "src/requests/net.py": {
+      "sha256": "c3784e5ac5c52ced8baf7a0acfb19e69dc5256c9b7f4d1fff9c3c09b010f0b45",
+      "semantic_hash": "db9ad30a3e610a6b86fb5de6db045abc19af01e68d3cb960cfed940ca56a6a82",
+      "line_count": 237,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/client.ts"
+    },
+    "src/requests/networks.py": {
+      "sha256": "8db433d796cb14bee4c5fbe5c9173373b8e7507c5e7de8413f96843aa54e74d7",
+      "semantic_hash": "e304e4cd75d3833c670f3cb0eccf12630e60eba3040afe7a142f6a6f5c5b73c1",
+      "line_count": 267,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/networks.ts"
+    },
+    "src/requests/notifications.py": {
+      "sha256": "87517c8278cfdce81a10aafbad194fe2fc3a511266974685369a67981de98485",
+      "semantic_hash": "29a3da988d9c64b070f92916cfcc70b4fd877c7586227dc03ede68057ce4ec80",
+      "line_count": 55,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/notifications.ts"
+    },
+    "src/requests/objectives.py": {
+      "sha256": "780f933f815fd4dd11881f3f68f4904ef2075467eaeca3c57a90b67d918dd446",
+      "semantic_hash": "1833184d228cda8ec8db047036954a1ca66e610dc37e467e60fcf512b0f515c8",
+      "line_count": 144,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/objectives.ts"
+    },
+    "src/requests/organisations.py": {
+      "sha256": "176004e2a71fd4a54acb4ee3eb4c2c2cf5065b615656e63701cbda83aef369f9",
+      "semantic_hash": "1ff89e1fd6f0818b0d15a49629d58c92e824016d6f86d5ba65b58939f0946f4c",
+      "line_count": 342,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/organisations.ts"
+    },
+    "src/requests/payments.py": {
+      "sha256": "d7307b4b29386e360fdc148f06f7f6de8c65349b8126874779dcbfd83b0fcb38",
+      "semantic_hash": "bb44dc6c38c45bc83785564a552c66f32d1f8949c6d9ef672a3f9f30a11f60f5",
+      "line_count": 266,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/payments.ts"
+    },
+    "src/requests/platform_admin.py": {
+      "sha256": "363abddafc60f69ac771b4514ea6819cb33f357916abd6db2a9181bdb72291e6",
+      "semantic_hash": "8a8fb9a7755a63badd21475aa7f9858b14d99a7ed40727387e7771ac353a5d56",
+      "line_count": 558,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/platform-admin.ts"
+    },
+    "src/requests/playlists.py": {
+      "sha256": "8aac79c4e951b1f072096cdf624bac1d83bda2e01a60234374ce777400c90488",
+      "semantic_hash": "3af104ef10e91b0497a7879419572d454c0d2e046f3658fab829aa0a9919622c",
+      "line_count": 151,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/playlists.ts"
+    },
+    "src/requests/promo.py": {
+      "sha256": "ad1c1f7cd98f5f2a21ed18ffaa361827ecb82003c8d83be9a2415b3516be26f6",
+      "semantic_hash": "2f5edc774c342a53b6d8e4f89aa1d10af78d94050d7f221f052dce5d1c2a4efb",
+      "line_count": 377,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/promo.ts"
+    },
+    "src/requests/study.py": {
+      "sha256": "2366b20f0f3815241a849ca20f1a5bb48dc9e130e041a4066aa76ab2895dff9c",
+      "semantic_hash": "36762f9b52cff037233f524d4f8d18cac62edcdbb058f7074ac006c495e84a69",
+      "line_count": 750,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/study.ts"
+    },
+    "src/requests/study_partners.py": {
+      "sha256": "eeb2cff4eed13ae4afc28db6a667175260711f5a563c018e17bf8779464dbb17",
+      "semantic_hash": "b2bf55e1c2b2bb92774b1344fd4fc616b2001f0b99f1234ead9b49fd458a8e27",
+      "line_count": 470,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/study-partners.ts"
+    },
+    "src/requests/subscription.py": {
+      "sha256": "71fac325ef66984a134b5bfc588421baba15880bbefdd09dc842c8fbd751ee0e",
+      "semantic_hash": "4f3f700dc9770cc2ddcac70a5bb3d4595227c9d1ad44faf133ed88cf972506d2",
+      "line_count": 46,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/subscription.ts"
+    },
+    "src/self_study.py": {
+      "sha256": "f6958c4cfcd60e84b9d8d0c09bcd55613799bcf830a25e327fea5b5fc8f8729b",
+      "semantic_hash": "03601f3cda8543b4cd5f9c12b958b28dc407c0e67e2f64fb78573cb2351a7985",
+      "line_count": 8580,
+      "wave": "wave_1c",
+      "target_web_path": "src/routes/(app)/self-study/+page.svelte"
+    },
+    "src/services/__init__.py": {
+      "sha256": "09c1a5a35657fc1644b41df919c35cbfaf4328d66605695c5f0efd6c6967e7a1",
+      "semantic_hash": "795881fbf3cf1240d0b7815a27d7952d2601a6bd199daf3df478d97fef5f77ff",
+      "line_count": 1,
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)"
+    },
+    "src/services/ai_tutor_session.py": {
+      "sha256": "87fde151d05095082a1425288b9b4b3941d28f157f56003476a58ec518c379f6",
+      "semantic_hash": "5a74394ff0274c64eb02e39f6d13a98e7012e7b26af92c6cd270399fe8d206a5",
+      "line_count": 102,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/services/ai-tutor.svelte.ts"
+    },
+    "src/services/auth_session.py": {
+      "sha256": "4acac4ec4f6e45dd99fed08a616aa53fc8ba7a1d8864051239723a8dfae1371c",
+      "semantic_hash": "ec502732daba5732a4e1b90337d1fdf17066ffdeb46c189558337337a2cb5e56",
+      "line_count": 411,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/services/auth-session.svelte.ts"
+    },
+    "src/services/local_notification_service.py": {
+      "sha256": "094abc7d4af47f40d0668a13ede774a5c1a1d1f207e0f5e9a3f023eb511ef883",
+      "semantic_hash": "ff26d99ddef1e23f5f523caaea6795969aaaac7bb5f3d7d2a546b42f57003433",
+      "line_count": 241,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/services/notification_service.py": {
+      "sha256": "cebf2457df54468a5bdee96b2aa615834dd17354d53bf1a49c72a3333a02ccf9",
+      "semantic_hash": "7e070a02ed7778bd422d2c4477c488b621e82067de59c6697e3a756fe344f4e4",
+      "line_count": 332,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/services/notifications.svelte.ts"
+    },
+    "src/services/push_notification_service.py": {
+      "sha256": "f6b49ba47d6977a838d9abb149282f81fcb9af3fb226ab5667e5eb10bd94ebac",
+      "semantic_hash": "a451d95b7edb525673643bdf1edb26344ecbef46ab4f3b22c2db232b5d806005",
+      "line_count": 439,
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/services/web-push.ts"
+    },
+    "src/services/shareable_card_engine.py": {
+      "sha256": "92bcd8d4c014a12f3b4ff1121bb0dd9269773013ad3cafc12c126976f008e4f1",
+      "semantic_hash": "92a60c5489704348c56c91af2ad674fafd4f0328e48d7abbcda00880ae5f4961",
+      "line_count": 627,
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/services/shareable-card-canvas.ts"
+    },
+    "src/signup.py": {
+      "sha256": "a29a0a13f276b70337685c515b2f876ff651a064f78e607b3642df77e14c97ec",
+      "semantic_hash": "955b5dd49b232f8156864e367e8c2a9c1b9cbb30933efe3e7230c9f79a5fddb4",
+      "line_count": 1349,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/signup/+page.svelte"
+    },
+    "src/space_drill_runner_view.py": {
+      "sha256": "50973c869890a3622e7bb5384050cb9d17bc3c960616e46596a48fce44a5968a",
+      "semantic_hash": "abc7ec7c0294fad679999af5e8a97a7b4f6d17f48ccc0f51e54b318ef0cbaa01",
+      "line_count": 968,
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(immersive)/spaces/[space_id]/drills/[quiz_id]/+page.svelte"
+    },
+    "src/store_view.py": {
+      "sha256": "7a224adf90f4b77ac5004e928002727fba8db780dfecd02b3e02b3bd2db8c80f",
+      "semantic_hash": "d1fd3749449a836190e3cff50c2b6b8fdd1d463b2df37242fb469e2b26e40f83",
+      "line_count": 2106,
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/store/+page.svelte"
+    },
+    "src/theme/__init__.py": {
+      "sha256": "266dc26713ab1c97664ab32b2a39a8437ab1089a09e9d420c38d3a3b4774372d",
+      "semantic_hash": "795881fbf3cf1240d0b7815a27d7952d2601a6bd199daf3df478d97fef5f77ff",
+      "line_count": 14,
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)"
+    },
+    "src/theme/motion.py": {
+      "sha256": "8aadc5b963fdaf4a02d56020233801f3499a4bb69cfcdee8a073393a588037af",
+      "semantic_hash": "1951ba934afaa9d98d51ec9320026279eba43bc7916d5f04bd3edfe67bbf4a58",
+      "line_count": 312,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/app.css"
+    },
+    "src/theme/tactile_feedback.py": {
+      "sha256": "98c2760b76f56a9d2c59920e34dc81577c3663ace57196b7b82b46760cd6aa75",
+      "semantic_hash": "fcda916b56ac27fc439f8aba116ef0294782b407b0239f03de522523b9256643",
+      "line_count": 122,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/app.css"
+    },
+    "src/theme/typography.py": {
+      "sha256": "51f4e8888df13dc732e3918059583375aed4f9f89c0a45c41ee6ae7ad869e4aa",
+      "semantic_hash": "c7cb2008ec11af38c5d5ff142d1e4ad7d329512a1131ba09d0d3a0943361037e",
+      "line_count": 355,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/theme/typography.generated.ts"
+    },
+    "src/utils/ai_error_sanitizer.py": {
+      "sha256": "4ab08ec61df0beba09c17d709c7d54bfdf00424361baab8ef0507507e3ca206d",
+      "semantic_hash": "419babecc1211ede82465c7cd57f8b646e9182510855381b4aaf16e339b1fe99",
+      "line_count": 53,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/ai-error-sanitizer.ts"
+    },
+    "src/utils/code_runner.py": {
+      "sha256": "3bbb1c61cec1f754225ce7d4355951c0f6e0fefa537c7097a0da20a1cab6a184",
+      "semantic_hash": "92bb72c2bf1654f3906f56da04dd7e60d5a650772df528be09aea17ecc5d225a",
+      "line_count": 914,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/workers/code-runner.worker.ts"
+    },
+    "src/utils/db_manager.py": {
+      "sha256": "0aa720036ccbe9b50af4ed23ce71e43542740eafa128c8a9bee6f835ec3c9b7c",
+      "semantic_hash": "bf522326abfe30888f7c0d2103357d91dc6ca1427b57d93bdf04390ea40f6ac5",
+      "line_count": 64,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/utils/dropdown_theme.py": {
+      "sha256": "2d0baa15e2ee14412cc3a9a92a9f6bdbf9db475869a307fca8ae31d0d56f6fb7",
+      "semantic_hash": "ad7967901d0f5263fcbc69536f32097fe6c3cbdf7463531d11ad654de88f806c",
+      "line_count": 85,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/dropdown-theme.ts"
+    },
+    "src/utils/file_opener.py": {
+      "sha256": "da1652f057c6560e25f6d35528b0c2ebfdab5a8d70335e3f7bc8bed4bd174a3d",
+      "semantic_hash": "639408983e53eebe3065de81157e5a12c3ae0a191f6dc6e22870a0452fbd3ebd",
+      "line_count": 1350,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/file-opener.ts"
+    },
+    "src/utils/modal_guard.py": {
+      "sha256": "1ae35bf923f769a1f89e6eaad2893bdfb60e546d7fb8279d0ae6bdf3b7006459",
+      "semantic_hash": "51b16cc3b0cc64f2be35dd07d81081fc43b530a1b8c3d8bd7dbe51146f290dac",
+      "line_count": 328,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/modal-guard.ts"
+    },
+    "src/utils/playground_templates.py": {
+      "sha256": "0a8c88ca0a87a48e963196ea86440e75a288308415dd20a425a2790c530d6e76",
+      "semantic_hash": "795881fbf3cf1240d0b7815a27d7952d2601a6bd199daf3df478d97fef5f77ff",
+      "line_count": 501,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/utils/playground-templates.ts"
+    },
+    "src/utils/quotes.py": {
+      "sha256": "73f63b5a9f1744ca4791fd4a9ee8dfbda6813130411d6ccdcb3636b64026ef49",
+      "semantic_hash": "9e9fc8c96ea52a973e00aae8a1deff86f46465bce5a1bab39d9710eb76270ffc",
+      "line_count": 165,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/quotes.ts"
+    },
+    "src/utils/session_utils.py": {
+      "sha256": "b4344b135a7ac22313fcf44f1fc3d923027710dbb1e50be106a900bb87dd1bb6",
+      "semantic_hash": "1acd2554cbbec463855a7cfcf5e0f2ffc21c4f94a609438dbbbd7a361e2f8693",
+      "line_count": 65,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/services/auth-session.svelte.ts"
+    },
+    "src/utils/theme_bridge.py": {
+      "sha256": "9a4ece3ae8bd438c0e056f7c662abcd7eb7d5563855b8bc63b1f4c7f6135e548",
+      "semantic_hash": "f68189a454b72503b3c10b3966304f0708d0b925461ffcdc5427ebca858652de",
+      "line_count": 772,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/theme/theme.svelte.ts"
+    },
+    "src/utils/typing_animator.py": {
+      "sha256": "890c020f5a308cb56a5dd005cebc0edae1e4db7f6e4992138913d8e60353bd64",
+      "semantic_hash": "bb70a3f8accfeac24fd38319969a501a756735a2674d35e3931709934ca697f4",
+      "line_count": 170,
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/typing-animator.ts"
+    },
+    "src/utils/web_patch.py": {
+      "sha256": "3783a09163e62757609c776d59a51f3133ad0d321d64020a0bbd314ccce4b627",
+      "semantic_hash": "eede04cc729a5d8b7e222ec323fd286ad5850f4a9ddc25530ed51d2b671d84f1",
+      "line_count": 78,
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)"
+    },
+    "src/utils/youtube.py": {
+      "sha256": "cb5f5ad583760a2e46f7e7f4e97a6d7b106d8267c8e2e3ea20bb9d236ff0560a",
+      "semantic_hash": "2e1a15deb486b46a7f5955e38d4f2ce899f7200a9d3aae905a774f74e6507fa8",
+      "line_count": 320,
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/utils/youtube.ts"
+    }
+  }
+}

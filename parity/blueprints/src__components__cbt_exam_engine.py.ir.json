@@ -1,0 +1,186 @@
+{
+  "source_file": "src/components/cbt_exam_engine.py",
+  "line_count": 2459,
+  "byte_size": 108211,
+  "sha256": "634f7483d4d9348c7ca287a2fb21ad23bc4907b00fd21c6c0c50c4ed8bc12911",
+  "semantic_hash": "4f50a1b378fba7f963cde49ea20dfa61c7a435632d3733e0a7f2d8fa3f70fdd1",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/CbtExamEngine.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_normalize_image_url",
+      "args": [
+        "url"
+      ],
+      "lineno": 40
+    },
+    {
+      "kind": "def",
+      "name": "_extract_image_url",
+      "args": [
+        "q"
+      ],
+      "lineno": 54
+    },
+    {
+      "kind": "def",
+      "name": "_clean_question_text",
+      "args": [
+        "q"
+      ],
+      "lineno": 71
+    },
+    {
+      "kind": "def",
+      "name": "_get_jamb_tier",
+      "args": [
+        "aggregate"
+      ],
+      "lineno": 84
+    },
+    {
+      "kind": "def",
+      "name": "_get_waec_grade",
+      "args": [
+        "percentage"
+      ],
+      "lineno": 112
+    },
+    {
+      "kind": "class",
+      "name": "CBTExamEngine",
+      "methods": [
+        "__init__",
+        "_init_ui",
+        "_assemble_view",
+        "_render_subject_tabs",
+        "_switch_to_subject",
+        "_render_active_question",
+        "_show_image_lightbox",
+        "_build_option_tile",
+        "_on_key_event",
+        "_restore_keyboard_handler",
+        "_confirm_exit_exam",
+        "_handle_direct_exit",
+        "_select_option",
+        "_toggle_flag",
+        "_goto_prev",
+        "_goto_next",
+        "_goto_question",
+        "_build_matrix_filter_chips",
+        "_set_palette_filter",
+        "_render_matrix_palette",
+        "_build_palette_legend",
+        "_toggle_calculator",
+        "_toggle_calc_mode",
+        "_render_calculator",
+        "_countdown_loop",
+        "_format_time",
+        "_show_pre_submission_dialog",
+        "_audit_stat_tile",
+        "_build_audit_actions_row",
+        "_confirm_and_submit_exam",
+        "_close_dialog",
+        "_submit_exam",
+        "_build_cbt_summary_card",
+        "_build_diagnostic_report_canvas",
+        "_build_report_top_hud",
+        "_build_diagnostic_report_view",
+        "_build_fallback_report_canvas",
+        "_build_fallback_report",
+        "_build_subject_results_section",
+        "_build_attempt_trajectory_card",
+        "_stat_block",
+        "_build_review_question_tile"
+      ],
+      "lineno": 134
+    },
+    {
+      "kind": "def",
+      "name": "build_cbt_exam_view",
+      "args": [
+        "page",
+        "questions",
+        "duration_seconds",
+        "exam_title",
+        "exam_type",
+        "exam_year",
+        "candidate_name",
+        "material_id",
+        "bundle_id",
+        "on_exit",
+        "on_restart"
+      ],
+      "lineno": 2432
+    }
+  ],
+  "flet_controls": {
+    "Text": 99,
+    "Container": 80,
+    "Row": 71,
+    "Column": 59,
+    "Icon": 26,
+    "OutlinedButton": 6,
+    "FilledButton": 6,
+    "IconButton": 5,
+    "Markdown": 5,
+    "Divider": 5,
+    "AlertDialog": 3,
+    "Image": 3,
+    "ProgressBar": 2,
+    "Stack": 1,
+    "TextButton": 1,
+    "ProgressRing": 1
+  },
+  "api_dependencies": [
+    "src.requests.study_partners.get_active_partnership",
+    "src.requests.study_partners.log_partnership_activity"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.get_exam_attempts",
+    "src.local_db.record_exam_attempt"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [
+    "screen_width < 768"
+  ],
+  "ui_copy_strings": [
+    "Question 1",
+    "Back to Study Hub",
+    "Retake CBT Simulation",
+    "Retake Simulation",
+    "Are you sure you want to exit? Your exam timer and in-progress answers will not be saved.",
+    "Return to Test",
+    "Confirm & Submit",
+    "Continue Exam",
+    "Exit to Hub",
+    "Submitting...",
+    "Official JAMB UTME Aggregate",
+    "Previous (P)",
+    "Next (N)",
+    "Review & Submit",
+    "Exit CBT Simulation?",
+    "WAEC / WASSCE Credit Passes (A1 - C6)",
+    "Subject Breakdown",
+    "Exam Audit & Confirmation",
+    "/ 400",
+    "Study Hub",
+    "Retake",
+    "Exam Completed",
+    "Syllabus & Topic Mastery Diagnostics",
+    "Question Matrix",
+    "Tap illustration to enlarge",
+    "Question Diagram Lightbox",
+    "Pinch or scroll to zoom (up to 4x) \u2022 Drag to pan",
+    "Time's up \u2014 your CBT exam was submitted automatically.",
+    "Performance Diagnostic Report",
+    "Official WAEC Subject Grade Slip",
+    "Completed Simulation",
+    "Exam Submitted Successfully",
+    "Exam Attempt Trajectory & Progress",
+    "Working & Solution Explanation:",
+    "Time Elapsed"
+  ],
+  "total_ui_copy_strings": 35
+}

@@ -1,0 +1,214 @@
+{
+  "source_file": "src/components/partner_challenge_modal.py",
+  "line_count": 1779,
+  "byte_size": 76184,
+  "sha256": "df6f49daf235382bb6f2285dc78967747a22ca49d430c9ffc1073b146d16bea6",
+  "semantic_hash": "5bb5ed9df51fd4c66dfd9cfea5b576a1233a6537533b761bccbe000bcbb29b63",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/PartnerChallengeModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "mark_challenge_completed",
+      "args": [
+        "challenge_id"
+      ],
+      "lineno": 47
+    },
+    {
+      "kind": "def",
+      "name": "is_challenge_completed",
+      "args": [
+        "challenge_id"
+      ],
+      "lineno": 52
+    },
+    {
+      "kind": "def",
+      "name": "_tint",
+      "args": [
+        "opacity",
+        "color"
+      ],
+      "lineno": 56
+    },
+    {
+      "kind": "def",
+      "name": "_format_time",
+      "args": [
+        "seconds"
+      ],
+      "lineno": 60
+    },
+    {
+      "kind": "def",
+      "name": "_content_width",
+      "args": [
+        "page",
+        "max_w"
+      ],
+      "lineno": 66
+    },
+    {
+      "kind": "def",
+      "name": "_dialog_paddings",
+      "args": [],
+      "lineno": 74
+    },
+    {
+      "kind": "def",
+      "name": "_title_row",
+      "args": [
+        "icon",
+        "text",
+        "trailing",
+        "size"
+      ],
+      "lineno": 86
+    },
+    {
+      "kind": "def",
+      "name": "_pill",
+      "args": [
+        "content",
+        "bgcolor",
+        "border_color"
+      ],
+      "lineno": 111
+    },
+    {
+      "kind": "def",
+      "name": "_info_row",
+      "args": [
+        "icon",
+        "text",
+        "icon_color"
+      ],
+      "lineno": 121
+    },
+    {
+      "kind": "def",
+      "name": "_score_card",
+      "args": [
+        "label",
+        "score_control",
+        "time_control",
+        "is_me",
+        "is_winner"
+      ],
+      "lineno": 133
+    },
+    {
+      "kind": "def",
+      "name": "show_duel_results_dialog",
+      "args": [
+        "page",
+        "challenge",
+        "current_user_id",
+        "token",
+        "partnership_id",
+        "on_duel_updated"
+      ],
+      "lineno": 184
+    },
+    {
+      "kind": "def",
+      "name": "start_quickfire_duel_flow",
+      "args": [
+        "page",
+        "token",
+        "partnership_id",
+        "pack_id",
+        "pack_title",
+        "partner_name",
+        "is_accepting_challenge",
+        "challenge_id",
+        "seeded_questions",
+        "on_completed",
+        "wager_amount"
+      ],
+      "lineno": 757
+    },
+    {
+      "kind": "def",
+      "name": "show_create_duel_dialog",
+      "args": [
+        "page",
+        "token",
+        "partnership_id",
+        "partner",
+        "available_materials",
+        "on_duel_created"
+      ],
+      "lineno": 1150
+    },
+    {
+      "kind": "def",
+      "name": "show_flashcard_preview_dialog",
+      "args": [
+        "page",
+        "token",
+        "partnership_id",
+        "pack_id",
+        "pack_title",
+        "partner_name",
+        "flashcards",
+        "on_duel_start",
+        "duel_action_label",
+        "on_action_click"
+      ],
+      "lineno": 1539
+    }
+  ],
+  "flet_controls": {
+    "Text": 42,
+    "Row": 29,
+    "Container": 23,
+    "Column": 13,
+    "Icon": 13,
+    "IconButton": 5,
+    "AlertDialog": 4,
+    "ProgressBar": 4,
+    "TextButton": 4,
+    "Markdown": 3,
+    "Button": 3,
+    "ProgressRing": 2,
+    "OutlinedButton": 2,
+    "Dropdown": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.study.get_materials",
+    "src.requests.study_partners.cancel_partner_challenge_api",
+    "src.requests.study_partners.create_partner_challenge",
+    "src.requests.study_partners.decline_partner_challenge_api",
+    "src.requests.study_partners.generate_quickfire_from_pack_api",
+    "src.requests.study_partners.get_partner_challenge",
+    "src.requests.study_partners.get_shared_study_packs_api",
+    "src.requests.study_partners.submit_partner_challenge"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [
+    "page.width < 600"
+  ],
+  "ui_copy_strings": [
+    "\u23f1 15s",
+    "Casual showdown: no stakes, just practice.",
+    "FRONT",
+    "Casual \u2022 0 Coins",
+    "Close",
+    "Cancel",
+    "No study decks found in your vault or shared in this duo. Upload study materials to your vault or have your partner share a pack to play duels.",
+    "Start Duel",
+    "Decline",
+    "Resolving winner & synchronizing study scores...",
+    "Cancel Challenge",
+    "Wager Stake:",
+    "Winner Pot:",
+    "Performance Breakdown",
+    "Tap card to flip",
+    "Stake"
+  ],
+  "total_ui_copy_strings": 16
+}

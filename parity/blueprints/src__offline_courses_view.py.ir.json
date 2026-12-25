@@ -1,0 +1,118 @@
+{
+  "source_file": "src/offline_courses_view.py",
+  "line_count": 1282,
+  "byte_size": 57102,
+  "sha256": "9d4646950bb1f0c78230243e1455e48428633de1de659a76151b572ae559e4ab",
+  "semantic_hash": "083c514bf9e874d8a3ec47f625ba31f99cb90745e7cb25f1a4f1e1483511c810",
+  "wave": "excluded_offline",
+  "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_mobile",
+      "args": [
+        "page"
+      ],
+      "lineno": 30
+    },
+    {
+      "kind": "def",
+      "name": "clean_pack_import_tag",
+      "args": [
+        "title"
+      ],
+      "lineno": 37
+    },
+    {
+      "kind": "async_def",
+      "name": "offline_courses_view",
+      "args": [
+        "page",
+        "back_target"
+      ],
+      "lineno": 46
+    }
+  ],
+  "flet_controls": {
+    "Text": 44,
+    "Container": 40,
+    "Row": 29,
+    "Icon": 19,
+    "Column": 18,
+    "FilledButton": 9,
+    "IconButton": 5,
+    "TextButton": 4,
+    "AlertDialog": 2,
+    "ResponsiveRow": 1,
+    "TextField": 1,
+    "View": 1,
+    "SafeArea": 1,
+    "OutlinedButton": 1,
+    "ProgressBar": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [
+    "src.download_manager.delete_downloaded_course",
+    "src.download_manager.delete_downloaded_study_material",
+    "src.download_manager.get_plain_language_sync_status",
+    "src.local_db.delete_offline_study_material",
+    "src.local_db.get_local_db",
+    "src.local_db.get_offline_study_materials",
+    "src.local_db.is_study_material_downloaded"
+  ],
+  "route_navigations": [
+    "back_target or '/courses'",
+    "f'/courses/{course_id}/offline'",
+    "f'/self-study?offline=true&mat_id={mid}&action=flashcards'",
+    "f'/self-study?offline=true&mat_id={mid}&action=quiz'",
+    "f'/self-study?offline=true&mat_id={mid}&action=exam'",
+    "f'/self-study?offline=true&mat_id={mid}'",
+    "'/courses'",
+    "'/self-study?offline=true'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "All progress in sync",
+    "Local learning is up to date with cloud",
+    "Sync Now",
+    "0 Courses \u00b7 0 Study Packs \u00b7 0 MB cached",
+    "Courses (0)",
+    "Study Vault (0)",
+    "Search downloaded courses...",
+    "All Courses",
+    "In Progress",
+    "Completed",
+    "All Materials",
+    "Study Packs",
+    "Notes / PDFs",
+    "Cards Due",
+    "Cancel",
+    "Remove Course",
+    "Remove Material",
+    "Cards",
+    "Review spaced repetition flashcards offline",
+    "Quiz",
+    "Take quick comprehension quiz offline",
+    "Exam Sim",
+    "Run timed mock exam offline",
+    "Open Vault",
+    "Remove Download?",
+    "Your lesson progress and completed quiz scores are safely preserved on your device and will sync when reconnected.",
+    "Remove Offline Material?",
+    "Your local flashcards, quiz questions, and exam items for this material will be cleared from offline cache.",
+    "Local Offline Storage",
+    "Downloaded courses, study materials, flashcards & exams",
+    "Offline Ready",
+    "No Downloaded Courses",
+    "Explore Courses",
+    "No Study Materials Downloaded",
+    "Open Self Study Hub",
+    "Offline Learning Library",
+    "Reset Filter",
+    "Save enrolled courses while online to continue learning lessons and quizzes offline anytime.",
+    "Save flashcards, lecture notes, or peer study packs for offline spaced repetition reviews and quizzes.",
+    "OFFLINE"
+  ],
+  "total_ui_copy_strings": 40
+}

@@ -1,0 +1,58 @@
+{
+  "source_file": "src/components/enrolled_card.py",
+  "line_count": 465,
+  "byte_size": 18432,
+  "sha256": "819cf711429cf3b55b971c518a4cb7e312a25edf9ae162f3b571130f9e4a1e92",
+  "semantic_hash": "de6caf462627cb94e7370e29362e4c2cbd42e14701b28700e0ae46c2de579cc5",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_enrolled_card",
+      "args": [
+        "page",
+        "course_id",
+        "course_title",
+        "course_category",
+        "course_author",
+        "image_url",
+        "progress",
+        "rating",
+        "description",
+        "modules",
+        "course_dict"
+      ],
+      "lineno": 11
+    }
+  ],
+  "flet_controls": {
+    "Text": 16,
+    "Row": 12,
+    "Container": 9,
+    "Icon": 5,
+    "Column": 4,
+    "SnackBar": 2,
+    "ProgressRing": 2,
+    "ProgressBar": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [
+    "src.download_manager.DownloadProgress",
+    "src.download_manager.download_course",
+    "src.download_manager.is_course_downloaded",
+    "src.local_db.get_local_db"
+  ],
+  "route_navigations": [
+    "f'/courses/{course_id}/view'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Save",
+    "Saved",
+    "Retry",
+    "\u00b7\u00b7\u00b7",
+    "Progress"
+  ],
+  "total_ui_copy_strings": 5
+}

@@ -1,0 +1,42 @@
+{
+  "source_file": "src/components/study_bundle_card.py",
+  "line_count": 337,
+  "byte_size": 14510,
+  "sha256": "93d72d75d6f4c55557b857b96bc338d088f07d5b884af99ab2148c64eacf8619",
+  "semantic_hash": "aac85ac9c24b9db72d77885422c4bce49da8514160f22f141e6bd8a3e6783907",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/StudyBundleCard.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "StudyBundleCard",
+      "methods": [
+        "__init__",
+        "_trigger_inspect"
+      ],
+      "lineno": 15
+    }
+  ],
+  "flet_controls": {
+    "Text": 16,
+    "Row": 15,
+    "Container": 11,
+    "Icon": 8,
+    "Column": 2,
+    "Divider": 1,
+    "Stack": 1,
+    "Button": 1,
+    "Image": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "FREE COMBO",
+    "coins",
+    "ALL IN VAULT",
+    "EXAM COMBO"
+  ],
+  "total_ui_copy_strings": 4
+}

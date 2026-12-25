@@ -1,0 +1,82 @@
+{
+  "source_file": "src/edit_profile.py",
+  "line_count": 576,
+  "byte_size": 23318,
+  "sha256": "f22b7551d12628db1d0be775ecfab9bd5f33632e466a5607fb0c3c0570a4ee56",
+  "semantic_hash": "ff74af54a80d1f4713f31301365a8fb1dc8378e3f614f0f8d6702d1f19513fee",
+  "wave": "wave_1e",
+  "target_web_path": "src/routes/(app)/edit-profile/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "edit_profile_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 7
+    },
+    {
+      "kind": "def",
+      "name": "_error_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 534
+    },
+    {
+      "kind": "def",
+      "name": "_log_error",
+      "args": [
+        "context",
+        "ex"
+      ],
+      "lineno": 575
+    }
+  ],
+  "flet_controls": {
+    "Container": 15,
+    "Text": 11,
+    "Row": 8,
+    "Column": 7,
+    "Icon": 6,
+    "TextField": 5,
+    "FilledButton": 2,
+    "View": 2,
+    "OutlinedButton": 1,
+    "TextButton": 1,
+    "Dropdown": 1,
+    "Stack": 1,
+    "SafeArea": 1,
+    "ProgressRing": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.reset_request"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/profile'",
+    "'/login'"
+  ],
+  "responsive_breakpoints": [
+    "(page.width or 800) < 600"
+  ],
+  "ui_copy_strings": [
+    "First Name",
+    "Last Name",
+    "Username",
+    "e.g. tobi_learner",
+    "University / Institution (Locked)",
+    "Institutional affiliation cannot be changed",
+    "Email Address (Locked)",
+    "Cancel",
+    "Remove photo",
+    "Saving Changes...",
+    "Save Changes",
+    "EDIT PROFILE",
+    "Session Not Found",
+    "Please sign in again to access and edit your profile settings.",
+    "Return to Login"
+  ],
+  "total_ui_copy_strings": 15
+}

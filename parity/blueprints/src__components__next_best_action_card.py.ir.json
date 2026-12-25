@@ -1,0 +1,51 @@
+{
+  "source_file": "src/components/next_best_action_card.py",
+  "line_count": 267,
+  "byte_size": 11945,
+  "sha256": "a88ae6492c7c1397f375ff45d872a57b80faf73950fcc9b1a53c265846139484",
+  "semantic_hash": "0e799f1439c83d2fde21915a54c4d61282096b556ae2918e32041cbc12417d60",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_next_best_action_card",
+      "args": [
+        "enrolled_courses",
+        "page",
+        "streak"
+      ],
+      "lineno": 17
+    }
+  ],
+  "flet_controls": {
+    "Text": 12,
+    "Row": 11,
+    "Container": 6,
+    "Icon": 6,
+    "Column": 5,
+    "FilledButton": 2,
+    "OutlinedButton": 1,
+    "ProgressBar": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [
+    "src.local_db.is_course_downloaded"
+  ],
+  "route_navigations": [
+    "f'/courses/{c_id}/view'",
+    "'/self-study'",
+    "'/courses'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Resume Learning",
+    "NEXT BEST ACTION",
+    "Downloaded for offline study",
+    "Pick up right where you left off and keep your momentum going.",
+    "ACADEMIC LAUNCHPAD",
+    "Take Quick Diagnostic",
+    "Explore Courses"
+  ],
+  "total_ui_copy_strings": 7
+}

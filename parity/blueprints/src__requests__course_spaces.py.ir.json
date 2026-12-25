@@ -1,0 +1,377 @@
+{
+  "source_file": "src/requests/course_spaces.py",
+  "line_count": 682,
+  "byte_size": 28272,
+  "sha256": "7670f8eaf735d947c5c6917c53f7ce218acabb5e8bbcef9aae0aa9f34c7b8402",
+  "semantic_hash": "2d959f068ecd7728b03d0d1e1ade988803c3ae83d41dfdd788cd2c82d82579e2",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/course-spaces.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_auth_headers",
+      "args": [
+        "token"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "async_def",
+      "name": "get_my_spaces",
+      "args": [
+        "token",
+        "scope"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "async_def",
+      "name": "get_explore_spaces",
+      "args": [
+        "token",
+        "query",
+        "limit",
+        "offset"
+      ],
+      "lineno": 41
+    },
+    {
+      "kind": "async_def",
+      "name": "get_organisation_spaces",
+      "args": [
+        "token",
+        "org_id"
+      ],
+      "lineno": 58
+    },
+    {
+      "kind": "async_def",
+      "name": "get_space_details",
+      "args": [
+        "token",
+        "space_id"
+      ],
+      "lineno": 72
+    },
+    {
+      "kind": "async_def",
+      "name": "create_course_space",
+      "args": [
+        "token",
+        "payload"
+      ],
+      "lineno": 94
+    },
+    {
+      "kind": "async_def",
+      "name": "join_course_space",
+      "args": [
+        "token",
+        "code",
+        "space_id"
+      ],
+      "lineno": 112
+    },
+    {
+      "kind": "async_def",
+      "name": "update_course_space",
+      "args": [
+        "token",
+        "space_id",
+        "payload"
+      ],
+      "lineno": 135
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_course_space",
+      "args": [
+        "token",
+        "space_id"
+      ],
+      "lineno": 153
+    },
+    {
+      "kind": "async_def",
+      "name": "regenerate_space_code",
+      "args": [
+        "token",
+        "space_id"
+      ],
+      "lineno": 171
+    },
+    {
+      "kind": "async_def",
+      "name": "leave_course_space",
+      "args": [
+        "token",
+        "space_id"
+      ],
+      "lineno": 189
+    },
+    {
+      "kind": "async_def",
+      "name": "add_courses_to_space",
+      "args": [
+        "token",
+        "space_id",
+        "course_ids"
+      ],
+      "lineno": 207
+    },
+    {
+      "kind": "async_def",
+      "name": "remove_course_from_space",
+      "args": [
+        "token",
+        "space_id",
+        "course_id"
+      ],
+      "lineno": 225
+    },
+    {
+      "kind": "async_def",
+      "name": "get_space_members",
+      "args": [
+        "token",
+        "space_id"
+      ],
+      "lineno": 243
+    },
+    {
+      "kind": "async_def",
+      "name": "invite_space_members",
+      "args": [
+        "token",
+        "space_id",
+        "user_identifiers",
+        "role"
+      ],
+      "lineno": 257
+    },
+    {
+      "kind": "async_def",
+      "name": "update_space_member_role",
+      "args": [
+        "token",
+        "space_id",
+        "member_user_id",
+        "role"
+      ],
+      "lineno": 276
+    },
+    {
+      "kind": "async_def",
+      "name": "remove_space_member",
+      "args": [
+        "token",
+        "space_id",
+        "member_user_id"
+      ],
+      "lineno": 294
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_space_material",
+      "args": [
+        "token",
+        "space_id",
+        "file_bytes",
+        "filename",
+        "course_id",
+        "module_id",
+        "title",
+        "description"
+      ],
+      "lineno": 312
+    },
+    {
+      "kind": "async_def",
+      "name": "get_space_materials",
+      "args": [
+        "token",
+        "space_id",
+        "course_id",
+        "module_id"
+      ],
+      "lineno": 353
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_space_material",
+      "args": [
+        "token",
+        "space_id",
+        "material_id"
+      ],
+      "lineno": 372
+    },
+    {
+      "kind": "async_def",
+      "name": "get_space_quizzes",
+      "args": [
+        "token",
+        "space_id",
+        "course_id",
+        "module_id"
+      ],
+      "lineno": 390
+    },
+    {
+      "kind": "async_def",
+      "name": "get_quiz_for_taking",
+      "args": [
+        "token",
+        "space_id",
+        "quiz_id",
+        "include_answers"
+      ],
+      "lineno": 409
+    },
+    {
+      "kind": "async_def",
+      "name": "submit_quiz_attempt",
+      "args": [
+        "token",
+        "space_id",
+        "quiz_id",
+        "answers",
+        "duration_seconds"
+      ],
+      "lineno": 428
+    },
+    {
+      "kind": "async_def",
+      "name": "create_topic_quiz",
+      "args": [
+        "token",
+        "space_id",
+        "payload"
+      ],
+      "lineno": 450
+    },
+    {
+      "kind": "async_def",
+      "name": "update_space_quiz",
+      "args": [
+        "token",
+        "space_id",
+        "quiz_id",
+        "payload"
+      ],
+      "lineno": 468
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_space_quiz",
+      "args": [
+        "token",
+        "space_id",
+        "quiz_id"
+      ],
+      "lineno": 486
+    },
+    {
+      "kind": "async_def",
+      "name": "get_space_quiz_attempts",
+      "args": [
+        "token",
+        "space_id",
+        "quiz_id"
+      ],
+      "lineno": 504
+    },
+    {
+      "kind": "async_def",
+      "name": "ai_parse_space_quiz_text",
+      "args": [
+        "token",
+        "space_id",
+        "raw_text",
+        "subject",
+        "exam_type",
+        "exam_year",
+        "mode",
+        "question_count",
+        "difficulty"
+      ],
+      "lineno": 518
+    },
+    {
+      "kind": "async_def",
+      "name": "ai_parse_space_quiz_file",
+      "args": [
+        "token",
+        "space_id",
+        "file_bytes",
+        "filename",
+        "subject",
+        "exam_type",
+        "exam_year",
+        "mode",
+        "question_count",
+        "difficulty"
+      ],
+      "lineno": 556
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_space_quiz_image",
+      "args": [
+        "token",
+        "space_id",
+        "file_bytes",
+        "filename"
+      ],
+      "lineno": 596
+    },
+    {
+      "kind": "async_def",
+      "name": "schedule_live_session",
+      "args": [
+        "token",
+        "space_id",
+        "payload"
+      ],
+      "lineno": 615
+    },
+    {
+      "kind": "async_def",
+      "name": "get_scheduled_sessions",
+      "args": [
+        "token",
+        "space_id",
+        "course_id",
+        "upcoming_only"
+      ],
+      "lineno": 633
+    },
+    {
+      "kind": "async_def",
+      "name": "cancel_scheduled_session",
+      "args": [
+        "token",
+        "space_id",
+        "session_id"
+      ],
+      "lineno": 650
+    },
+    {
+      "kind": "async_def",
+      "name": "get_upcoming_sessions",
+      "args": [
+        "token"
+      ],
+      "lineno": 668
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

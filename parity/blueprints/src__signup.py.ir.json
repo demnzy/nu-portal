@@ -1,0 +1,84 @@
+{
+  "source_file": "src/signup.py",
+  "line_count": 1349,
+  "byte_size": 57515,
+  "sha256": "a29a0a13f276b70337685c515b2f876ff651a064f78e607b3642df77e14c97ec",
+  "semantic_hash": "955b5dd49b232f8156864e367e8c2a9c1b9cbb30933efe3e7230c9f79a5fddb4",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(public)/signup/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_dark_mode",
+      "args": [
+        "page"
+      ],
+      "lineno": 12
+    },
+    {
+      "kind": "def",
+      "name": "Signup_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 20
+    }
+  ],
+  "flet_controls": {
+    "Row": 51,
+    "Text": 49,
+    "Container": 44,
+    "Icon": 16,
+    "Column": 14,
+    "Button": 4,
+    "TextButton": 4,
+    "TextField": 2,
+    "ProgressRing": 2,
+    "Image": 2,
+    "Checkbox": 1,
+    "View": 1,
+    "Dropdown": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.get_universities",
+    "src.requests.auth.resend_verification_otp_request",
+    "src.requests.auth.signup_request",
+    "src.requests.auth.verify_email_request",
+    "src.requests.organisations.join_org"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/'"
+  ],
+  "responsive_breakpoints": [
+    "page.window.width >= 920"
+  ],
+  "ui_copy_strings": [
+    "_ _ _ _ _ _",
+    "Didn't receive email? Resend code",
+    "Start learning today with interactive courses and 100% offline access.",
+    "Create Account",
+    "Verify & Activate Account",
+    "Primary Interests / Focus Areas (tap to select):",
+    "Nu Age",
+    "Choose Your Nu Age Experience",
+    "Select your primary role to tailor your workspace and curriculum.",
+    "OR",
+    "Already have an account?",
+    "Sign In",
+    "Free access to interactive courses",
+    "100% offline study with local storage",
+    "Personalized quizzes and certificates",
+    "Proceed to Sign In",
+    "Continue to Registration",
+    "Sign up to activate your learning workspace",
+    "Instructor Account: You can create, publish, and manage visual courses and cohort exams.",
+    "Verify Your Email",
+    "We sent a 6-digit confirmation code to:",
+    "Account Verified & Ready!",
+    "Institution Admins: Enter your organisation invite code below if available.",
+    "Nu Age LMS",
+    "Incorrect email? Edit details"
+  ],
+  "total_ui_copy_strings": 25
+}

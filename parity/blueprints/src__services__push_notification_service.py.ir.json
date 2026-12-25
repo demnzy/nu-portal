@@ -1,0 +1,105 @@
+{
+  "source_file": "src/services/push_notification_service.py",
+  "line_count": 439,
+  "byte_size": 17443,
+  "sha256": "f6b49ba47d6977a838d9abb149282f81fcb9af3fb226ab5667e5eb10bd94ebac",
+  "semantic_hash": "a451d95b7edb525673643bdf1edb26344ecbef46ab4f3b22c2db232b5d806005",
+  "wave": "wave_1e",
+  "target_web_path": "src/lib/services/web-push.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_ensure_onesignal_loaded",
+      "args": [],
+      "lineno": 26
+    },
+    {
+      "kind": "def",
+      "name": "extract_notification_route_and_data",
+      "args": [
+        "e"
+      ],
+      "lineno": 49
+    },
+    {
+      "kind": "def",
+      "name": "_python_runs_on_device",
+      "args": [],
+      "lineno": 140
+    },
+    {
+      "kind": "def",
+      "name": "is_push_supported",
+      "args": [
+        "page"
+      ],
+      "lineno": 158
+    },
+    {
+      "kind": "async_def",
+      "name": "register_device_token_with_backend",
+      "args": [
+        "token",
+        "auth_token",
+        "device_type"
+      ],
+      "lineno": 167
+    },
+    {
+      "kind": "async_def",
+      "name": "init_push_notifications",
+      "args": [
+        "page",
+        "app_id",
+        "on_navigate"
+      ],
+      "lineno": 200
+    },
+    {
+      "kind": "async_def",
+      "name": "bind_user_push_identity",
+      "args": [
+        "page",
+        "user_id",
+        "auth_token"
+      ],
+      "lineno": 382
+    },
+    {
+      "kind": "async_def",
+      "name": "unbind_user_push_identity",
+      "args": [
+        "page"
+      ],
+      "lineno": 414
+    },
+    {
+      "kind": "async_def",
+      "name": "setup_user_push_notifications",
+      "args": [
+        "page",
+        "auth_token"
+      ],
+      "lineno": 426
+    }
+  ],
+  "flet_controls": {
+    "Text": 2,
+    "SnackBar": 1,
+    "Row": 1,
+    "Icon": 1,
+    "Column": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.api_url",
+    "src.requests.auth.get_current_user_request"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "target_route",
+    "'/notifications'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

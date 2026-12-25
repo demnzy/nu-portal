@@ -1,0 +1,66 @@
+{
+  "source_file": "src/components/org/org_teacher_portal.py",
+  "line_count": 1126,
+  "byte_size": 52535,
+  "sha256": "36da078d988c40715568f544eb7fa87125626bee96b35ab3030ee79627fd5ce4",
+  "semantic_hash": "36b0153f9d00a1e7e597c76cd8a3c57b47676efe4890493b1455439accaa32e9",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgTeacherPortal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_teacher_portal",
+      "args": [
+        "page",
+        "user_data",
+        "memberships",
+        "token",
+        "on_back_to_admin",
+        "initial_spaces"
+      ],
+      "lineno": 11
+    }
+  ],
+  "flet_controls": {
+    "Text": 35,
+    "Row": 31,
+    "Container": 24,
+    "Column": 19,
+    "Icon": 12,
+    "Button": 5,
+    "IconButton": 3,
+    "OutlinedButton": 3,
+    "TextField": 2,
+    "Divider": 2,
+    "ResponsiveRow": 1
+  },
+  "api_dependencies": [
+    "src.requests.course_spaces.get_my_spaces",
+    "src.requests.course_spaces.get_organisation_spaces",
+    "src.requests.organisations.get_organisation_courses"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/courses/{c_id}/stats'",
+    "f'/courses/{c_id}/manage'",
+    "f'/spaces/{sid}/manage'",
+    "f'/spaces/{sid}/hub'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search courses & descriptions\u2026",
+    "Search freelance courses\u2026",
+    "Admin Hub",
+    "No Faculty Memberships Yet",
+    "When an academy adds you as an instructor or mentor, it will appear here.",
+    "No Assigned Course Spaces",
+    "Course Spaces allow you to interact with cohorts, host live lectures, and manage study discussions.",
+    "Independent Authoring Studio",
+    "Courses you own and distribute independently outside an academy",
+    "No Freelance Courses Yet",
+    "Publish and sell your courses directly to learners worldwide without organizational requirements.",
+    "Manage",
+    "Faculty Command Center & Course Studio"
+  ],
+  "total_ui_copy_strings": 13
+}

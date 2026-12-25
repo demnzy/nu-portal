@@ -1,0 +1,80 @@
+{
+  "source_file": "src/notifications_view.py",
+  "line_count": 752,
+  "byte_size": 37506,
+  "sha256": "e88ecc55dfb5cd448ef8140bf76c8fc74158aff138defd63ecf9370ddf6092bf",
+  "semantic_hash": "4769f2d903799d129025bafd6bd0e6b2bbef40cc56978e54279b31f83120948c",
+  "wave": "wave_1e",
+  "target_web_path": "src/routes/(app)/notifications/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_effective_cohort_status",
+      "args": [
+        "cohort"
+      ],
+      "lineno": 17
+    },
+    {
+      "kind": "def",
+      "name": "get_effective_exam_status",
+      "args": [
+        "exam"
+      ],
+      "lineno": 43
+    },
+    {
+      "kind": "async_def",
+      "name": "notifications_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 67
+    }
+  ],
+  "flet_controls": {
+    "Container": 29,
+    "Text": 23,
+    "Row": 22,
+    "Column": 10,
+    "Icon": 6,
+    "Divider": 3,
+    "FilledButton": 3,
+    "View": 1,
+    "SafeArea": 1,
+    "ProgressRing": 1,
+    "ElevatedButton": 1,
+    "RefreshIndicator": 1,
+    "IconButton": 1,
+    "TextButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.Cohorts.get_learner_cohorts",
+    "src.requests.Cohorts.start_cohort_exam",
+    "src.requests.notifications.mark_all_notifications_read",
+    "src.requests.notifications.mark_notification_read",
+    "src.requests.objectives.claim_objective_reward_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/cohorts/{c_id}/exams/{ex_id}?org_id={org_id}'",
+    "f'/cohorts/{target_cid}'",
+    "notif['action_route']",
+    "'/dashboard'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Claim Reward",
+    "My Training Cohorts",
+    "Join Live Meeting Now",
+    "Begin Assessment Now",
+    "Open Hub",
+    "No notifications yet",
+    "When new exams, cohorts, or course announcements arrive, they will show up here.",
+    "Mark all read",
+    "Reward Claimed \u2713",
+    "Notifications",
+    "LIVE CLASS IN PROGRESS"
+  ],
+  "total_ui_copy_strings": 11
+}

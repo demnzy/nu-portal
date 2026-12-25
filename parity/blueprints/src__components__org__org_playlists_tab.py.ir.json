@@ -1,0 +1,68 @@
+{
+  "source_file": "src/components/org/org_playlists_tab.py",
+  "line_count": 389,
+  "byte_size": 17464,
+  "sha256": "dc76a8278cef624c1f4b7b381b1ae930cce4d63f2897da4ee7efb9d94966ad38",
+  "semantic_hash": "e5138983b494b99c8154ce9a06802b2ab4959bf65f8ba1bab5571e3c6b297678",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgPlaylistsTab.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_org_playlists_tab",
+      "args": [
+        "page",
+        "org_id",
+        "playlists",
+        "theme_color",
+        "token",
+        "on_playlist_created"
+      ],
+      "lineno": 8
+    }
+  ],
+  "flet_controls": {
+    "Text": 14,
+    "Container": 9,
+    "Column": 7,
+    "Row": 6,
+    "IconButton": 4,
+    "Icon": 3,
+    "FilledButton": 3,
+    "TextField": 2,
+    "Switch": 1,
+    "TextButton": 1,
+    "AlertDialog": 1,
+    "ResponsiveRow": 1,
+    "ProgressRing": 1,
+    "Image": 1
+  },
+  "api_dependencies": [
+    "src.requests.playlists.create_playlist"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/playlists/{p_id}/build'",
+    "f'/organisations/{org_id}/playlists/{p_id}/analytics'",
+    "f'/playlists/{p_id}/settings'",
+    "f'/playlists/{p_id}'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Learning Path Title *",
+    "e.g. Fullstack Cloud Track",
+    "Short Description",
+    "Curated roadmap to master this track...",
+    "Upload Track Cover (Optional)",
+    "Create Path",
+    "Cancel",
+    "New Path",
+    "Creating Track\u2026",
+    "Create Learning Path",
+    "Curated Learning Paths",
+    "No learning paths created yet.",
+    "Bundle courses into guided roadmaps to guide student progression.",
+    "LEARNING PATH"
+  ],
+  "total_ui_copy_strings": 14
+}

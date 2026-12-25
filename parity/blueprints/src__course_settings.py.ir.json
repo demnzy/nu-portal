@@ -1,0 +1,121 @@
+{
+  "source_file": "src/course_settings.py",
+  "line_count": 917,
+  "byte_size": 43201,
+  "sha256": "ec5b894c282648c576fd7a75ea31b09845cf6e2e26a3932bb7b56b1db47a5efd",
+  "semantic_hash": "7afe50486ad09fc7ad9d6593dcc46b0eb906ee12de6a45cc5a6d559d302dc6e7",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/courses/[course_id]/settings/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_pill",
+      "args": [
+        "label",
+        "bg",
+        "fg",
+        "icon"
+      ],
+      "lineno": 13
+    },
+    {
+      "kind": "def",
+      "name": "_card_header",
+      "args": [
+        "title",
+        "subtitle",
+        "action"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "async_def",
+      "name": "course_settings_view",
+      "args": [
+        "page",
+        "course_id",
+        "org_id"
+      ],
+      "lineno": 40
+    },
+    {
+      "kind": "def",
+      "name": "_error_view",
+      "args": [
+        "course_id",
+        "message"
+      ],
+      "lineno": 896
+    }
+  ],
+  "flet_controls": {
+    "Container": 39,
+    "Text": 28,
+    "Column": 19,
+    "Row": 18,
+    "Icon": 13,
+    "IconButton": 6,
+    "FilledButton": 5,
+    "TextField": 3,
+    "TextButton": 3,
+    "View": 2,
+    "Dropdown": 2,
+    "AlertDialog": 2,
+    "SafeArea": 2,
+    "SnackBar": 1,
+    "ResponsiveRow": 1,
+    "Button": 1,
+    "ProgressRing": 1,
+    "Checkbox": 1,
+    "OutlinedButton": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.delete_course",
+    "src.requests.Courses.get_categories",
+    "src.requests.Courses.get_courses",
+    "src.requests.Courses.update_course_settings",
+    "src.requests.enrollments.bulk_enrol_students",
+    "src.requests.enrollments.bulk_unenrol_students",
+    "src.requests.organisations.get_enrolled_org_students",
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.organisations.get_organisation_members"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/organisations/{effective_org_id}' if effective_org_id else '/organisations'",
+    "'/organisations'",
+    "f'/organisations/{effective_org_id}/courses/{course_id}/analytics' if effective_org_id else f'/courses/{course_id}/analytics'",
+    "f'/courses/{course_id}/manage'",
+    "f'/courses/{course_id}/view'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Course Title",
+    "e.g. Distributed Systems Architecture",
+    "Course Summary & Description",
+    "Provide a clear, pedagogical overview of the syllabus and learning objectives\u2026",
+    "Save Changes",
+    "Save Access",
+    "Search students by name or email\u2026",
+    "Toggle All",
+    "Apply Changes",
+    "Cancel",
+    "Configuration Unavailable",
+    "Return to Dashboard",
+    "Delete Course",
+    "Manage Course Cohort",
+    "Are you sure you want to delete this course? This action is irreversible.",
+    "No students match your search.",
+    "Manage Roster",
+    "Permanently Remove Course",
+    "Once deleted, this curriculum and all student grade history cannot be recovered.",
+    "All curriculum modules, lessons, questions, and learner progress records will be completely removed.",
+    "Course Configuration & Settings",
+    "Academy",
+    "Courses",
+    "Enrolled Student Registry",
+    "Search and toggle member access across your academy directory."
+  ],
+  "total_ui_copy_strings": 25
+}

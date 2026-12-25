@@ -1,0 +1,93 @@
+{
+  "source_file": "src/playlist_settings.py",
+  "line_count": 523,
+  "byte_size": 24132,
+  "sha256": "6c0aa84b6af6a2145d9f7661a401a299aaf144c5fa98bc2dd3c72c6f8e27a213",
+  "semantic_hash": "70a1ad5d0ee5030683d7a7e2e75850e113b20f978d2c2889e4ef165bf4109af8",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/playlists/[id]/settings/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_pill",
+      "args": [
+        "label",
+        "bg",
+        "fg",
+        "icon"
+      ],
+      "lineno": 13
+    },
+    {
+      "kind": "def",
+      "name": "_card_header",
+      "args": [
+        "title",
+        "subtitle",
+        "action"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "async_def",
+      "name": "playlist_settings_view",
+      "args": [
+        "page",
+        "playlist_id"
+      ],
+      "lineno": 40
+    },
+    {
+      "kind": "def",
+      "name": "_error_view",
+      "args": [
+        "playlist_id",
+        "message"
+      ],
+      "lineno": 502
+    }
+  ],
+  "flet_controls": {
+    "Container": 26,
+    "Text": 19,
+    "Column": 12,
+    "Row": 12,
+    "Icon": 9,
+    "FilledButton": 4,
+    "IconButton": 4,
+    "View": 2,
+    "TextField": 2,
+    "SafeArea": 2,
+    "SnackBar": 1,
+    "ResponsiveRow": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.playlists.get_playlist",
+    "src.requests.playlists.update_playlist"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/organisations'",
+    "f'/playlists/{playlist_id}/build'",
+    "f'/organisations/{effective_org_id}/playlists/{playlist_id}/analytics' if effective_org_id else f'/playlists/{playlist_id}/analytics'",
+    "f'/playlists/{playlist_id}'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Learning Path Name",
+    "e.g. Distributed Systems & Site Reliability Track",
+    "Track Curriculum Overview & Learning Objectives",
+    "Explain the goal of this sequential curriculum and what competencies graduates achieve\u2026",
+    "Save Changes",
+    "Save Visibility",
+    "No courses mapped to this roadmap yet. Open the builder to drag and map courses.",
+    "Configuration Unavailable",
+    "Return to Dashboard",
+    "Launch Roadmap Builder",
+    "Pathway Configuration & Settings",
+    "Academy",
+    "Learning Paths"
+  ],
+  "total_ui_copy_strings": 13
+}

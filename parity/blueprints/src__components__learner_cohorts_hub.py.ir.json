@@ -1,0 +1,117 @@
+{
+  "source_file": "src/components/learner_cohorts_hub.py",
+  "line_count": 810,
+  "byte_size": 40480,
+  "sha256": "fdff565700beb729de2ed45ba1de0b0d15c3857f48bd71bfc89cf40f5d5c0fd3",
+  "semantic_hash": "bb61273e09f0d7f413d6858e87393ebdafd2ba5e08108b5fdc34a43e95e6f3b2",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/cohorts/LearnerCohortsHub.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_format_date",
+      "args": [
+        "dt_str"
+      ],
+      "lineno": 17
+    },
+    {
+      "kind": "def",
+      "name": "_format_datetime",
+      "args": [
+        "dt_str"
+      ],
+      "lineno": 27
+    },
+    {
+      "kind": "def",
+      "name": "_get_effective_cohort_status",
+      "args": [
+        "cohort"
+      ],
+      "lineno": 37
+    },
+    {
+      "kind": "def",
+      "name": "_get_effective_exam_status",
+      "args": [
+        "exam"
+      ],
+      "lineno": 63
+    },
+    {
+      "kind": "def",
+      "name": "build_learner_cohorts_view",
+      "args": [
+        "page",
+        "token",
+        "on_back",
+        "initial_cohort_id",
+        "theme_color"
+      ],
+      "lineno": 87
+    },
+    {
+      "kind": "def",
+      "name": "open_learner_cohorts_modal",
+      "args": [
+        "page",
+        "token",
+        "initial_cohort_id"
+      ],
+      "lineno": 782
+    }
+  ],
+  "flet_controls": {
+    "Container": 49,
+    "Text": 47,
+    "Row": 32,
+    "Icon": 17,
+    "Column": 15,
+    "FilledButton": 5,
+    "IconButton": 3,
+    "ProgressBar": 2,
+    "AlertDialog": 1,
+    "SnackBar": 1,
+    "Image": 1,
+    "ProgressRing": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.Cohorts.get_learner_cohorts",
+    "src.requests.Cohorts.start_cohort_exam"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/cohorts/{cohort_id}/exams/{exam_id}?org_id={org_id}'",
+    "f'/courses/{cid}'",
+    "'/dashboard'",
+    "'/courses'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Resume Assessment",
+    "Start Assessment",
+    "Loading Your Training Cohorts...",
+    "IN PROGRESS \u00b7 RESUME",
+    "My Training Cohorts",
+    "No Courses Assigned Yet",
+    "Your instructors have not mapped any courses to this cohort curriculum yet.",
+    "NOT STARTED \u00b7 CLOSED",
+    "COMPLETED",
+    "Exam Window Closed",
+    "No Scheduled Assessments",
+    "There are no exams currently scheduled for this training cohort.",
+    "NOT STARTED \u00b7 OPEN",
+    "CLOSED",
+    "SCHEDULED",
+    "No Enrolled Cohorts Yet",
+    "Explore Course Catalog",
+    "NOT STARTED \u00b7 SCHEDULED",
+    "Cohorts",
+    "Curriculum Track Completion",
+    "Courses",
+    "Assessments"
+  ],
+  "total_ui_copy_strings": 22
+}

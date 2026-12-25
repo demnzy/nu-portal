@@ -1,0 +1,317 @@
+[
+  {
+    "flet_route": "/",
+    "sveltekit_route": "/",
+    "is_public": true,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/accept-invite/:token",
+    "sveltekit_route": "/accept-invite/[token]",
+    "is_public": true,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/chat",
+    "sveltekit_route": "/chat",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/cohorts",
+    "sveltekit_route": "/cohorts",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/cohorts/:cohort_id",
+    "sveltekit_route": "/cohorts/[cohort_id]",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/cohorts/:cohort_id/exams/:exam_id",
+    "sveltekit_route": "/cohorts/[cohort_id]/exams/[exam_id]",
+    "is_public": false,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/courses",
+    "sveltekit_route": "/courses",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/courses/:course_id",
+    "sveltekit_route": "/courses/[course_id]",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/courses/:course_id/manage",
+    "sveltekit_route": "/courses/[course_id]/manage",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/courses/:course_id/offline",
+    "sveltekit_route": "/courses/[course_id]/offline",
+    "is_public": false,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": true
+  },
+  {
+    "flet_route": "/courses/:course_id/settings",
+    "sveltekit_route": "/courses/[course_id]/settings",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/courses/:course_id/view",
+    "sveltekit_route": "/courses/[course_id]/view",
+    "is_public": false,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/courses/:id/stats",
+    "sveltekit_route": "/courses/[id]/stats",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/courses/offline",
+    "sveltekit_route": "/courses/offline",
+    "is_public": false,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": true
+  },
+  {
+    "flet_route": "/create-course",
+    "sveltekit_route": "/create-course",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/dashboard",
+    "sveltekit_route": "/dashboard",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/edit-profile",
+    "sveltekit_route": "/edit-profile",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/leaderboards",
+    "sveltekit_route": "/leaderboards",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/login",
+    "sveltekit_route": "/login",
+    "is_public": true,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/member/:user_id",
+    "sveltekit_route": "/member/[user_id]",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/network",
+    "sveltekit_route": "/network",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/notifications",
+    "sveltekit_route": "/notifications",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/nu-chat",
+    "sveltekit_route": "/nu-chat",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/offline",
+    "sveltekit_route": "/offline",
+    "is_public": false,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": true
+  },
+  {
+    "flet_route": "/onboarding",
+    "sveltekit_route": "/onboarding",
+    "is_public": true,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/organisations",
+    "sveltekit_route": "/organisations",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/organisations/:org_id/courses",
+    "sveltekit_route": "/organisations/[org_id]/courses",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/organisations/:org_id/courses/:course_id/analytics",
+    "sveltekit_route": "/organisations/[org_id]/courses/[course_id]/analytics",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/organisations/:org_id/courses/:course_id/settings",
+    "sveltekit_route": "/organisations/[org_id]/courses/[course_id]/settings",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/organisations/:org_id/invite-members",
+    "sveltekit_route": "/organisations/[org_id]/invite-members",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/organisations/:org_id/playlists",
+    "sveltekit_route": "/organisations/[org_id]/playlists",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/organisations/:org_id/playlists/:playlist_id/analytics",
+    "sveltekit_route": "/organisations/[org_id]/playlists/[playlist_id]/analytics",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/platform-admin",
+    "sveltekit_route": "/platform-admin",
+    "is_public": true,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/playground",
+    "sveltekit_route": "/playground",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/playlists/:id",
+    "sveltekit_route": "/playlists/[id]",
+    "is_public": false,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/playlists/:id/analytics",
+    "sveltekit_route": "/playlists/[id]/analytics",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/playlists/:id/build",
+    "sveltekit_route": "/playlists/[id]/build",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/playlists/:id/settings",
+    "sveltekit_route": "/playlists/[id]/settings",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/profile",
+    "sveltekit_route": "/profile",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/self-study",
+    "sveltekit_route": "/self-study",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/signup",
+    "sveltekit_route": "/signup",
+    "is_public": true,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/spaces/:space_id",
+    "sveltekit_route": "/spaces/[space_id]",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/spaces/:space_id/drills/:quiz_id",
+    "sveltekit_route": "/spaces/[space_id]/drills/[quiz_id]",
+    "is_public": false,
+    "in_floating_capsule_shell": false,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/spaces/:space_id/manage",
+    "sveltekit_route": "/spaces/[space_id]/manage",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  },
+  {
+    "flet_route": "/store",
+    "sveltekit_route": "/store",
+    "is_public": false,
+    "in_floating_capsule_shell": true,
+    "excluded_offline": false
+  }
+]

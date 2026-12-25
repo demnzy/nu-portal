@@ -1,0 +1,111 @@
+<script lang="ts">
+	import '../app.css';
+	import { navigating, page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import type { Snippet } from 'svelte';
+	import FloatingCapsuleNav from '$lib/components/shell/FloatingCapsuleNav.svelte';
+	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
+	import ToastHost from '$lib/components/shell/ToastHost.svelte';
+	import OfflineAppUpsellModal from '$lib/components/modals/OfflineAppUpsellModal.svelte';
+	import NotificationsDrawer from '$lib/components/modals/NotificationsDrawer.svelte';
+	import ThemeSwitcherModal from '$lib/components/modals/ThemeSwitcherModal.svelte';
+	import { authSession } from '$lib/services/auth-session.svelte';
+	import { notificationStore } from '$lib/services/notifications.svelte';
+
+	let { children }: { children: Snippet } = $props();
+
+	let showShimmer = $state(false);
+	let shimmerTargetRoute = $state('/dashboard');
+	let touchStartX = 0;
+	let touchStartY = 0;
+
+	// 1:1 port of main.py 35ms micro-threshold before pushing RouteShimmerSkeleton
+	$effect(() => {
+		const nav = navigating.to;
+		if (nav) {
+			shimmerTargetRoute = nav.url.pathname;
+			const timer = setTimeout(() => {
+				showShimmer = true;
+			}, 35);
+			return () => {
+				clearTimeout(timer);
+				showShimmer = false;
+			};
+		} else {
+			showShimmer = false;
+		}
+	});
+
+	function isPublicRoute(pathname: string): boolean {
+		const clean = (pathname || '').split('?')[0].replace(/\/+$/, '').toLowerCase() || '/';
+		return (
+			['/', '/login', '/signup', '/onboarding', '/platform-admin', '/auth-callback'].includes(
+				clean
+			) || clean.startsWith('/accept-invite/')
+		);
+	}
+
+	// Route guard & debounced background notification sync matching main.py route_change
+	$effect(() => {
+		if (!authSession.hydrated) return;
+		const path = page.url.pathname;
+		if (!isPublicRoute(path)) {
+			if (!authSession.accessToken) {
+				void goto('/login');
+				return;
+			}
+			if (!authSession.user) {
+				void authSession.validateOrRefreshSilent();
+			}
+			void notificationStore.sync(false);
+		}
+	});
+
+	// Mobile horizontal swipe between primary capsule tabs matching main.py shell_gesture_wrapper
+	const primaryTabs = ['/dashboard', '/nu-chat', '/courses', '/notifications', '/profile'];
+
+	function handleTouchStart(e: TouchEvent) {
+		if (e.touches.length !== 1) return;
+		touchStartX = e.touches[0].clientX;
+		touchStartY = e.touches[0].clientY;
+	}
+
+	function handleTouchEnd(e: TouchEvent) {
+		if (e.changedTouches.length !== 1) return;
+		const dx = e.changedTouches[0].clientX - touchStartX;
+		const dy = e.changedTouches[0].clientY - touchStartY;
+		if (Math.abs(dx) < 88 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+		const cur = page.url.pathname.split('?')[0];
+		const idx = primaryTabs.indexOf(cur);
+		if (idx === -1) return;
+		if (dx < 0 && idx < primaryTabs.length - 1) {
+			void goto(primaryTabs[idx + 1]);
+		} else if (dx > 0 && idx > 0) {
+			void goto(primaryTabs[idx - 1]);
+		}
+	}
+</script>
+
+<svelte:head>
+	<title>Nu Age — Learning Portal</title>
+</svelte:head>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+	class="min-h-dvh w-full bg-[var(--nu-surface)] text-[var(--nu-on-surface)]"
+	ontouchstart={handleTouchStart}
+	ontouchend={handleTouchEnd}
+>
+	<ToastHost />
+	<OfflineAppUpsellModal />
+	<NotificationsDrawer />
+	<ThemeSwitcherModal />
+
+	{#if showShimmer}
+		<RouteShimmerSkeleton route={shimmerTargetRoute} />
+	{:else}
+		{@render children()}
+	{/if}
+
+	<FloatingCapsuleNav />
+</div>

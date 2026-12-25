@@ -1,0 +1,48 @@
+{
+  "source_file": "src/services/local_notification_service.py",
+  "line_count": 241,
+  "byte_size": 9625,
+  "sha256": "094abc7d4af47f40d0668a13ede774a5c1a1d1f207e0f5e9a3f023eb511ef883",
+  "semantic_hash": "ff26d99ddef1e23f5f523caaea6795969aaaac7bb5f3d7d2a546b42f57003433",
+  "wave": "excluded_offline",
+  "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_ensure_local_notifs_loaded",
+      "args": [],
+      "lineno": 20
+    },
+    {
+      "kind": "class",
+      "name": "LocalNotificationManager",
+      "methods": [
+        "get_instance",
+        "initialize",
+        "_build_notification_options",
+        "schedule_daily_habit_reminders",
+        "cancel_streak_reminders",
+        "show_instant_streak_celebration"
+      ],
+      "lineno": 34
+    },
+    {
+      "kind": "async_def",
+      "name": "init_local_notifications",
+      "args": [
+        "page",
+        "on_navigate"
+      ],
+      "lineno": 235
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "route"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

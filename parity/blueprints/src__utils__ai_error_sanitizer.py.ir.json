@@ -1,0 +1,27 @@
+{
+  "source_file": "src/utils/ai_error_sanitizer.py",
+  "line_count": 53,
+  "byte_size": 2515,
+  "sha256": "4ab08ec61df0beba09c17d709c7d54bfdf00424361baab8ef0507507e3ca206d",
+  "semantic_hash": "419babecc1211ede82465c7cd57f8b646e9182510855381b4aaf16e339b1fe99",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/utils/ai-error-sanitizer.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_user_friendly_ai_error",
+      "args": [
+        "raw_error",
+        "is_quota"
+      ],
+      "lineno": 9
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

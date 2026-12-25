@@ -1,0 +1,70 @@
+{
+  "source_file": "src/components/org/org_info_tab.py",
+  "line_count": 551,
+  "byte_size": 25251,
+  "sha256": "080affe9e843a66ba389933ed66ba8705a73245ed8814f327d2a60ca962c0af6",
+  "semantic_hash": "02a22a2b3fc4d3bd3d5b9848e09dcd392fbe91a13ed68a6e061d614374fd17b6",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgInfoTab.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_org_info_tab",
+      "args": [
+        "page",
+        "org_data",
+        "theme_color",
+        "token",
+        "on_org_updated",
+        "on_plan_upgraded"
+      ],
+      "lineno": 8
+    }
+  ],
+  "flet_controls": {
+    "Text": 37,
+    "Row": 20,
+    "Column": 18,
+    "Container": 13,
+    "Icon": 8,
+    "Divider": 3,
+    "IconButton": 3,
+    "FilledButton": 2,
+    "ProgressBar": 2,
+    "ResponsiveRow": 1,
+    "ProgressRing": 1,
+    "OutlinedButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.payments.get_org_payment_history"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [
+    "(getattr(page, 'width', 600) or 600) < 600"
+  ],
+  "ui_copy_strings": [
+    "Upgrade Plan",
+    "Included Features:",
+    "Share this link with your students and faculty to allow them to request enrollment directly.",
+    "Standard LMS capabilities included.",
+    "Loading payment records\u2026",
+    "Subscription & Capacity",
+    "No workspace payment records found.",
+    "Completed plan upgrades and renewals will appear here with invoice receipts.",
+    "Edit Details",
+    "Enrolled Seats Usage",
+    "Published Curricula Usage",
+    "Academy Join Link",
+    "ACTIVE PLAN",
+    "Copy Link",
+    "Academy Information",
+    "ORGANIZATION ID",
+    "PRIMARY CONTACT EMAIL",
+    "CONTACT PHONE",
+    "OFFICIAL WEBSITE",
+    "CAMPUS ADDRESS",
+    "Billing & Transaction History"
+  ],
+  "total_ui_copy_strings": 21
+}

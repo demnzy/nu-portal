@@ -1,0 +1,80 @@
+{
+  "source_file": "src/components/cbt_setup_modal.py",
+  "line_count": 685,
+  "byte_size": 30754,
+  "sha256": "8a44e73d378215a75b2c51a52f294dc4315edd692182ca46648ef412d9ee7953",
+  "semantic_hash": "5696531a50594e611af73d242993ca27b64891c4a4a7b4eebd8c13271c3618bd",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/CbtSetupModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_get_pacing_seconds",
+      "args": [
+        "exam_type_str",
+        "title_str"
+      ],
+      "lineno": 17
+    },
+    {
+      "kind": "def",
+      "name": "_format_duration_display",
+      "args": [
+        "mins"
+      ],
+      "lineno": 35
+    },
+    {
+      "kind": "def",
+      "name": "open_cbt_setup_modal",
+      "args": [
+        "page",
+        "material_ids",
+        "exam_title",
+        "token",
+        "is_offline",
+        "on_start"
+      ],
+      "lineno": 44
+    }
+  ],
+  "flet_controls": {
+    "Text": 20,
+    "Container": 17,
+    "Row": 16,
+    "Column": 8,
+    "Icon": 8,
+    "Divider": 2,
+    "ProgressRing": 2,
+    "AlertDialog": 1,
+    "Slider": 1,
+    "FilledButton": 1,
+    "TextField": 1,
+    "TextButton": 1,
+    "IconButton": 1,
+    "Button": 1
+  },
+  "api_dependencies": [
+    "src.requests.study.get_exam_categories"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.get_offline_exam_categories"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search syllabus topics\u2026",
+    "Cancel",
+    "Scanning exam categories & questions\u2026",
+    "Preparing Exam\u2026",
+    "Start Examination",
+    "No Exam Questions Found",
+    "There are currently no practice questions in this study material to simulate an exam.",
+    "All Topics",
+    "Exam Customization",
+    "Topics & Syllabus",
+    "Number of Questions",
+    "ALLOCATED TIME"
+  ],
+  "total_ui_copy_strings": 12
+}

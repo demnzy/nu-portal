@@ -1,0 +1,65 @@
+{
+  "source_file": "src/components/chat_commands.py",
+  "line_count": 355,
+  "byte_size": 15721,
+  "sha256": "30320885683f77cf2bcade3eefb334c5e532e85d6c6a6fc220bff86b221d2d8c",
+  "semantic_hash": "d2ed1acbd18ab86470deb3375634347e860811ee0f08c9b6dd95e67d42dc99f2",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/chat/chatCommands.ts",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "ChatSlashCommand",
+      "methods": [],
+      "lineno": 20
+    },
+    {
+      "kind": "def",
+      "name": "get_matching_commands",
+      "args": [
+        "query"
+      ],
+      "lineno": 89
+    },
+    {
+      "kind": "def",
+      "name": "build_command_autocomplete_tile",
+      "args": [
+        "cmd",
+        "palette",
+        "on_click_callback"
+      ],
+      "lineno": 103
+    },
+    {
+      "kind": "async_def",
+      "name": "execute_slash_command",
+      "args": [
+        "page",
+        "token",
+        "raw_text",
+        "active_chat_info",
+        "active_channel_members",
+        "all_users_cache",
+        "on_post_message"
+      ],
+      "lineno": 147
+    }
+  ],
+  "flet_controls": {
+    "Container": 3,
+    "Text": 3,
+    "Row": 2,
+    "Column": 1,
+    "Icon": 1
+  },
+  "api_dependencies": [
+    "src.requests.study_partners.get_active_partnership",
+    "src.requests.study_partners.invite_study_partner"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

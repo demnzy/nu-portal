@@ -1,0 +1,183 @@
+{
+  "source_file": "src/network.py",
+  "line_count": 2397,
+  "byte_size": 127122,
+  "sha256": "79b9f9bad2be8bac97b8541b44257ea447cb72b0fd4138a75be3b96c885b597c",
+  "semantic_hash": "6837fe2d8762317852932fe71dd30317255d3e500102fbcad9820b250a4d2cb1",
+  "wave": "wave_1d",
+  "target_web_path": "src/routes/(app)/network/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_is_mounted",
+      "args": [
+        "control"
+      ],
+      "lineno": 41
+    },
+    {
+      "kind": "def",
+      "name": "_initials",
+      "args": [
+        "first",
+        "last"
+      ],
+      "lineno": 61
+    },
+    {
+      "kind": "def",
+      "name": "_avatar_color",
+      "args": [
+        "name"
+      ],
+      "lineno": 64
+    },
+    {
+      "kind": "def",
+      "name": "_avatar_text_color",
+      "args": [
+        "name"
+      ],
+      "lineno": 67
+    },
+    {
+      "kind": "def",
+      "name": "_avatar",
+      "args": [
+        "user",
+        "radius"
+      ],
+      "lineno": 70
+    },
+    {
+      "kind": "def",
+      "name": "_org_pill",
+      "args": [
+        "label"
+      ],
+      "lineno": 100
+    },
+    {
+      "kind": "def",
+      "name": "_section_label",
+      "args": [
+        "text"
+      ],
+      "lineno": 116
+    },
+    {
+      "kind": "def",
+      "name": "_empty_state",
+      "args": [
+        "icon",
+        "title",
+        "subtitle",
+        "action_label",
+        "on_action"
+      ],
+      "lineno": 139
+    },
+    {
+      "kind": "def",
+      "name": "_loading_spinner",
+      "args": [
+        "message"
+      ],
+      "lineno": 183
+    },
+    {
+      "kind": "async_def",
+      "name": "network_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 208
+    }
+  ],
+  "flet_controls": {
+    "Container": 79,
+    "Text": 73,
+    "Row": 55,
+    "Column": 47,
+    "Icon": 20,
+    "FilledButton": 5,
+    "RefreshIndicator": 4,
+    "TextButton": 4,
+    "IconButton": 3,
+    "OutlinedButton": 3,
+    "Divider": 3,
+    "ProgressRing": 2,
+    "PopupMenuItem": 2,
+    "ProgressBar": 2,
+    "View": 1,
+    "TextField": 1,
+    "Button": 1,
+    "SafeArea": 1,
+    "AlertDialog": 1,
+    "PopupMenuButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.get_current_user_request",
+    "src.requests.networks.accept_request",
+    "src.requests.networks.cancel_outgoing_request",
+    "src.requests.networks.decline_request",
+    "src.requests.networks.get_discover_org",
+    "src.requests.networks.get_discover_peers",
+    "src.requests.networks.get_discover_trending",
+    "src.requests.networks.get_friends",
+    "src.requests.networks.get_incoming_requests",
+    "src.requests.networks.get_sent_requests",
+    "src.requests.networks.remove_friend",
+    "src.requests.networks.send_request",
+    "src.requests.study_partners.accept_partnership_request",
+    "src.requests.study_partners.decline_partnership_request",
+    "src.requests.study_partners.delete_partnership",
+    "src.requests.study_partners.get_active_partnership",
+    "src.requests.study_partners.get_incoming_partnership_requests",
+    "src.requests.study_partners.get_partner_recommendations",
+    "src.requests.study_partners.get_sent_partnership_requests",
+    "src.requests.study_partners.invite_study_partner",
+    "src.requests.study_partners.nudge_study_partner"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/member/{u}'",
+    "'/dashboard'",
+    "'/profile'",
+    "f'/nu-chat?dm={u}'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Your Friends",
+    "Loading\u2026",
+    "Search your friends\u2026",
+    "Canceling\u2026",
+    "No suggestions available right now.",
+    "Keep Partner",
+    "End Partnership",
+    "Matched by university campus, department, and active study habits.",
+    "Add",
+    "End Study Partnership?",
+    "No Active Study Partner Yet",
+    "Team up with a peer from your campus to track study habits, motivate each other with daily Duo Streaks, and duel on exam CBT questions.",
+    "Cancel",
+    "All Recommended Matches Contacted!",
+    "You've connected with or sent invites to the top recommended study peers on your campus. Check your Sent Invitations to track responses.",
+    "View Sent Invitations \ud83d\udcec",
+    "Added!",
+    "\u2022 Tap to view partner details",
+    "Browse Recommended Partners \ud83c\udfaf",
+    "No pending incoming invitations.",
+    "No outgoing invitations waiting.",
+    "Message",
+    "Decline",
+    "Accept",
+    "Invite as Duo",
+    "No incoming requests at the moment.",
+    "No pending sent requests.",
+    "Nudge Partner",
+    "Duel Challenge",
+    "You"
+  ],
+  "total_ui_copy_strings": 30
+}

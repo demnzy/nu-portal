@@ -1,0 +1,63 @@
+{
+  "source_file": "src/space_drill_runner_view.py",
+  "line_count": 968,
+  "byte_size": 41115,
+  "sha256": "50973c869890a3622e7bb5384050cb9d17bc3c960616e46596a48fce44a5968a",
+  "semantic_hash": "abc7ec7c0294fad679999af5e8a97a7b4f6d17f48ccc0f51e54b318ef0cbaa01",
+  "wave": "wave_1d",
+  "target_web_path": "src/routes/(immersive)/spaces/[space_id]/drills/[quiz_id]/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "space_drill_runner_view",
+      "args": [
+        "page",
+        "space_id",
+        "quiz_id",
+        "target_back"
+      ],
+      "lineno": 26
+    }
+  ],
+  "flet_controls": {
+    "Text": 35,
+    "Container": 33,
+    "Row": 18,
+    "Column": 13,
+    "Icon": 7,
+    "Button": 6,
+    "IconButton": 4,
+    "OutlinedButton": 3,
+    "AlertDialog": 2,
+    "TextButton": 2,
+    "Stack": 1,
+    "View": 1,
+    "SafeArea": 1,
+    "Image": 1
+  },
+  "api_dependencies": [
+    "src.requests.course_spaces.get_quiz_for_taking",
+    "src.requests.course_spaces.submit_quiz_attempt"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "back_route"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Self-Paced",
+    "Previous",
+    "Your current progress will not be saved. Are you sure you want to exit back to the Course Space?",
+    "Stay in Drill",
+    "Exit Practice Drill?",
+    "Review Questions",
+    "\ud83d\udea9 Flagged for Review",
+    "Drill Performance",
+    "Question Breakdown & Solutions",
+    "Unanswered Questions",
+    "No questions found in this practice drill.",
+    "Prev",
+    "Back to Space"
+  ],
+  "total_ui_copy_strings": 13
+}

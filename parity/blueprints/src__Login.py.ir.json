@@ -1,0 +1,108 @@
+{
+  "source_file": "src/Login.py",
+  "line_count": 1412,
+  "byte_size": 55305,
+  "sha256": "80bf0cc8c0c8f50771f24f6788cab1d9928db4275021b0371a1ba829077807e6",
+  "semantic_hash": "113a69eea0a85c9c7a61e815020d14d81c3252ba5633483f0dc1ead1119a1498",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(public)/login/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_dark_mode",
+      "args": [
+        "page"
+      ],
+      "lineno": 18
+    },
+    {
+      "kind": "def",
+      "name": "login_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 26
+    }
+  ],
+  "flet_controls": {
+    "Text": 49,
+    "Container": 37,
+    "Row": 35,
+    "TextButton": 11,
+    "Icon": 11,
+    "Column": 10,
+    "TextField": 6,
+    "Button": 6,
+    "AlertDialog": 4,
+    "ProgressRing": 4,
+    "Checkbox": 1,
+    "OutlinedButton": 1,
+    "View": 1,
+    "SnackBar": 1,
+    "Image": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.login_request",
+    "src.requests.auth.resend_verification_otp_request",
+    "src.requests.auth.send_password_reset_otp",
+    "src.requests.auth.verify_email_request",
+    "src.requests.auth.verify_password"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.has_any_downloaded_courses"
+  ],
+  "route_navigations": [
+    "'/offline'",
+    "'/dashboard'",
+    "'/signup'"
+  ],
+  "responsive_breakpoints": [
+    "page.window.width >= 800"
+  ],
+  "ui_copy_strings": [
+    "_ _ _ _ _ _",
+    "Didn't receive email? Resend code",
+    "Email Address",
+    "e.g. name@example.com",
+    "000000",
+    "New Password",
+    "At least 6 characters",
+    "Confirm New Password",
+    "Re-type new password",
+    "Didn't receive code? Resend in 60s",
+    "Forgot Password?",
+    "Send Recovery Code",
+    "Reset Password",
+    "Please check your internet connection and try again.",
+    "Sign In",
+    "Continue",
+    "Sign In with New Password",
+    "Dismiss",
+    "View downloaded courses",
+    "Cancel",
+    "Enter your account email to receive a 6-digit recovery code.",
+    "Enter Verification Code",
+    "Create New Password",
+    "Choose a strong password with at least 6 characters.",
+    "Password Reset Complete!",
+    "Your password has been successfully updated. You can now sign in with your new credentials.",
+    "Enter your credentials to access your account",
+    "Verify Your Account",
+    "Resend code",
+    "Access Downloaded Courses (Offline)",
+    "Login Failed",
+    "Connection Problem",
+    "Password updated! Please sign in with your new password.",
+    "Remember your password?",
+    "Back to Sign In",
+    "Back to code entry",
+    "OR",
+    "Wrong email?",
+    "Change email",
+    "Don't have an account?",
+    "Sign Up",
+    "Nu Age LMS"
+  ],
+  "total_ui_copy_strings": 42
+}

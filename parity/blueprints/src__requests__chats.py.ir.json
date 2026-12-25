@@ -1,0 +1,202 @@
+{
+  "source_file": "src/requests/chats.py",
+  "line_count": 532,
+  "byte_size": 22725,
+  "sha256": "ce0a43c07413b3793c6d34c5f9abd94859a5a6bcbda38f587eb0ed0f0bc7eac6",
+  "semantic_hash": "b2562e0cc79ea2999bd8c39c2bc8dff2dab6622e2320946d8ec61eeb3619e6bd",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/chats.ts",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "get_user_channels",
+      "args": [
+        "token"
+      ],
+      "lineno": 23
+    },
+    {
+      "kind": "async_def",
+      "name": "get_channel_messages",
+      "args": [
+        "token",
+        "channel_id",
+        "limit",
+        "offset"
+      ],
+      "lineno": 45
+    },
+    {
+      "kind": "async_def",
+      "name": "send_channel_message_api",
+      "args": [
+        "token",
+        "channel_id",
+        "content",
+        "msg_type",
+        "metadata_payload"
+      ],
+      "lineno": 70
+    },
+    {
+      "kind": "async_def",
+      "name": "ask_ai_tutor_api",
+      "args": [
+        "token",
+        "query",
+        "course_title",
+        "module_title",
+        "lesson_title",
+        "lesson_content",
+        "conversation_history",
+        "is_assessment",
+        "material_id"
+      ],
+      "lineno": 85
+    },
+    {
+      "kind": "async_def",
+      "name": "create_group_channel",
+      "args": [
+        "token",
+        "name",
+        "channel_type",
+        "org_id",
+        "is_announcement",
+        "member_ids"
+      ],
+      "lineno": 136
+    },
+    {
+      "kind": "async_def",
+      "name": "start_direct_message",
+      "args": [
+        "token",
+        "target_user_id",
+        "params"
+      ],
+      "lineno": 162
+    },
+    {
+      "kind": "class",
+      "name": "ChatWebSocketClient",
+      "methods": [
+        "__init__",
+        "connect",
+        "_schedule_reconnect",
+        "_reconnect_worker",
+        "_listen",
+        "send_message",
+        "disconnect"
+      ],
+      "lineno": 191
+    },
+    {
+      "kind": "async_def",
+      "name": "get_all_users",
+      "args": [
+        "token"
+      ],
+      "lineno": 356
+    },
+    {
+      "kind": "async_def",
+      "name": "get_group_members",
+      "args": [
+        "token",
+        "channel_id"
+      ],
+      "lineno": 375
+    },
+    {
+      "kind": "async_def",
+      "name": "add_group_members",
+      "args": [
+        "token",
+        "channel_id",
+        "member_ids"
+      ],
+      "lineno": 389
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_chat_channel",
+      "args": [
+        "token",
+        "channel_id"
+      ],
+      "lineno": 407
+    },
+    {
+      "kind": "async_def",
+      "name": "leave_group_channel",
+      "args": [
+        "token",
+        "channel_id"
+      ],
+      "lineno": 432
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_chat_media_api",
+      "args": [
+        "token",
+        "channel_id",
+        "file_bytes",
+        "filename",
+        "mime_type"
+      ],
+      "lineno": 453
+    },
+    {
+      "kind": "async_def",
+      "name": "get_pinned_chat_message",
+      "args": [
+        "token",
+        "channel_id"
+      ],
+      "lineno": 473
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_channel_message_api",
+      "args": [
+        "token",
+        "channel_id",
+        "message_id"
+      ],
+      "lineno": 487
+    },
+    {
+      "kind": "async_def",
+      "name": "vote_poll_message_api",
+      "args": [
+        "token",
+        "channel_id",
+        "message_id",
+        "option"
+      ],
+      "lineno": 505
+    },
+    {
+      "kind": "async_def",
+      "name": "search_channel_messages_api",
+      "args": [
+        "token",
+        "channel_id",
+        "query",
+        "limit"
+      ],
+      "lineno": 520
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

@@ -1,0 +1,58 @@
+{
+  "source_file": "src/member_profile.py",
+  "line_count": 453,
+  "byte_size": 22269,
+  "sha256": "5952efcfab31a2c98881ddfc0713ab7b3bc74e8db1f3a69e2eb6964e98fe7a1c",
+  "semantic_hash": "279e603ac2c44354c5a86ede8713f4eeb9117eec11ba3dac044db7220f38a5cb",
+  "wave": "wave_1d",
+  "target_web_path": "src/routes/(app)/member/[user_id]/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "member_profile_view",
+      "args": [
+        "page",
+        "identifier"
+      ],
+      "lineno": 10
+    }
+  ],
+  "flet_controls": {
+    "Container": 34,
+    "Text": 19,
+    "Column": 14,
+    "Row": 13,
+    "Icon": 8,
+    "FilledButton": 3,
+    "SnackBar": 2,
+    "View": 1,
+    "Stack": 1,
+    "OutlinedButton": 1,
+    "SafeArea": 1,
+    "IconButton": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.get_member_profile"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/network'",
+    "f'/nu-chat?dm={user_id}'"
+  ],
+  "responsive_breakpoints": [
+    "(page.width or 800) < 650"
+  ],
+  "ui_copy_strings": [
+    "Message Learner",
+    "Share",
+    "Chat",
+    "Learner Not Found",
+    "We couldn't retrieve this member's profile or they may have left the platform.",
+    "Return to Student Network",
+    "Profile link copied to clipboard!",
+    "PEER PROFILE",
+    "Compare progress, test flashcard recall, or discuss course topics in Nu-Chat."
+  ],
+  "total_ui_copy_strings": 9
+}

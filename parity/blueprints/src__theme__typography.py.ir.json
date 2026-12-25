@@ -1,0 +1,124 @@
+{
+  "source_file": "src/theme/typography.py",
+  "line_count": 355,
+  "byte_size": 14235,
+  "sha256": "51f4e8888df13dc732e3918059583375aed4f9f89c0a45c41ee6ae7ad869e4aa",
+  "semantic_hash": "c7cb2008ec11af38c5d5ff142d1e4ad7d329512a1131ba09d0d3a0943361037e",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/theme/typography.generated.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_current_preset_key",
+      "args": [
+        "page"
+      ],
+      "lineno": 62
+    },
+    {
+      "kind": "def",
+      "name": "set_current_preset_key",
+      "args": [
+        "page",
+        "preset_key"
+      ],
+      "lineno": 76
+    },
+    {
+      "kind": "def",
+      "name": "get_font_tokens",
+      "args": [
+        "page_or_preset"
+      ],
+      "lineno": 88
+    },
+    {
+      "kind": "def",
+      "name": "get_heading_font",
+      "args": [
+        "page_or_preset"
+      ],
+      "lineno": 106
+    },
+    {
+      "kind": "def",
+      "name": "get_subheading_font",
+      "args": [
+        "page_or_preset"
+      ],
+      "lineno": 110
+    },
+    {
+      "kind": "def",
+      "name": "get_body_font",
+      "args": [
+        "page_or_preset"
+      ],
+      "lineno": 114
+    },
+    {
+      "kind": "def",
+      "name": "get_mono_font",
+      "args": [
+        "page_or_preset"
+      ],
+      "lineno": 118
+    },
+    {
+      "kind": "def",
+      "name": "add_typography_listener",
+      "args": [
+        "callback"
+      ],
+      "lineno": 125
+    },
+    {
+      "kind": "def",
+      "name": "remove_typography_listener",
+      "args": [
+        "callback"
+      ],
+      "lineno": 130
+    },
+    {
+      "kind": "def",
+      "name": "apply_typography_system_wide",
+      "args": [
+        "page",
+        "preset_key",
+        "trigger_update"
+      ],
+      "lineno": 135
+    },
+    {
+      "kind": "def",
+      "name": "build_typography_switcher_button",
+      "args": [
+        "page",
+        "on_preset_changed",
+        "button_height"
+      ],
+      "lineno": 187
+    }
+  ],
+  "flet_controls": {
+    "Text": 7,
+    "Container": 5,
+    "Column": 4,
+    "Row": 4,
+    "Icon": 3,
+    "AlertDialog": 1,
+    "TextButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Close",
+    "Typography & Reading Style",
+    "Choose your preferred aesthetic font pairing",
+    "The quick brown fox jumps over the lazy dog."
+  ],
+  "total_ui_copy_strings": 4
+}

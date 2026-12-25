@@ -1,0 +1,75 @@
+{
+  "source_file": "src/components/need_help_drawer.py",
+  "line_count": 1984,
+  "byte_size": 42384,
+  "sha256": "c9d24bc3a69642f3fcaf8dd18b7e8a27c9d0630eb2480251ba307cd8848dae35",
+  "semantic_hash": "8cc3a5304226cfd98d310e6852cfd94cd8d969fe893c34dc4934f94368b446d1",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/player/AiTutorSidebar.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "_get_auth_token",
+      "args": [
+        "page"
+      ],
+      "lineno": 65
+    },
+    {
+      "kind": "class",
+      "name": "NeedHelpController",
+      "methods": [
+        "__init__"
+      ],
+      "lineno": 117
+    },
+    {
+      "kind": "def",
+      "name": "build_need_help_drawer",
+      "args": [
+        "page",
+        "lesson_data",
+        "module_title",
+        "course_title",
+        "on_close",
+        "course_id",
+        "is_assessment",
+        "controller",
+        "target_container"
+      ],
+      "lineno": 141
+    }
+  ],
+  "flet_controls": {
+    "Row": 18,
+    "Container": 14,
+    "Text": 12,
+    "Icon": 5,
+    "IconButton": 4,
+    "Column": 4,
+    "TextButton": 2,
+    "ListView": 1,
+    "TextField": 1,
+    "Markdown": 1,
+    "SnackBar": 1
+  },
+  "api_dependencies": [
+    "src.requests.chats.ask_ai_tutor_api",
+    "src.requests.study.get_ai_tutor_quota_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/store'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Ask a doubt about this lesson...",
+    "Copied explanation to clipboard!",
+    "Pro Scholar \u00b7 Unlimited AI Tutor Queries",
+    "Nu Owl \u00b7 Tap to expand",
+    "Upgrade",
+    "Unlimited",
+    "Nu Owl"
+  ],
+  "total_ui_copy_strings": 7
+}

@@ -1,0 +1,65 @@
+{
+  "source_file": "src/components/dashboard_duo_section.py",
+  "line_count": 698,
+  "byte_size": 34566,
+  "sha256": "3d2fc84308845f58b33de29360611ea55bd93ed9e2b78bb8eb4b04a07e854e7e",
+  "semantic_hash": "f691e02ac6a525bcec5708947f7c35587236125e9b65405f7d9b6f6e6ca90bb7",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_dashboard_duo_section",
+      "args": [
+        "page",
+        "token",
+        "partnership_id",
+        "partner",
+        "on_coins_changed",
+        "on_open_share_dialog"
+      ],
+      "lineno": 35
+    }
+  ],
+  "flet_controls": {
+    "Text": 31,
+    "Container": 24,
+    "Row": 22,
+    "Column": 9,
+    "Icon": 7,
+    "Button": 4,
+    "ListView": 3,
+    "ProgressRing": 3,
+    "OutlinedButton": 1,
+    "ProgressBar": 1
+  },
+  "api_dependencies": [
+    "src.requests.objectives.claim_objective_reward_api",
+    "src.requests.objectives.get_platform_objectives_api",
+    "src.requests.study_partners.accept_shared_study_pack_api",
+    "src.requests.study_partners.generate_quickfire_from_pack_api",
+    "src.requests.study_partners.get_active_partnership",
+    "src.requests.study_partners.get_shared_study_packs_api",
+    "src.requests.study_partners.get_study_leaderboard_api",
+    "src.requests.study_partners.preview_shared_study_pack_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "No leaderboard entries recorded yet. Be the first!",
+    "\ud83d\udd25 Duo Streaks",
+    "\u23f1 Today's Focus",
+    "\u26a1 Solo Streaks",
+    "Accept & Download",
+    "Share Pack",
+    "No shared packs yet",
+    "Share materials with your partner using the 'Share Pack' button to study together!",
+    "Preview",
+    "Claimed",
+    "Platform Prelim Objectives",
+    "Duel on Pack",
+    "Shared Study Packs Tray"
+  ],
+  "total_ui_copy_strings": 13
+}

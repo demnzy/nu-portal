@@ -1,0 +1,53 @@
+{
+  "source_file": "src/services/auth_session.py",
+  "line_count": 411,
+  "byte_size": 19082,
+  "sha256": "4acac4ec4f6e45dd99fed08a616aa53fc8ba7a1d8864051239723a8dfae1371c",
+  "semantic_hash": "ec502732daba5732a4e1b90337d1fdf17066ffdeb46c189558337337a2cb5e56",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/services/auth-session.svelte.ts",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "AuthSession",
+      "methods": [
+        "__init__",
+        "for_page",
+        "get_instance",
+        "_get_lock",
+        "init",
+        "register_on_session_expired",
+        "get_access_token",
+        "get_refresh_token",
+        "set_tokens",
+        "clear_tokens",
+        "get_token_age_seconds",
+        "refresh_access_token",
+        "set_logging_out",
+        "handle_session_expired"
+      ],
+      "lineno": 6
+    }
+  ],
+  "flet_controls": {
+    "Container": 3,
+    "Text": 3,
+    "Column": 2,
+    "Icon": 2,
+    "AlertDialog": 1,
+    "FilledButton": 1,
+    "Row": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.refresh_access_token_request"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/login'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Sign In Again"
+  ],
+  "total_ui_copy_strings": 1
+}

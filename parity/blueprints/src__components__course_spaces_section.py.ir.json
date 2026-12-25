@@ -1,0 +1,60 @@
+{
+  "source_file": "src/components/course_spaces_section.py",
+  "line_count": 762,
+  "byte_size": 31540,
+  "sha256": "b05030a100aac2ca97c200573ba07711b8ecfa9071a8c5d9d6dd79909050f831",
+  "semantic_hash": "1b2466bd91ac67766dcf0650b366a50d2e8cccfaebe90a5b397ff801023da812",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/courses/CourseSpacesSection.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_course_spaces_section",
+      "args": [
+        "page",
+        "token",
+        "user_data",
+        "on_count_updated"
+      ],
+      "lineno": 26
+    }
+  ],
+  "flet_controls": {
+    "Row": 20,
+    "Text": 18,
+    "Container": 16,
+    "Column": 13,
+    "Button": 5,
+    "Icon": 3,
+    "ResponsiveRow": 2,
+    "TextField": 2,
+    "ProgressRing": 2,
+    "OutlinedButton": 2,
+    "AlertDialog": 1,
+    "ListView": 1,
+    "Divider": 1,
+    "TextButton": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.course_spaces.get_explore_spaces",
+    "src.requests.course_spaces.get_my_spaces",
+    "src.requests.course_spaces.join_course_space"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/spaces/{sp_id}'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search spaces by name, course, or invite code...",
+    "Space Invite Code *",
+    "e.g. SPACE-8X9L2K",
+    "Cancel",
+    "Clear Filters",
+    "All",
+    "Upcoming Live Class",
+    "Enter secret invite code"
+  ],
+  "total_ui_copy_strings": 8
+}

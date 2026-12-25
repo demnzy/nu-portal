@@ -1,0 +1,50 @@
+{
+  "source_file": "src/components/completed_card.py",
+  "line_count": 281,
+  "byte_size": 9876,
+  "sha256": "59abaf924be11960b315709ecaf31be020fed189e64592d9e454d494063e8734",
+  "semantic_hash": "d445bc6652b45f9e19d43a51ff73d1f5c60486f3ec60f7362355491af0c527bb",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_completed_card",
+      "args": [
+        "course_name",
+        "course_id",
+        "on_review_click",
+        "on_stats_click",
+        "page",
+        "image_url",
+        "category",
+        "author",
+        "rating",
+        "completed_at",
+        "course_dict"
+      ],
+      "lineno": 17
+    }
+  ],
+  "flet_controls": {
+    "Row": 10,
+    "Text": 8,
+    "Icon": 6,
+    "Container": 3,
+    "Column": 2,
+    "ProgressBar": 1,
+    "Button": 1,
+    "OutlinedButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "100% Completed",
+    "Review Course",
+    "My Stats",
+    "Certified"
+  ],
+  "total_ui_copy_strings": 4
+}

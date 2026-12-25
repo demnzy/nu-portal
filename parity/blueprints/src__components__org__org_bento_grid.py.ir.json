@@ -1,0 +1,35 @@
+{
+  "source_file": "src/components/org/org_bento_grid.py",
+  "line_count": 117,
+  "byte_size": 4193,
+  "sha256": "da0b7d7990ae3070bb9fb725288dd203c7ce92e4a577c4f90c7dbbd6e64020ec",
+  "semantic_hash": "1a3e43bd06d2a71b91e163690e2256f2d92842bdda17ea90e224fcfb248d51d2",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgBentoGrid.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_org_bento_grid",
+      "args": [
+        "stats",
+        "on_tab_switch",
+        "on_upgrade_click"
+      ],
+      "lineno": 4
+    }
+  ],
+  "flet_controls": {
+    "Container": 3,
+    "Text": 3,
+    "ResponsiveRow": 1,
+    "Column": 1,
+    "Row": 1,
+    "Icon": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

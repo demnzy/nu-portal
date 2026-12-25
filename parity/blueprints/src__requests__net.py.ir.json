@@ -1,0 +1,71 @@
+{
+  "source_file": "src/requests/net.py",
+  "line_count": 237,
+  "byte_size": 9955,
+  "sha256": "c3784e5ac5c52ced8baf7a0acfb19e69dc5256c9b7f4d1fff9c3c09b010f0b45",
+  "semantic_hash": "db9ad30a3e610a6b86fb5de6db045abc19af01e68d3cb960cfed940ca56a6a82",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/client.ts",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "TokenRefreshAuth",
+      "methods": [
+        "__init__",
+        "async_auth_flow"
+      ],
+      "lineno": 44
+    },
+    {
+      "kind": "def",
+      "name": "_get_shared_client",
+      "args": [],
+      "lineno": 107
+    },
+    {
+      "kind": "class",
+      "name": "AsyncClient",
+      "methods": [
+        "__init__",
+        "__aenter__",
+        "__aexit__",
+        "aclose",
+        "_merge_kwargs",
+        "request",
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete",
+        "head",
+        "options",
+        "stream"
+      ],
+      "lineno": 123
+    },
+    {
+      "kind": "def",
+      "name": "auth_headers",
+      "args": [
+        "token"
+      ],
+      "lineno": 197
+    },
+    {
+      "kind": "async_def",
+      "name": "authenticated_request",
+      "args": [
+        "method",
+        "url"
+      ],
+      "lineno": 212
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

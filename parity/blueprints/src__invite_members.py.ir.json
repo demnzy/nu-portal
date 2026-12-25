@@ -1,0 +1,75 @@
+{
+  "source_file": "src/invite_members.py",
+  "line_count": 592,
+  "byte_size": 25951,
+  "sha256": "9c53eab6d25feece8d0f673899978dcdeae8a89a52fd5a84c2b051ab6a723dd8",
+  "semantic_hash": "976e0aea89a9feed77ec603b7735ae06cb6512cbc6c0c59f4f68add5833e2fcb",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/organisations/[org_id]/invite-members/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_get_palette",
+      "args": [
+        "is_dark",
+        "theme_accent"
+      ],
+      "lineno": 14
+    },
+    {
+      "kind": "def",
+      "name": "_time_ago",
+      "args": [
+        "iso"
+      ],
+      "lineno": 30
+    },
+    {
+      "kind": "async_def",
+      "name": "invite_members_view",
+      "args": [
+        "page",
+        "org_id"
+      ],
+      "lineno": 48
+    }
+  ],
+  "flet_controls": {
+    "Container": 17,
+    "Text": 16,
+    "Row": 13,
+    "Column": 9,
+    "Icon": 8,
+    "IconButton": 2,
+    "Divider": 2,
+    "View": 1,
+    "TextField": 1,
+    "FilledButton": 1,
+    "SnackBar": 1,
+    "SafeArea": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.organisations.get_pending_invitations",
+    "src.requests.organisations.revoke_invitation",
+    "src.requests.organisations.send_org_invite"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/organisations'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "colleague@university.edu",
+    "Send Invitation",
+    "RECIPIENT EMAIL",
+    "ORGANISATION ROLE",
+    "No Pending Invitations",
+    "All team members and students have accepted their invites.",
+    "Invite New Members",
+    "Direct Email Invitation",
+    "The recipient will receive an onboarding join link.",
+    "Pending Invitations"
+  ],
+  "total_ui_copy_strings": 10
+}

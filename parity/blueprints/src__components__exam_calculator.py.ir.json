@@ -1,0 +1,57 @@
+{
+  "source_file": "src/components/exam_calculator.py",
+  "line_count": 445,
+  "byte_size": 18628,
+  "sha256": "4212e55671ab2e9f80d81a45542420d26898ddf0972bbc6f7736b5ec7589c217",
+  "semantic_hash": "649f0cb375e34960f9fa71854834184b0298407bf1c61a424718c4427518c7e4",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/ExamCalculator.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_extract_deltas",
+      "args": [
+        "e"
+      ],
+      "lineno": 19
+    },
+    {
+      "kind": "def",
+      "name": "_safe_evaluate_expression",
+      "args": [
+        "expr",
+        "ans_val"
+      ],
+      "lineno": 30
+    },
+    {
+      "kind": "def",
+      "name": "build_exam_calculator",
+      "args": [
+        "page",
+        "calculator_type",
+        "on_close",
+        "on_toggle_mode",
+        "target_container"
+      ],
+      "lineno": 119
+    }
+  ],
+  "flet_controls": {
+    "Row": 19,
+    "Container": 6,
+    "Column": 6,
+    "Text": 5,
+    "Icon": 2,
+    "GestureDetector": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Calculator"
+  ],
+  "total_ui_copy_strings": 1
+}

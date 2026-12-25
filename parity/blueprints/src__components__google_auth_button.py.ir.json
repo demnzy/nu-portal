@@ -1,0 +1,59 @@
+{
+  "source_file": "src/components/google_auth_button.py",
+  "line_count": 241,
+  "byte_size": 10302,
+  "sha256": "821f4a18944e9e982b6225e87c90eed520b43a014609c5b9037e49a09873b181",
+  "semantic_hash": "ec17cc8f6ea441d7e32350e34261f692fd52be9d97dc100a19ac6d1eafcf96c7",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/components/ui/GoogleAuthButton.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_dark_mode",
+      "args": [
+        "page"
+      ],
+      "lineno": 8
+    },
+    {
+      "kind": "def",
+      "name": "detect_client_platform",
+      "args": [
+        "page"
+      ],
+      "lineno": 16
+    },
+    {
+      "kind": "def",
+      "name": "build_google_auth_button",
+      "args": [
+        "page",
+        "text",
+        "persona",
+        "height",
+        "expand",
+        "on_error"
+      ],
+      "lineno": 36
+    }
+  ],
+  "flet_controls": {
+    "Row": 2,
+    "Text": 2,
+    "Container": 1,
+    "Image": 1,
+    "ProgressRing": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.get_google_auth_start_url"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/dashboard'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Connecting to Google..."
+  ],
+  "total_ui_copy_strings": 1
+}

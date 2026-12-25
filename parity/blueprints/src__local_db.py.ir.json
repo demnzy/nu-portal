@@ -1,0 +1,309 @@
+{
+  "source_file": "src/local_db.py",
+  "line_count": 1214,
+  "byte_size": 49432,
+  "sha256": "bd5a2ea476ffe8795d6b369744c1408f951e06e709161140954c8e117ab2de20",
+  "semantic_hash": "5417fab6caec48339045ffff6b883c9b49eaa24dec11b8a03b2a77ef473bb9fa",
+  "wave": "excluded_offline",
+  "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "init_local_db",
+      "args": [
+        "page"
+      ],
+      "lineno": 39
+    },
+    {
+      "kind": "def",
+      "name": "get_local_db",
+      "args": [
+        "page"
+      ],
+      "lineno": 54
+    },
+    {
+      "kind": "def",
+      "name": "_resolve_db_path",
+      "args": [],
+      "lineno": 85
+    },
+    {
+      "kind": "def",
+      "name": "_run_migrations",
+      "args": [
+        "conn"
+      ],
+      "lineno": 105
+    },
+    {
+      "kind": "def",
+      "name": "close_local_db",
+      "args": [],
+      "lineno": 333
+    },
+    {
+      "kind": "def",
+      "name": "has_any_downloaded_courses",
+      "args": [
+        "page"
+      ],
+      "lineno": 343
+    },
+    {
+      "kind": "def",
+      "name": "has_any_downloaded_study_materials",
+      "args": [
+        "page"
+      ],
+      "lineno": 367
+    },
+    {
+      "kind": "def",
+      "name": "has_any_offline_content",
+      "args": [
+        "page"
+      ],
+      "lineno": 386
+    },
+    {
+      "kind": "def",
+      "name": "is_course_downloaded",
+      "args": [
+        "course_id",
+        "page"
+      ],
+      "lineno": 391
+    },
+    {
+      "kind": "def",
+      "name": "is_study_material_downloaded",
+      "args": [
+        "material_id",
+        "page"
+      ],
+      "lineno": 405
+    },
+    {
+      "kind": "def",
+      "name": "get_offline_lesson_audio",
+      "args": [
+        "lesson_id",
+        "language",
+        "page"
+      ],
+      "lineno": 429
+    },
+    {
+      "kind": "def",
+      "name": "is_lesson_audio_cached",
+      "args": [
+        "lesson_id",
+        "language",
+        "page"
+      ],
+      "lineno": 448
+    },
+    {
+      "kind": "def",
+      "name": "save_offline_lesson_audio",
+      "args": [
+        "lesson_id",
+        "course_id",
+        "language",
+        "local_path",
+        "remote_url",
+        "size_bytes",
+        "page"
+      ],
+      "lineno": 453
+    },
+    {
+      "kind": "def",
+      "name": "save_study_material_offline",
+      "args": [
+        "material",
+        "flashcards",
+        "questions",
+        "page"
+      ],
+      "lineno": 490
+    },
+    {
+      "kind": "def",
+      "name": "get_offline_study_materials",
+      "args": [
+        "page"
+      ],
+      "lineno": 616
+    },
+    {
+      "kind": "def",
+      "name": "get_offline_study_material",
+      "args": [
+        "material_id",
+        "page"
+      ],
+      "lineno": 643
+    },
+    {
+      "kind": "def",
+      "name": "delete_offline_study_material",
+      "args": [
+        "material_id",
+        "page"
+      ],
+      "lineno": 659
+    },
+    {
+      "kind": "def",
+      "name": "get_offline_due_cards",
+      "args": [
+        "material_ids",
+        "all_cards",
+        "page"
+      ],
+      "lineno": 673
+    },
+    {
+      "kind": "def",
+      "name": "get_offline_quiz_questions",
+      "args": [
+        "material_ids",
+        "limit",
+        "page"
+      ],
+      "lineno": 725
+    },
+    {
+      "kind": "def",
+      "name": "get_offline_exam_categories",
+      "args": [
+        "material_ids",
+        "page"
+      ],
+      "lineno": 770
+    },
+    {
+      "kind": "def",
+      "name": "get_offline_exam_questions",
+      "args": [
+        "material_ids",
+        "limit",
+        "topics",
+        "duration_seconds",
+        "page"
+      ],
+      "lineno": 820
+    },
+    {
+      "kind": "def",
+      "name": "record_offline_flashcard_review",
+      "args": [
+        "card_id",
+        "quality",
+        "page"
+      ],
+      "lineno": 920
+    },
+    {
+      "kind": "def",
+      "name": "get_unsynced_study_reviews",
+      "args": [
+        "page"
+      ],
+      "lineno": 988
+    },
+    {
+      "kind": "def",
+      "name": "mark_study_reviews_synced",
+      "args": [
+        "review_ids",
+        "page"
+      ],
+      "lineno": 1004
+    },
+    {
+      "kind": "def",
+      "name": "get_cached_chat_channels",
+      "args": [
+        "page"
+      ],
+      "lineno": 1022
+    },
+    {
+      "kind": "def",
+      "name": "upsert_chat_channels",
+      "args": [
+        "page",
+        "channels"
+      ],
+      "lineno": 1034
+    },
+    {
+      "kind": "def",
+      "name": "get_cached_messages",
+      "args": [
+        "page",
+        "channel_id"
+      ],
+      "lineno": 1054
+    },
+    {
+      "kind": "def",
+      "name": "upsert_chat_messages",
+      "args": [
+        "page",
+        "messages"
+      ],
+      "lineno": 1081
+    },
+    {
+      "kind": "def",
+      "name": "mark_cached_message_deleted",
+      "args": [
+        "page",
+        "message_id"
+      ],
+      "lineno": 1114
+    },
+    {
+      "kind": "def",
+      "name": "record_exam_attempt",
+      "args": [
+        "material_id",
+        "exam_title",
+        "exam_type",
+        "score",
+        "total",
+        "percentage",
+        "scaled_score",
+        "grade",
+        "time_spent_seconds",
+        "breakdown_json",
+        "bundle_id",
+        "page"
+      ],
+      "lineno": 1137
+    },
+    {
+      "kind": "def",
+      "name": "get_exam_attempts",
+      "args": [
+        "material_id",
+        "exam_type",
+        "limit",
+        "page"
+      ],
+      "lineno": 1189
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

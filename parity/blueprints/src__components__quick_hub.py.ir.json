@@ -1,0 +1,38 @@
+{
+  "source_file": "src/components/quick_hub.py",
+  "line_count": 132,
+  "byte_size": 4278,
+  "sha256": "878878cff0101f5bb9c08352284855d44922b1020b7c263b2266c6e4d66f0c43",
+  "semantic_hash": "b00f898ef31bc3dd7e0ada5ba66fd3c00d644dd02b08e2d1f31ee2af311fedc1",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_quick_hub",
+      "args": [
+        "page"
+      ],
+      "lineno": 16
+    }
+  ],
+  "flet_controls": {
+    "Row": 6,
+    "Container": 3,
+    "Column": 3,
+    "Text": 3,
+    "Icon": 2
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "item['route']"
+  ],
+  "responsive_breakpoints": [
+    "(page.width or 400) >= 700"
+  ],
+  "ui_copy_strings": [
+    "QUICK LAUNCH HUB"
+  ],
+  "total_ui_copy_strings": 1
+}

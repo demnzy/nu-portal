@@ -1,0 +1,83 @@
+{
+  "source_file": "src/components/question_curator_modal.py",
+  "line_count": 974,
+  "byte_size": 37457,
+  "sha256": "72c4b2905382da7d83d81b5a1bbed1ae134ae978dde981b34842b1c7f23f6ff6",
+  "semantic_hash": "2798594d883529b3bca96d1825f515aa50b3d1f6d6fcf243408416d5560596a3",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/studio/QuestionCuratorModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "show_question_curator_dialog",
+      "args": [
+        "page",
+        "initial_questions",
+        "pack_title",
+        "subject",
+        "exam_type",
+        "exam_year",
+        "initial_price_coins",
+        "initial_theme_gradient",
+        "initial_description",
+        "initial_duration_minutes",
+        "initial_passing_score",
+        "is_course_space_drill",
+        "on_upload_image",
+        "on_publish",
+        "token",
+        "save_button_label"
+      ],
+      "lineno": 28
+    }
+  ],
+  "flet_controls": {
+    "Row": 27,
+    "Text": 20,
+    "TextField": 13,
+    "Container": 13,
+    "Column": 12,
+    "IconButton": 8,
+    "Icon": 7,
+    "Divider": 6,
+    "Dropdown": 3,
+    "FilledButton": 2,
+    "TextButton": 2,
+    "RadioGroup": 1,
+    "AlertDialog": 1,
+    "Image": 1
+  },
+  "api_dependencies": [
+    "src.requests.marketplace.upload_cbt_diagram_image_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "CBT Study Pack Title",
+    "Subject / Category",
+    "Exam Board",
+    "Exam Year",
+    "Price (Coins)",
+    "0 for Free",
+    "Pass Mark (%)",
+    "Exam Instructions / Overview",
+    "Question Body (Markdown supported)",
+    "Syllabus Topic (e.g. Current Electricity)",
+    "Inline Diagram Image URL (Web or CDN)",
+    "https://... (circuit, map, formula, graph)",
+    "Upload Figure",
+    "Upload image from computer directly to Nu-age CDN",
+    "Step-by-Step Explanation / Working",
+    "Cancel",
+    "Answer Choices (Mark the correct answer):",
+    "This question references a figure/diagram. Attach an image URL above so learners can see the illustration.",
+    "Inline Figure / Diagram Preview",
+    "Fig",
+    "No Sol",
+    "Questions",
+    "+ Add",
+    "A through E supported"
+  ],
+  "total_ui_copy_strings": 24
+}

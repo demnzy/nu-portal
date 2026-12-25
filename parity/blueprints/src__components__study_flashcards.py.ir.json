@@ -1,0 +1,45 @@
+{
+  "source_file": "src/components/study_flashcards.py",
+  "line_count": 672,
+  "byte_size": 26895,
+  "sha256": "a9c526dbaba52f56b80d503acf325b4e397a5f2549614caefd354695076caee5",
+  "semantic_hash": "85c73e56255deae7c767af44bdad1622888e07066714f17de5ad6ccc4471a912",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/StudyFlashcards.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_flashcard_session",
+      "args": [
+        "page",
+        "cards"
+      ],
+      "lineno": 24
+    }
+  ],
+  "flet_controls": {
+    "Container": 17,
+    "Column": 12,
+    "Row": 9,
+    "Text": 8,
+    "Icon": 4,
+    "Markdown": 2,
+    "GestureDetector": 1,
+    "Stack": 1
+  },
+  "api_dependencies": [
+    "src.requests.study.post_review"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.record_offline_flashcard_review"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [
+    "page.width < 768"
+  ],
+  "ui_copy_strings": [
+    "Tap to reveal",
+    "Browse Deck"
+  ],
+  "total_ui_copy_strings": 2
+}

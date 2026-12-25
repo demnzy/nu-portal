@@ -1,0 +1,86 @@
+{
+  "source_file": "src/course_view.py",
+  "line_count": 1008,
+  "byte_size": 49676,
+  "sha256": "347e9d3607e5edcec40d648129754774e5da75af5cf9f7f781ba094af6be7aa2",
+  "semantic_hash": "cde958980bf80fe35a15ac67a9f08fee2fe85e8b4375d4f885f42ab1cdf34160",
+  "wave": "wave_1b",
+  "target_web_path": "src/routes/(app)/courses/[course_id]/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "course_details_view",
+      "args": [
+        "page",
+        "course_id",
+        "back_target"
+      ],
+      "lineno": 12
+    }
+  ],
+  "flet_controls": {
+    "Text": 47,
+    "Container": 32,
+    "Row": 27,
+    "Icon": 20,
+    "Column": 16,
+    "Button": 3,
+    "ResponsiveRow": 3,
+    "SnackBar": 3,
+    "IconButton": 2,
+    "ProgressRing": 2,
+    "Divider": 2,
+    "View": 1,
+    "PopupMenuButton": 1,
+    "FilledButton": 1,
+    "AlertDialog": 1,
+    "TextButton": 1,
+    "PopupMenuItem": 1,
+    "Stack": 1,
+    "Image": 1,
+    "OutlinedButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.get_course_curriculum",
+    "src.requests.Courses.get_courses",
+    "src.requests.enrollments.enrol_user",
+    "src.requests.enrollments.get_enrollments",
+    "src.requests.enrollments.unenrol_from_course"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/courses/{course_id}/view'",
+    "'/courses'",
+    "f'/courses/{cid}/view'",
+    "back_target"
+  ],
+  "responsive_breakpoints": [
+    "page.width < 768"
+  ],
+  "ui_copy_strings": [
+    "Enroll Now",
+    "Course Overview",
+    "Leave Course",
+    "Timed out \u2014 tap to retry",
+    "Error \u2014 tap to retry",
+    "Cancel",
+    "Enrolling\u2026",
+    "Leave this course?",
+    "Couldn't load course",
+    "Failed to enroll. Please try again.",
+    "Leaving\u2026",
+    "No curriculum modules available yet.",
+    "Instructor & Organisation",
+    "This course includes:",
+    "Full Course Access",
+    "Free Enrollment",
+    "No lessons listed in this module yet.",
+    "Leave course",
+    "What You'll Learn",
+    "Enroll in this course to start learning!",
+    "Enrolled",
+    "Share Course",
+    "Course Syllabus"
+  ],
+  "total_ui_copy_strings": 23
+}

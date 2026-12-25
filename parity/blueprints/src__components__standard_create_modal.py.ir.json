@@ -1,0 +1,60 @@
+{
+  "source_file": "src/components/standard_create_modal.py",
+  "line_count": 351,
+  "byte_size": 13380,
+  "sha256": "42420fbb510f028133d7dbab7ed2bbfb93e3e7cac81efb27897f887ab265e694",
+  "semantic_hash": "aeb63fa24a80987465f41d56f0f4345eed440e67e9e2a6e89b2a56d897200c8e",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/studio/StandardCreateModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_standard_create_modal",
+      "args": [
+        "page",
+        "org_id",
+        "on_course_created"
+      ],
+      "lineno": 14
+    }
+  ],
+  "flet_controls": {
+    "Text": 9,
+    "Row": 6,
+    "TextField": 3,
+    "Icon": 3,
+    "Dropdown": 3,
+    "Switch": 2,
+    "Container": 2,
+    "IconButton": 2,
+    "Column": 2,
+    "FilledButton": 1,
+    "AlertDialog": 1,
+    "ProgressRing": 1,
+    "TextButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.create_course",
+    "src.requests.Courses.get_categories",
+    "src.requests.organisations.get_organisation_members"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f\"/courses/{res['id']}/manage\""
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Course Title *",
+    "e.g. Distributed Systems Architecture",
+    "Short Description / Overview",
+    "Summary of topics, learning outcomes, and expectations\u2026",
+    "Type learning objective and press Enter",
+    "Upload Cover Image (Optional)",
+    "Create & Enter Builder",
+    "Creating Course\u2026",
+    "Cancel",
+    "Create New Course",
+    "Learning Objectives"
+  ],
+  "total_ui_copy_strings": 11
+}

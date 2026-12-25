@@ -1,0 +1,106 @@
+{
+  "source_file": "src/theme/motion.py",
+  "line_count": 312,
+  "byte_size": 12972,
+  "sha256": "8aadc5b963fdaf4a02d56020233801f3499a4bb69cfcdee8a073393a588037af",
+  "semantic_hash": "1951ba934afaa9d98d51ec9320026279eba43bc7916d5f04bd3edfe67bbf4a58",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/app.css",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "fade_switcher",
+      "args": [
+        "content",
+        "duration",
+        "reverse_duration",
+        "expand",
+        "align",
+        "switch_in_curve",
+        "switch_out_curve"
+      ],
+      "lineno": 36
+    },
+    {
+      "kind": "def",
+      "name": "scale_switcher",
+      "args": [
+        "content",
+        "duration",
+        "reverse_duration",
+        "expand",
+        "align"
+      ],
+      "lineno": 61
+    },
+    {
+      "kind": "def",
+      "name": "animated_tab_pill",
+      "args": [
+        "label",
+        "icon",
+        "is_selected",
+        "on_click",
+        "accent_color",
+        "on_accent_color",
+        "card_bg",
+        "is_narrow",
+        "badge_count",
+        "badge_color"
+      ],
+      "lineno": 87
+    },
+    {
+      "kind": "def",
+      "name": "attach_hover_lift",
+      "args": [
+        "container",
+        "scale_hover",
+        "elevation_normal",
+        "elevation_hover",
+        "accent_hover_color",
+        "original_border"
+      ],
+      "lineno": 164
+    },
+    {
+      "kind": "def",
+      "name": "build_smooth_accordion",
+      "args": [
+        "header_content",
+        "body_content",
+        "is_expanded",
+        "on_toggle",
+        "chevron_icon",
+        "border_radius",
+        "bgcolor",
+        "border"
+      ],
+      "lineno": 204
+    },
+    {
+      "kind": "async_def",
+      "name": "stagger_cards_entrance",
+      "args": [
+        "card_containers",
+        "page",
+        "delay_seconds",
+        "slide_offset_y"
+      ],
+      "lineno": 288
+    }
+  ],
+  "flet_controls": {
+    "Container": 9,
+    "Text": 2,
+    "Icon": 2,
+    "Row": 2,
+    "Column": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

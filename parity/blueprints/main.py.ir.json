@@ -1,0 +1,103 @@
+{
+  "source_file": "main.py",
+  "line_count": 2654,
+  "byte_size": 131585,
+  "sha256": "477f35b45725806b406d24b5f4afa25701e761c19450239eac0728ca1f02b510",
+  "semantic_hash": "f653c02e577a1aa98a314d2f4cdc49436d39b88df6b84d23ca37bea99457301a",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/+layout.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "classify_failure",
+      "args": [
+        "ex",
+        "status"
+      ],
+      "lineno": 276
+    },
+    {
+      "kind": "def",
+      "name": "failure_copy",
+      "args": [
+        "kind",
+        "ex",
+        "status"
+      ],
+      "lineno": 306
+    },
+    {
+      "kind": "async_def",
+      "name": "try_refresh_token",
+      "args": [
+        "page"
+      ],
+      "lineno": 361
+    },
+    {
+      "kind": "async_def",
+      "name": "main",
+      "args": [
+        "page"
+      ],
+      "lineno": 367
+    }
+  ],
+  "flet_controls": {
+    "Container": 21,
+    "Text": 19,
+    "Icon": 12,
+    "Row": 11,
+    "Column": 10,
+    "FilledButton": 6,
+    "View": 3,
+    "GestureDetector": 1,
+    "Image": 1,
+    "TextButton": 1,
+    "SnackBar": 1,
+    "AlertDialog": 1,
+    "OutlinedButton": 1,
+    "SafeArea": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.get_current_user_request",
+    "src.requests.auth.refresh_access_token_request"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.download_manager.init_download_manager",
+    "src.download_manager.is_course_downloaded",
+    "src.local_db.get_local_db",
+    "src.local_db.has_any_downloaded_courses",
+    "src.local_db.init_local_db",
+    "src.offline_course_page.offline_course_learner_view",
+    "src.offline_courses_view.offline_courses_view"
+  ],
+  "route_navigations": [
+    "target_route",
+    "'/offline'",
+    "'/login'",
+    "shell_history[-1] if shell_history else '/dashboard'",
+    "top_view.route",
+    "prev_route",
+    "'/dashboard'",
+    "'/courses?tab=playground'",
+    "'/'",
+    "'/organisations'",
+    "f'/courses/{troute.course_id}/view'",
+    "'/courses'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Show diagnostic details",
+    "Tip: Download courses while online to access them anytime without internet.",
+    "View Your Downloads",
+    "OK",
+    "DIAGNOSTIC DETAILS",
+    "Try Reconnecting",
+    "View Downloads",
+    "Downloaded Courses",
+    "Something went wrong loading this page.",
+    "Go to login"
+  ],
+  "total_ui_copy_strings": 10
+}

@@ -1,0 +1,92 @@
+{
+  "source_file": "src/components/onboarding_overlay.py",
+  "line_count": 1904,
+  "byte_size": 80928,
+  "sha256": "1aa55d5fe9d219949d44b4906afeb76ef93f3599c6c822368731b5cc8d4e5a38",
+  "semantic_hash": "a2f3250fae122c08536f04398dfe2bbcbfb9e0463edce72555b0ff0d634768f5",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(public)/onboarding/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_onboarding_overlay",
+      "args": [
+        "page",
+        "on_dismiss"
+      ],
+      "lineno": 130
+    },
+    {
+      "kind": "def",
+      "name": "build_onboarding_view",
+      "args": [
+        "page",
+        "on_dismiss"
+      ],
+      "lineno": 1870
+    }
+  ],
+  "flet_controls": {
+    "Container": 69,
+    "Text": 67,
+    "Row": 62,
+    "Column": 37,
+    "Icon": 33,
+    "Stack": 4,
+    "Image": 4,
+    "GestureDetector": 1,
+    "View": 1,
+    "ProgressBar": 1,
+    "SafeArea": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "target"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Skip Tour",
+    "Set your study goal",
+    "Choose how much time you want to spend learning each day.",
+    "Daily study time",
+    "What are you studying?",
+    "Nu Age",
+    "Search conversations...",
+    "Nu Chat",
+    "Select a conversation to start messaging.",
+    "My Network",
+    "Study Partners",
+    "Discover",
+    "Coursemates with Similar Goals",
+    "Latest",
+    "Everything you need for study routines and exam preparation.",
+    "Back",
+    "Welcome back, Scholar \ud83d\udc4b",
+    "Here's your learning overview for today",
+    "Learn",
+    "Continue syllabus modules & offline library",
+    "Continue",
+    "Study Network",
+    "Nu Age 2.0 Highlights",
+    "Invite Duo",
+    "5 Days Streak",
+    "End-to-end encrypted messaging inside Nu Age.",
+    "Duo Active",
+    "DE",
+    "Turn materials into flashcards, adaptive quizzes & timed exam simulators.",
+    "Both practiced today",
+    "David E. \u00b7 Mechanical",
+    "5d streak \u00b7 8 quizzes completed",
+    "1-Tap to /self-study",
+    "Launch Study Hub",
+    "AY",
+    "12d Streak",
+    "Self-Study Hub",
+    "Amina Yusuf",
+    "Computer Engineering \u00b7 400L",
+    "Quiz Duel",
+    "Nudge"
+  ],
+  "total_ui_copy_strings": 41
+}

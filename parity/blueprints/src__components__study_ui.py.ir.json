@@ -1,0 +1,226 @@
+{
+  "source_file": "src/components/study_ui.py",
+  "line_count": 1084,
+  "byte_size": 40505,
+  "sha256": "5041cdcc320fefaa33ce4d705fb34ffeac780730a19ff241343cc73161dae42d",
+  "semantic_hash": "de26d137e8c0dfbc7d18268048c5e6226cc383febb18b2d6d6ca3e5664783f90",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/studyUi.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_compact",
+      "args": [
+        "page"
+      ],
+      "lineno": 67
+    },
+    {
+      "kind": "def",
+      "name": "tint",
+      "args": [
+        "color",
+        "opacity"
+      ],
+      "lineno": 72
+    },
+    {
+      "kind": "def",
+      "name": "hairline",
+      "args": [
+        "opacity"
+      ],
+      "lineno": 76
+    },
+    {
+      "kind": "def",
+      "name": "muted",
+      "args": [
+        "opacity"
+      ],
+      "lineno": 80
+    },
+    {
+      "kind": "class",
+      "name": "Haptics",
+      "methods": [
+        "__init__",
+        "_fire",
+        "light",
+        "medium",
+        "heavy",
+        "select",
+        "click",
+        "dispose"
+      ],
+      "lineno": 87
+    },
+    {
+      "kind": "class",
+      "name": "StudyWakelock",
+      "methods": [
+        "_get_service",
+        "enable",
+        "disable"
+      ],
+      "lineno": 146
+    },
+    {
+      "kind": "def",
+      "name": "surface_card",
+      "args": [
+        "content",
+        "padding",
+        "radius",
+        "accent",
+        "expand"
+      ],
+      "lineno": 213
+    },
+    {
+      "kind": "def",
+      "name": "pill",
+      "args": [
+        "label",
+        "color"
+      ],
+      "lineno": 244
+    },
+    {
+      "kind": "def",
+      "name": "shad_badge",
+      "args": [
+        "label",
+        "variant",
+        "icon",
+        "on_click"
+      ],
+      "lineno": 267
+    },
+    {
+      "kind": "def",
+      "name": "section_label",
+      "args": [
+        "text"
+      ],
+      "lineno": 272
+    },
+    {
+      "kind": "def",
+      "name": "stat_tile",
+      "args": [
+        "value",
+        "label",
+        "color",
+        "icon"
+      ],
+      "lineno": 287
+    },
+    {
+      "kind": "def",
+      "name": "primary_button",
+      "args": [
+        "text",
+        "on_click"
+      ],
+      "lineno": 314
+    },
+    {
+      "kind": "def",
+      "name": "ghost_button",
+      "args": [
+        "text",
+        "on_click"
+      ],
+      "lineno": 353
+    },
+    {
+      "kind": "class",
+      "name": "SegmentedProgress",
+      "methods": [
+        "__init__",
+        "mark",
+        "set_current",
+        "fill_all"
+      ],
+      "lineno": 391
+    },
+    {
+      "kind": "def",
+      "name": "progress_header",
+      "args": [
+        "left_label",
+        "progress"
+      ],
+      "lineno": 455
+    },
+    {
+      "kind": "def",
+      "name": "score_ring",
+      "args": [
+        "pct",
+        "color"
+      ],
+      "lineno": 482
+    },
+    {
+      "kind": "def",
+      "name": "verdict_for",
+      "args": [
+        "pct"
+      ],
+      "lineno": 537
+    },
+    {
+      "kind": "def",
+      "name": "fmt_duration",
+      "args": [
+        "seconds"
+      ],
+      "lineno": 568
+    },
+    {
+      "kind": "def",
+      "name": "build_results_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 580
+    },
+    {
+      "kind": "def",
+      "name": "empty_state",
+      "args": [
+        "icon",
+        "title",
+        "message",
+        "action_label",
+        "on_action"
+      ],
+      "lineno": 1046
+    }
+  ],
+  "flet_controls": {
+    "Container": 32,
+    "Text": 18,
+    "Row": 17,
+    "Column": 14,
+    "Icon": 11,
+    "Markdown": 3,
+    "ProgressRing": 1,
+    "Stack": 1,
+    "ProgressBar": 1,
+    "Divider": 1,
+    "Image": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "0%",
+    "SCORE",
+    "Nothing here \u2014 nice work."
+  ],
+  "total_ui_copy_strings": 3
+}

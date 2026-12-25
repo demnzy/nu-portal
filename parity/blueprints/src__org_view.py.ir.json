@@ -1,0 +1,52 @@
+{
+  "source_file": "src/org_view.py",
+  "line_count": 1018,
+  "byte_size": 26906,
+  "sha256": "e6f7cf27a40c5e6c50298d81232c157baad5071118a1e6781e1b87682fb4c839",
+  "semantic_hash": "0bb1729ecc17cf3f6b529e1e8a3c65e7f58d1631616ed94fafbe506201b9c768",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/organisations/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "organisations_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 58
+    }
+  ],
+  "flet_controls": {
+    "Container": 15,
+    "Text": 9,
+    "Column": 6,
+    "Icon": 5,
+    "Row": 4,
+    "FilledButton": 4,
+    "View": 1,
+    "SafeArea": 1
+  },
+  "api_dependencies": [
+    "src.requests.course_spaces.get_organisation_spaces",
+    "src.requests.organisations.get_joined_organisations",
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.organisations.get_organisation_courses",
+    "src.requests.organisations.get_organisation_members",
+    "src.requests.playlists.get_org_playlists"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Renew Plan",
+    "Renew Plan Now",
+    "Academy Subscription in Grace Period",
+    "Connection timed out",
+    "Please check your internet connection and try again.",
+    "Retry",
+    "Something went wrong",
+    "Academy Subscription Expired",
+    "Advanced features are paused. All existing student grades, courses, and lessons are safe."
+  ],
+  "total_ui_copy_strings": 9
+}

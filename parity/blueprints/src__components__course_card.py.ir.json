@@ -1,0 +1,46 @@
+{
+  "source_file": "src/components/course_card.py",
+  "line_count": 283,
+  "byte_size": 11404,
+  "sha256": "03fffcdc99b5206cf41529413952d9c0361fb15fa60778e17680712796ef4e91",
+  "semantic_hash": "9a52210c9fc0f1859fd13b0042464281eb25a07639c738d2dcb0b1a03caffbbb",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/courses/CourseCard.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_course_card",
+      "args": [
+        "course_title",
+        "course_category",
+        "course_author",
+        "image_url",
+        "created_at",
+        "on_view_click",
+        "description",
+        "modules",
+        "course_dict",
+        "page"
+      ],
+      "lineno": 9
+    }
+  ],
+  "flet_controls": {
+    "Text": 9,
+    "Container": 7,
+    "Row": 6,
+    "Column": 4,
+    "Icon": 2,
+    "ProgressBar": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "View Course",
+    "Progress",
+    "0%"
+  ],
+  "total_ui_copy_strings": 3
+}

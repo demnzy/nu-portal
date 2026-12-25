@@ -1,0 +1,126 @@
+{
+  "source_file": "src/requests/networks.py",
+  "line_count": 267,
+  "byte_size": 11836,
+  "sha256": "8db433d796cb14bee4c5fbe5c9173373b8e7507c5e7de8413f96843aa54e74d7",
+  "semantic_hash": "e304e4cd75d3833c670f3cb0eccf12630e60eba3040afe7a142f6a6f5c5b73c1",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/networks.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_headers",
+      "args": [
+        "token"
+      ],
+      "lineno": 8
+    },
+    {
+      "kind": "async_def",
+      "name": "get_friends",
+      "args": [
+        "token",
+        "skip",
+        "limit"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "async_def",
+      "name": "remove_friend",
+      "args": [
+        "token",
+        "friend_id"
+      ],
+      "lineno": 44
+    },
+    {
+      "kind": "async_def",
+      "name": "get_incoming_requests",
+      "args": [
+        "token"
+      ],
+      "lineno": 67
+    },
+    {
+      "kind": "async_def",
+      "name": "get_sent_requests",
+      "args": [
+        "token"
+      ],
+      "lineno": 91
+    },
+    {
+      "kind": "async_def",
+      "name": "send_request",
+      "args": [
+        "token",
+        "target_user_id"
+      ],
+      "lineno": 114
+    },
+    {
+      "kind": "async_def",
+      "name": "accept_request",
+      "args": [
+        "token",
+        "request_id"
+      ],
+      "lineno": 134
+    },
+    {
+      "kind": "async_def",
+      "name": "decline_request",
+      "args": [
+        "token",
+        "request_id"
+      ],
+      "lineno": 153
+    },
+    {
+      "kind": "async_def",
+      "name": "cancel_outgoing_request",
+      "args": [
+        "token",
+        "request_id"
+      ],
+      "lineno": 172
+    },
+    {
+      "kind": "async_def",
+      "name": "get_discover_peers",
+      "args": [
+        "token",
+        "limit"
+      ],
+      "lineno": 195
+    },
+    {
+      "kind": "async_def",
+      "name": "get_discover_org",
+      "args": [
+        "token",
+        "limit"
+      ],
+      "lineno": 220
+    },
+    {
+      "kind": "async_def",
+      "name": "get_discover_trending",
+      "args": [
+        "token",
+        "limit"
+      ],
+      "lineno": 245
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

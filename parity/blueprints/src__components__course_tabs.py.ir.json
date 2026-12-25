@@ -1,0 +1,134 @@
+{
+  "source_file": "src/components/course_tabs.py",
+  "line_count": 2235,
+  "byte_size": 106532,
+  "sha256": "3febf192a9b6b0478a28e035f3be1cb3751099a3575313b86c3f2d6e5aa5fcb5",
+  "semantic_hash": "ddfbd947bc6b89290e29bc0ab6e53f26340413ef0f057f6db5a4f5ef3753cb72",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/courses/CourseTabs.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "_get_auth_token",
+      "args": [
+        "page"
+      ],
+      "lineno": 36
+    },
+    {
+      "kind": "def",
+      "name": "build_course_tab_bar",
+      "args": [
+        "active_tab_index",
+        "on_tab_change",
+        "on_open_ai_assistant",
+        "is_dark",
+        "page_width"
+      ],
+      "lineno": 62
+    },
+    {
+      "kind": "def",
+      "name": "build_practice_tab_view",
+      "args": [
+        "course_data",
+        "page",
+        "on_jump_to_lesson"
+      ],
+      "lineno": 188
+    },
+    {
+      "kind": "def",
+      "name": "build_discuss_tab_view",
+      "args": [
+        "course_id",
+        "course_title",
+        "page",
+        "modules",
+        "current_module_id",
+        "is_offline"
+      ],
+      "lineno": 327
+    },
+    {
+      "kind": "def",
+      "name": "build_progress_tab_view",
+      "args": [
+        "course_data",
+        "page"
+      ],
+      "lineno": 2131
+    }
+  ],
+  "flet_controls": {
+    "Text": 75,
+    "Row": 67,
+    "Container": 61,
+    "Icon": 41,
+    "Column": 23,
+    "TextField": 4,
+    "TextButton": 4,
+    "ProgressRing": 4,
+    "Divider": 3,
+    "FilledButton": 2,
+    "SnackBar": 2,
+    "PopupMenuButton": 2,
+    "PopupMenuItem": 2,
+    "RadioGroup": 1,
+    "AlertDialog": 1,
+    "Button": 1,
+    "IconButton": 1,
+    "OutlinedButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.generate_course_certificate",
+    "src.requests.chats.get_channel_messages",
+    "src.requests.chats.get_user_channels",
+    "src.requests.chats.send_channel_message_api",
+    "src.requests.discussions.create_course_discussion_api",
+    "src.requests.discussions.create_discussion_reply_api",
+    "src.requests.discussions.get_course_discussions_api",
+    "src.requests.discussions.get_discussion_details_api",
+    "src.requests.discussions.report_discussion_api",
+    "src.requests.discussions.toggle_discussion_upvote_api",
+    "src.requests.discussions.toggle_reply_endorse_api",
+    "src.requests.discussions.toggle_reply_upvote_api",
+    "src.requests.discussions.toggle_resolve_discussion_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [
+    "(getattr(page, 'width', 800) or 800) >= 550"
+  ],
+  "ui_copy_strings": [
+    "Search questions, topics or ideas...",
+    "Cancel",
+    "All Modules",
+    "Download Certificate of Completion",
+    "Instructor",
+    "Post reported. Our moderation team has been notified.",
+    "Unable to submit report. Please try again later.",
+    "Report Topic",
+    "Select Purpose & Category:",
+    "No assessments or flashcards in this course yet.",
+    "Complete the reading and video lessons in the Learn tab!",
+    "Course Practice & Knowledge Checks",
+    "Publishing...",
+    "Module Progress Breakdown",
+    "Why are you reporting this discussion topic?",
+    "Loading discussion board...",
+    "Needs Answer",
+    "Anchor to Curriculum:",
+    "SOLVED",
+    "You're viewing this course offline",
+    "Discussions are read-only. Connect to the internet to post questions, share ideas, or reply to threads.",
+    "Instructor-Verified Answer",
+    "Course Discussion Board",
+    "Post questions & collaborate",
+    "Offline",
+    "Back to Discussions",
+    "Replies require an internet connection",
+    "Report Post"
+  ],
+  "total_ui_copy_strings": 28
+}

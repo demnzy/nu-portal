@@ -1,0 +1,50 @@
+{
+  "source_file": "src/local_media_server.py",
+  "line_count": 197,
+  "byte_size": 7254,
+  "sha256": "c2317cd742681587d8596bd62196805f54761ae240c875d277b3f94e3e91438f",
+  "semantic_hash": "d2480457b4025b1fbfbea9db873b962f527527b2da75751837f6e5b590a04ca8",
+  "wave": "excluded_offline",
+  "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "_CORSRequestHandler",
+      "methods": [
+        "end_headers",
+        "do_OPTIONS",
+        "_resolve_target_file",
+        "do_HEAD",
+        "do_GET",
+        "_serve_file_with_range",
+        "log_message"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "def",
+      "name": "ensure_started",
+      "args": [
+        "root_dir"
+      ],
+      "lineno": 140
+    },
+    {
+      "kind": "def",
+      "name": "asset_url",
+      "args": [
+        "local_path"
+      ],
+      "lineno": 171
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [
+    "src.download_manager._course_assets_root"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

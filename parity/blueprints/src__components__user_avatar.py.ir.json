@@ -1,0 +1,58 @@
+{
+  "source_file": "src/components/user_avatar.py",
+  "line_count": 140,
+  "byte_size": 4726,
+  "sha256": "6c6e726de093ea86fe04b7d5fa65cc72d619a10b9fd132e03e9076e4ab32f658",
+  "semantic_hash": "6e3ae5311cf74a374f6f50fb257c2d53b4a9c169736ffd63247b21de6985a762",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/components/ui/UserAvatar.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_user_initials",
+      "args": [
+        "name"
+      ],
+      "lineno": 15
+    },
+    {
+      "kind": "def",
+      "name": "get_avatar_color",
+      "args": [
+        "name"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "def",
+      "name": "build_user_avatar",
+      "args": [
+        "name",
+        "image_url",
+        "radius",
+        "is_online",
+        "show_online_dot",
+        "is_group",
+        "on_click",
+        "tooltip",
+        "bgcolor",
+        "text_color",
+        "border_color",
+        "border_width"
+      ],
+      "lineno": 33
+    }
+  ],
+  "flet_controls": {
+    "Container": 4,
+    "Text": 2,
+    "Stack": 1,
+    "Icon": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

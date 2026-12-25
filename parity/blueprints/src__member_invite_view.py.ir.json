@@ -1,0 +1,44 @@
+{
+  "source_file": "src/member_invite_view.py",
+  "line_count": 144,
+  "byte_size": 6202,
+  "sha256": "1d67261d12f9939ba578528b720524fc2767aa0d871d1171344803ba55393fed",
+  "semantic_hash": "f650d6cdc213a17c9111f938ca50973e14b6fdd6f274f5e854c22e35d68a56e4",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(public)/accept-invite/[token]/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "member_invite_view",
+      "args": [
+        "page",
+        "token"
+      ],
+      "lineno": 5
+    }
+  ],
+  "flet_controls": {
+    "Text": 2,
+    "Container": 2,
+    "ProgressRing": 1,
+    "Icon": 1,
+    "View": 1,
+    "Column": 1,
+    "Stack": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.process_invite_token"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/dashboard'",
+    "'/login'",
+    "'/signup'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Processing Invitation",
+    "Securing a safe connection to the platform..."
+  ],
+  "total_ui_copy_strings": 2
+}

@@ -1,0 +1,91 @@
+{
+  "source_file": "src/components/create_journal_modal.py",
+  "line_count": 1318,
+  "byte_size": 59698,
+  "sha256": "6c5e896fc168144939848646bb25c21ea9b94816d24bb490eda0ad1c66a94c20",
+  "semantic_hash": "bddc0db1d7e69f38dc18a661f98f070b1a2321c4c30a839911b5b61a811a45a7",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/CreateJournalModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "resolve_journal_color",
+      "args": [
+        "color_key"
+      ],
+      "lineno": 29
+    },
+    {
+      "kind": "def",
+      "name": "open_create_journal_modal",
+      "args": [
+        "page",
+        "token",
+        "vault_materials",
+        "preselected_material_ids",
+        "on_journal_created",
+        "user_quota"
+      ],
+      "lineno": 36
+    }
+  ],
+  "flet_controls": {
+    "Container": 30,
+    "Text": 28,
+    "Row": 26,
+    "Icon": 20,
+    "Column": 10,
+    "TextField": 5,
+    "IconButton": 5,
+    "TextButton": 4,
+    "Button": 3,
+    "AlertDialog": 2,
+    "Switch": 1,
+    "BottomSheet": 1,
+    "ProgressRing": 1
+  },
+  "api_dependencies": [
+    "src.requests.study.create_journal_api",
+    "src.requests.study.create_multi_journal_api",
+    "src.requests.study.generate_journal_content_api",
+    "src.requests.study.get_ai_tutor_quota_api",
+    "src.requests.subscription.get_subscription_status"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/store'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Journal / Course Title *",
+    "e.g. BIO 101: Cell Biology & Genetics",
+    "Description or Syllabus Scope (Optional)",
+    "Key modules, exam topics, or study objectives...",
+    "3 Slots \u2022 3 AI Credits",
+    "Synthesizes a cross-module Mock Exam & Executive Study Guide.",
+    "0 / 5 Sources",
+    "Search your Study Vault materials...",
+    "Module / Note Title",
+    "Study Notes / Text *",
+    "Paste your lecture notes, transcription, or summary...",
+    "Cancel",
+    "Create Journal",
+    "Creating...",
+    "Upload New",
+    "Maybe Later",
+    "AI Generation Credits",
+    "Notebook Accent",
+    "Drop or select up to 5 course files",
+    "Supports PDFs, slides, images & text notes.",
+    "Your Study Vault is empty",
+    "Switch to 'Upload New' above to add PDFs or lecture notes.",
+    "Clear Filter",
+    "Synthesize AI Study Pack",
+    "Constituent Modules",
+    "New Course Journal",
+    "Bundle up to 5 modules into one notebook",
+    "Add Lecture Note Source",
+    "Add to Journal"
+  ],
+  "total_ui_copy_strings": 29
+}

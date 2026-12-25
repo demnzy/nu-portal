@@ -1,0 +1,17 @@
+{
+  "source_file": "src/components/org/__init__.py",
+  "line_count": 29,
+  "byte_size": 1301,
+  "sha256": "b36a7ca7d30cc9b10637da23c16c3020ad2c9420468ce03f5751c1d5b15510b9",
+  "semantic_hash": "795881fbf3cf1240d0b7815a27d7952d2601a6bd199daf3df478d97fef5f77ff",
+  "wave": "shared_foundation",
+  "target_web_path": "(package marker)",
+  "top_level_definitions": [],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

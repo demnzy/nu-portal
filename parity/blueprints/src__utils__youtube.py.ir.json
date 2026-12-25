@@ -1,0 +1,113 @@
+{
+  "source_file": "src/utils/youtube.py",
+  "line_count": 320,
+  "byte_size": 11392,
+  "sha256": "cb5f5ad583760a2e46f7e7f4e97a6d7b106d8267c8e2e3ea20bb9d236ff0560a",
+  "semantic_hash": "2e1a15deb486b46a7f5955e38d4f2ce899f7200a9d3aae905a774f74e6507fa8",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/utils/youtube.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_youtube_url",
+      "args": [
+        "url"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "def",
+      "name": "is_youtube_search_url",
+      "args": [
+        "url"
+      ],
+      "lineno": 30
+    },
+    {
+      "kind": "def",
+      "name": "extract_youtube_search_query",
+      "args": [
+        "url"
+      ],
+      "lineno": 41
+    },
+    {
+      "kind": "def",
+      "name": "extract_youtube_id",
+      "args": [
+        "url"
+      ],
+      "lineno": 56
+    },
+    {
+      "kind": "def",
+      "name": "get_youtube_embed_url",
+      "args": [
+        "video_id_or_url",
+        "autoplay",
+        "use_nocookie"
+      ],
+      "lineno": 81
+    },
+    {
+      "kind": "def",
+      "name": "get_youtube_iframe_html",
+      "args": [
+        "video_id_or_url",
+        "autoplay",
+        "use_nocookie"
+      ],
+      "lineno": 95
+    },
+    {
+      "kind": "def",
+      "name": "get_youtube_thumbnail_url",
+      "args": [
+        "video_id_or_url",
+        "quality"
+      ],
+      "lineno": 152
+    },
+    {
+      "kind": "def",
+      "name": "resolve_youtube_stream_url",
+      "args": [
+        "url"
+      ],
+      "lineno": 167
+    },
+    {
+      "kind": "async_def",
+      "name": "resolve_youtube_stream_url_async",
+      "args": [
+        "url"
+      ],
+      "lineno": 289
+    },
+    {
+      "kind": "def",
+      "name": "is_network_available",
+      "args": [
+        "host",
+        "port",
+        "timeout"
+      ],
+      "lineno": 301
+    },
+    {
+      "kind": "async_def",
+      "name": "is_network_available_async",
+      "args": [
+        "timeout"
+      ],
+      "lineno": 317
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

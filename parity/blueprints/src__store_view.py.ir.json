@@ -1,0 +1,99 @@
+{
+  "source_file": "src/store_view.py",
+  "line_count": 2106,
+  "byte_size": 97970,
+  "sha256": "7a224adf90f4b77ac5004e928002727fba8db780dfecd02b3e02b3bd2db8c80f",
+  "semantic_hash": "d1fd3749449a836190e3cff50c2b6b8fdd1d463b2df37242fb469e2b26e40f83",
+  "wave": "wave_1e",
+  "target_web_path": "src/routes/(app)/store/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "store_view",
+      "args": [
+        "page",
+        "initial_tab",
+        "back_target"
+      ],
+      "lineno": 17
+    }
+  ],
+  "flet_controls": {
+    "Text": 105,
+    "Row": 67,
+    "Container": 62,
+    "Icon": 40,
+    "Column": 39,
+    "Button": 17,
+    "ResponsiveRow": 5,
+    "Divider": 5,
+    "AlertDialog": 4,
+    "ProgressRing": 4,
+    "IconButton": 3,
+    "View": 1,
+    "TextButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.payments.exchange_coins_api",
+    "src.requests.payments.get_payment_history",
+    "src.requests.payments.get_store_catalog",
+    "src.requests.payments.initialize_payment",
+    "src.requests.payments.verify_payment",
+    "src.requests.subscription.get_subscription_status"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "back_target",
+    "'/profile'",
+    "'/self-study'",
+    "'/dashboard'"
+  ],
+  "responsive_breakpoints": [
+    "page.width < 768"
+  ],
+  "ui_copy_strings": [
+    "Waiting for payment completion in your browser\u2026",
+    "Nu-Coins to AI Credits Exchange",
+    "Nu Age Store",
+    "Individual Scholar Plans",
+    "I Have Completed Payment",
+    "Nu-Coins are earned through active study habits and friendly competition. Complete these activities to stack coins:",
+    "Supercharge Your Learning Studio",
+    "Upgrade personal scholar plans or top-up non-expiring AI generations and upload quotas using your debit card, bank transfer, or USSD.",
+    "Permanent Study Booster Packs",
+    "Loading payment receipts\u2026",
+    "No Transaction History Yet",
+    "Your payments, subscription renewals, booster receipts, and references will appear here.",
+    "Nu-Coins Credit Bundles",
+    "Preparing Secure Checkout\u2026",
+    "Connecting to Paystack gateway",
+    "Complete payment using your debit card, bank transfer, or USSD in the opened browser tab.",
+    "Payment Verified!",
+    "Active Free Plan",
+    "Exchanging Nu-Coins\u2026",
+    "Payment in Progress",
+    "one-time \u2022 permanent",
+    "Nu-Coins wallet",
+    "Nu-Coins",
+    "Non-expiring bonus credit",
+    "Verify Now",
+    "Store Catalog Unavailable",
+    "Unable to load store products from the server. Check your connection.",
+    "Copy Ref",
+    "REWARDS GUIDE",
+    "Exchange Coins for AI Credits",
+    "Exchange Coins",
+    "How to Earn More Nu-Coins",
+    "Continue Studying",
+    "Retry",
+    "Have Nu-Coins? Exchange directly for AI Credits",
+    "Nu-Coins Balance",
+    "Available to convert into AI generation credits",
+    "Bonus AI Credits Quota",
+    "Permanent quota; used when monthly plan limit is reached",
+    "Paystack Verified Merchant",
+    "256-Bit SSL Encrypted",
+    "Instant Activation"
+  ],
+  "total_ui_copy_strings": 42
+}

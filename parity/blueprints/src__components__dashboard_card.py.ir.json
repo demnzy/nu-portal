@@ -1,0 +1,44 @@
+{
+  "source_file": "src/components/dashboard_card.py",
+  "line_count": 325,
+  "byte_size": 11620,
+  "sha256": "17dabacdcc49b5323fb3c1c72a22fb68b8f1679017a6106ec039c59de92829dc",
+  "semantic_hash": "cee60ac70c8de7433ddd7c0c32fae16adbc827eb0cf28ab4bf6b8678de808b3a",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_continue_learning_card",
+      "args": [
+        "course_name",
+        "progress",
+        "course_id",
+        "page",
+        "category",
+        "description",
+        "author",
+        "image_url",
+        "course_dict"
+      ],
+      "lineno": 4
+    }
+  ],
+  "flet_controls": {
+    "Text": 7,
+    "Container": 6,
+    "Row": 3,
+    "Icon": 2,
+    "Column": 2,
+    "Stack": 1,
+    "Image": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/courses/{c_id}/view'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

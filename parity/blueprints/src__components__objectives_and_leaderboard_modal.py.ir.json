@@ -1,0 +1,76 @@
+{
+  "source_file": "src/components/objectives_and_leaderboard_modal.py",
+  "line_count": 787,
+  "byte_size": 37666,
+  "sha256": "f1bc5335a1fadf7e6955617933b59c7ec1b1b23597380f4d25cff170ba9595bf",
+  "semantic_hash": "94403d82219fbc573a29eab451b81748545423c95dc1808590f2432626fe78d2",
+  "wave": "wave_1e",
+  "target_web_path": "src/lib/components/gamification/ObjectivesModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_as_dict",
+      "args": [
+        "x"
+      ],
+      "lineno": 44
+    },
+    {
+      "kind": "def",
+      "name": "show_objectives_and_leaderboard_dialog",
+      "args": [
+        "page",
+        "token",
+        "partnership_id",
+        "partner",
+        "initial_tab",
+        "on_coins_changed"
+      ],
+      "lineno": 48
+    }
+  ],
+  "flet_controls": {
+    "Text": 37,
+    "Container": 25,
+    "Row": 21,
+    "Column": 10,
+    "Icon": 6,
+    "ListView": 3,
+    "Button": 3,
+    "ProgressRing": 2,
+    "AlertDialog": 1,
+    "TextButton": 1,
+    "OutlinedButton": 1,
+    "ProgressBar": 1
+  },
+  "api_dependencies": [
+    "src.requests.objectives.claim_objective_reward_api",
+    "src.requests.objectives.get_coin_wallet_ledger_api",
+    "src.requests.objectives.get_platform_objectives_api",
+    "src.requests.study_partners.accept_shared_study_pack_api",
+    "src.requests.study_partners.generate_quickfire_from_pack_api",
+    "src.requests.study_partners.get_shared_study_packs_api",
+    "src.requests.study_partners.get_study_leaderboard_api",
+    "src.requests.study_partners.preview_shared_study_pack_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Close",
+    "Platform Learning Objectives",
+    "Pair up with an accountability partner to share study packs!",
+    "Nu-Coins & Study Milestones",
+    "No active objectives found.",
+    "No leaderboard entries yet. Be the first!",
+    "Accept & Download",
+    "YOU",
+    "Earn via Duels & Streaks",
+    "No shared packs yet",
+    "Share any study pack from your Self-Study Hub with your partner to duel on it!",
+    "Nu-Coins Balance",
+    "Preview Cards",
+    "Duel on Pack"
+  ],
+  "total_ui_copy_strings": 14
+}

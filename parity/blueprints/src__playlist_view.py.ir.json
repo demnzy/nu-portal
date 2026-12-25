@@ -1,0 +1,76 @@
+{
+  "source_file": "src/playlist_view.py",
+  "line_count": 988,
+  "byte_size": 45297,
+  "sha256": "4bb3456d2458761e7ce215c936adb8b46cfd0ce60752e3ad75d7340353251ca1",
+  "semantic_hash": "e9df264e94c59b0c82517e4010ea49c91dba0576f907ec6b47da70f03ae14859",
+  "wave": "wave_1b",
+  "target_web_path": "src/routes/(immersive)/playlists/[id]/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "playlist_view",
+      "args": [
+        "page",
+        "playlist_id",
+        "back_target"
+      ],
+      "lineno": 25
+    }
+  ],
+  "flet_controls": {
+    "Text": 38,
+    "Row": 28,
+    "Container": 24,
+    "Icon": 16,
+    "Column": 14,
+    "Button": 6,
+    "SnackBar": 4,
+    "IconButton": 3,
+    "ResponsiveRow": 2,
+    "ProgressRing": 2,
+    "Image": 2,
+    "ProgressBar": 2,
+    "View": 1,
+    "Stack": 1,
+    "OutlinedButton": 1,
+    "TextButton": 1,
+    "SafeArea": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.get_courses",
+    "src.requests.enrollments.enrol_user",
+    "src.requests.enrollments.get_enrollments",
+    "src.requests.playlists.enroll_in_playlist",
+    "src.requests.playlists.get_playlist"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/courses/{first_id}/view'",
+    "'/courses'",
+    "f'/courses/{cid}/view'",
+    "back_target",
+    "f'/courses/{c_id}/view'",
+    "f'/courses/{c_id}'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Learning Path",
+    "Enroll Only This",
+    "Enrolling in Path\u2026",
+    "Follow this curated roadmap from foundational principles to advanced practical mastery.",
+    "Enrolling\u2026",
+    "Course enrolled!",
+    "Review First Course",
+    "Enrolled in learning path successfully! \ud83c\udf89",
+    "Continue Course",
+    "Course Details",
+    "This learning path has no courses yet.",
+    "Resume Learning Path",
+    "Enroll in Full Learning Path",
+    "Overall Path Completion",
+    "Curriculum Pathway"
+  ],
+  "total_ui_copy_strings": 15
+}

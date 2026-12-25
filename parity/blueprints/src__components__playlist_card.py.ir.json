@@ -1,0 +1,43 @@
+{
+  "source_file": "src/components/playlist_card.py",
+  "line_count": 196,
+  "byte_size": 8330,
+  "sha256": "42230b4667be49a5b07a80745146de1e8706b6e651364f8c929d8399cf9e1161",
+  "semantic_hash": "f476f5a0c43b3a74688db937ee8bf2c663606e7469e44f8124bd36b930f20e0a",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/courses/PlaylistCard.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_playlist_card",
+      "args": [
+        "playlist_title",
+        "playlist_author",
+        "image_url",
+        "created_at",
+        "on_enroll_click"
+      ],
+      "lineno": 4
+    }
+  ],
+  "flet_controls": {
+    "Container": 12,
+    "Text": 5,
+    "Icon": 4,
+    "Row": 3,
+    "Stack": 3,
+    "Column": 2,
+    "Button": 1,
+    "Image": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Learning Path",
+    "View Playlist"
+  ],
+  "total_ui_copy_strings": 2
+}

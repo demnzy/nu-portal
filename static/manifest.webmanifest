@@ -1,0 +1,21 @@
+{
+  "name": "Nu Age Learning Portal",
+  "short_name": "Nu Age",
+  "description": "Interactive university courses, smart flashcards, timed CBT drills, AI tutor, and coursemate chat.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#035800",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

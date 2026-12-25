@@ -1,0 +1,295 @@
+{
+  "source_file": "src/components/shimmer_skeletons.py",
+  "line_count": 3351,
+  "byte_size": 131235,
+  "sha256": "8575bce097636015ba2927878374c8d29f3da724a17c50f490f267831ed3b1f9",
+  "semantic_hash": "333924e0c4a403590eae095bcda00ad429259ca4ea0537e70c759871bde295dc",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/components/shell/RouteShimmerSkeleton.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "shimmer_box",
+      "args": [
+        "radius",
+        "height",
+        "width",
+        "expand",
+        "darker"
+      ],
+      "lineno": 34
+    },
+    {
+      "kind": "def",
+      "name": "grey_card",
+      "args": [
+        "content",
+        "padding",
+        "radius",
+        "border",
+        "col",
+        "expand"
+      ],
+      "lineno": 60
+    },
+    {
+      "kind": "def",
+      "name": "is_desktop_mode",
+      "args": [
+        "page",
+        "breakpoint"
+      ],
+      "lineno": 82
+    },
+    {
+      "kind": "def",
+      "name": "collect_shimmer_boxes",
+      "args": [
+        "control"
+      ],
+      "lineno": 92
+    },
+    {
+      "kind": "def",
+      "name": "build_dashboard_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 118
+    },
+    {
+      "kind": "def",
+      "name": "build_courses_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 328
+    },
+    {
+      "kind": "def",
+      "name": "build_course_learner_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 471
+    },
+    {
+      "kind": "def",
+      "name": "build_course_details_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 638
+    },
+    {
+      "kind": "def",
+      "name": "build_course_builder_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 799
+    },
+    {
+      "kind": "def",
+      "name": "build_organisations_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 959
+    },
+    {
+      "kind": "def",
+      "name": "build_network_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 1100
+    },
+    {
+      "kind": "def",
+      "name": "build_chat_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 1221
+    },
+    {
+      "kind": "def",
+      "name": "build_profile_skeleton",
+      "args": [
+        "page",
+        "is_member"
+      ],
+      "lineno": 1401
+    },
+    {
+      "kind": "def",
+      "name": "build_edit_profile_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 1539
+    },
+    {
+      "kind": "def",
+      "name": "build_self_study_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 1602
+    },
+    {
+      "kind": "def",
+      "name": "build_course_stats_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 1751
+    },
+    {
+      "kind": "def",
+      "name": "build_analytics_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 1864
+    },
+    {
+      "kind": "def",
+      "name": "build_playlist_view_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 1979
+    },
+    {
+      "kind": "def",
+      "name": "build_playlist_builder_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2084
+    },
+    {
+      "kind": "def",
+      "name": "build_library_grid_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2147
+    },
+    {
+      "kind": "def",
+      "name": "build_settings_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2222
+    },
+    {
+      "kind": "def",
+      "name": "build_invite_members_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2297
+    },
+    {
+      "kind": "def",
+      "name": "build_offline_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2382
+    },
+    {
+      "kind": "def",
+      "name": "build_notifications_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2434
+    },
+    {
+      "kind": "def",
+      "name": "build_leaderboards_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2509
+    },
+    {
+      "kind": "def",
+      "name": "build_platform_admin_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2654
+    },
+    {
+      "kind": "def",
+      "name": "build_store_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2779
+    },
+    {
+      "kind": "def",
+      "name": "build_cohort_page_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2882
+    },
+    {
+      "kind": "def",
+      "name": "build_cohort_exam_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 2962
+    },
+    {
+      "kind": "def",
+      "name": "build_course_spaces_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 3048
+    },
+    {
+      "kind": "def",
+      "name": "build_course_space_hub_skeleton",
+      "args": [
+        "page"
+      ],
+      "lineno": 3147
+    },
+    {
+      "kind": "def",
+      "name": "build_skeleton_view",
+      "args": [
+        "route",
+        "page"
+      ],
+      "lineno": 3244
+    }
+  ],
+  "flet_controls": {
+    "Row": 153,
+    "Container": 128,
+    "Column": 109,
+    "ListView": 28,
+    "ResponsiveRow": 18,
+    "Divider": 9,
+    "View": 1,
+    "SafeArea": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

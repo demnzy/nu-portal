@@ -1,0 +1,133 @@
+{
+  "source_file": "src/profile.py",
+  "line_count": 1599,
+  "byte_size": 75417,
+  "sha256": "7040328fca830074ba3b8a81fd73ba45e5c162adc5bda76c1814160ec324dd64",
+  "semantic_hash": "e07708476b1fd2bb6d309a428abce062db63b8e54f2269e1bab66f08c4d03f2d",
+  "wave": "wave_1e",
+  "target_web_path": "src/routes/(app)/profile/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_is_platform_super_admin",
+      "args": [
+        "username",
+        "email"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "def",
+      "name": "_is_dark_mode",
+      "args": [
+        "page"
+      ],
+      "lineno": 31
+    },
+    {
+      "kind": "def",
+      "name": "get_profile_palette",
+      "args": [
+        "theme_arg"
+      ],
+      "lineno": 37
+    },
+    {
+      "kind": "async_def",
+      "name": "profile_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 62
+    }
+  ],
+  "flet_controls": {
+    "Container": 68,
+    "Text": 56,
+    "Row": 40,
+    "Icon": 34,
+    "Column": 33,
+    "Button": 5,
+    "TextButton": 5,
+    "AlertDialog": 4,
+    "TextField": 3,
+    "ProgressRing": 2,
+    "FilledButton": 2,
+    "IconButton": 2,
+    "View": 1,
+    "BottomSheet": 1,
+    "Stack": 1,
+    "Divider": 1,
+    "SafeArea": 1,
+    "SnackBar": 1
+  },
+  "api_dependencies": [
+    "src.requests.auth.get_current_user_request",
+    "src.requests.auth.logout_all_devices_request",
+    "src.requests.auth.logout_request",
+    "src.requests.auth.remove_avatar_request",
+    "src.requests.auth.set_account_password_request",
+    "src.requests.auth.upload_avatar_request",
+    "src.requests.enrollments.get_enrollments",
+    "src.requests.promo.equip_primary_badge_api",
+    "src.requests.promo.get_my_badges_api",
+    "src.requests.promo.redeem_promo_code_api",
+    "src.requests.subscription.get_subscription_status"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/login'",
+    "'/edit-profile'",
+    "'/store?back=/profile'",
+    "'/platform-admin'",
+    "route",
+    "'/profile'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Theme & Appearance",
+    "Learning Plan & Study Quotas",
+    "Redeem Promo Code",
+    "Enter voucher or campus ambassador codes for study perks & coins.",
+    "Platform Super Admin Panel",
+    "User management, Excel export, bulk messaging & platform analytics.",
+    "Set / Change Password",
+    "Add or update your account password for direct email sign-in.",
+    "Log Out All Devices",
+    "Revoke active sessions and sign out across all browsers and devices.",
+    "Promo Code",
+    "e.g. WELCOME2026",
+    "New Password",
+    "At least 6 characters",
+    "Confirm Password",
+    "Repeat your new password",
+    "You will need to sign back in with your credentials to resume your courses and study streaks.",
+    "This will invalidate all active refresh tokens and sign you out across all browsers and devices. You will need to sign back in everywhere.",
+    "Redeem",
+    "Redeem promo codes, complete learning objectives, or hit study streaks to unlock exclusive badges!",
+    "Cancel",
+    "Log out",
+    "Log Out Everywhere",
+    "Equip",
+    "Log Out from Nu Age?",
+    "Log Out All Devices?",
+    "Enter your voucher code or campus ambassador discount code:",
+    "Save Password",
+    "Set Account Password",
+    "Refer & Earn Study Perks",
+    "Share Nu Age with classmates to unlock perks.",
+    "Could not load profile",
+    "Please check your connection and try again.",
+    "EQUIPPED",
+    "Set an account password so you can sign in directly using your email and password in addition to Google OAuth.",
+    "Set Password",
+    "Log Out All",
+    "Change photo",
+    "Remove photo",
+    "Edit profile",
+    "Store",
+    "RESTRICTED",
+    "BADGE"
+  ],
+  "total_ui_copy_strings": 43
+}

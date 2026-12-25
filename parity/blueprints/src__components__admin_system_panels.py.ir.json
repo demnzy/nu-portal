@@ -1,0 +1,117 @@
+{
+  "source_file": "src/components/admin_system_panels.py",
+  "line_count": 581,
+  "byte_size": 31207,
+  "sha256": "dae16cd2197c73b020670409489dc0ba4de60d11dac44450ca8f42c27575acff",
+  "semantic_hash": "003a8eb40632146d21f84fb029868ccdfb3b6da1aae941d2f27fc8226a0907f9",
+  "wave": "wave_3",
+  "target_web_path": "src/lib/components/admin/AdminSystemPanels.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_btn_content",
+      "args": [
+        "label",
+        "spinner",
+        "color"
+      ],
+      "lineno": 28
+    },
+    {
+      "kind": "def",
+      "name": "_card",
+      "args": [
+        "palette",
+        "content",
+        "padding"
+      ],
+      "lineno": 32
+    },
+    {
+      "kind": "class",
+      "name": "CategoriesPanel",
+      "methods": [
+        "__init__",
+        "load",
+        "_on_search",
+        "_render",
+        "_row",
+        "_open_editor",
+        "_confirm_delete"
+      ],
+      "lineno": 45
+    },
+    {
+      "kind": "class",
+      "name": "SystemToolsPanel",
+      "methods": [
+        "__init__",
+        "load",
+        "_section",
+        "_set_busy",
+        "_tier_val",
+        "_kv",
+        "_error_box",
+        "_show",
+        "_do_preview",
+        "_do_run",
+        "_confirm_live_run",
+        "_run_engine",
+        "_do_diag"
+      ],
+      "lineno": 305
+    }
+  ],
+  "flet_controls": {
+    "Text": 40,
+    "Row": 19,
+    "Column": 19,
+    "Container": 16,
+    "Icon": 9,
+    "FilledButton": 7,
+    "ProgressRing": 6,
+    "TextField": 5,
+    "TextButton": 4,
+    "AlertDialog": 3,
+    "Switch": 2,
+    "IconButton": 2,
+    "Dropdown": 1
+  },
+  "api_dependencies": [
+    "src.requests.platform_admin.create_category_admin",
+    "src.requests.platform_admin.delete_category_admin",
+    "src.requests.platform_admin.get_categories_admin",
+    "src.requests.platform_admin.get_engine_preview_admin",
+    "src.requests.platform_admin.get_onesignal_diagnostics_admin",
+    "src.requests.platform_admin.run_engine_evaluations_admin",
+    "src.requests.platform_admin.update_category_admin"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search categories\u2026",
+    "Category name",
+    "Description",
+    "Delete category?",
+    "Category (optional)",
+    "e.g. course_progress",
+    "Target user ID (optional)",
+    "Leave blank for system-wide",
+    "Cancel",
+    "Send now",
+    "Segments",
+    "Recent notifications",
+    "No nudge would be sent right now for the selected filters.",
+    "Send real notifications?",
+    "No segments returned.",
+    "No recent notifications.",
+    "Nudge preview",
+    "Loading categories\u2026",
+    "Retry",
+    "New Category",
+    "Create, rename and remove the categories instructors file courses under.",
+    "Course Categories"
+  ],
+  "total_ui_copy_strings": 22
+}

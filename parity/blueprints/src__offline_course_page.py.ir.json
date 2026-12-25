@@ -1,0 +1,30 @@
+{
+  "source_file": "src/offline_course_page.py",
+  "line_count": 159,
+  "byte_size": 6653,
+  "sha256": "067a8702ab261091cf0b653508eb5d345401fd5661d7aaf64a75dd5334262dd3",
+  "semantic_hash": "6fd2cb661ce07cf122316aa2ffa59ad78a5b59b23f3ea7f7f8aa7af39e42355c",
+  "wave": "excluded_offline",
+  "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "offline_course_learner_view",
+      "args": [
+        "page",
+        "course_id",
+        "back_target"
+      ],
+      "lineno": 59
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [
+    "src.local_db.get_local_db"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

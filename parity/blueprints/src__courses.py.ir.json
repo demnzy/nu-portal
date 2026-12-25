@@ -1,0 +1,93 @@
+{
+  "source_file": "src/courses.py",
+  "line_count": 1342,
+  "byte_size": 54838,
+  "sha256": "9d13971745423db37ce6f28911b8b111db7d5e0c74a0f51209cad3fa3028bf22",
+  "semantic_hash": "67c4571186599ab6182d9f3b702be3a97181e88608699680a6a2057edd6ec0d9",
+  "wave": "wave_1b",
+  "target_web_path": "src/routes/(app)/courses/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_is_mounted",
+      "args": [
+        "control"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "async_def",
+      "name": "courses_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 33
+    }
+  ],
+  "flet_controls": {
+    "Container": 34,
+    "Text": 25,
+    "Column": 19,
+    "Row": 15,
+    "Icon": 13,
+    "ListView": 10,
+    "ResponsiveRow": 7,
+    "RefreshIndicator": 5,
+    "IconButton": 2,
+    "Divider": 2,
+    "TextButton": 2,
+    "TextField": 1,
+    "View": 1,
+    "ProgressRing": 1,
+    "BottomSheet": 1,
+    "RadioGroup": 1,
+    "SafeArea": 1,
+    "Button": 1,
+    "OutlinedButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.get_courses",
+    "src.requests.enrollments.enrol_user",
+    "src.requests.enrollments.get_enrollments",
+    "src.requests.playlists.get_all_playlists"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/courses/{course_id}/view'",
+    "'/offline'",
+    "f'/courses/{c_id}'",
+    "f'/playlists/{pid}'",
+    "f'/courses/{c_id}/view'",
+    "f'/courses/{cid}/view'",
+    "f'/courses/{cid}/stats'",
+    "f'/playlists/{cid}'",
+    "f'/courses/{cid}'"
+  ],
+  "responsive_breakpoints": [
+    "(page.width or getattr(page.window, 'width', None) or 800) < 500"
+  ],
+  "ui_copy_strings": [
+    "Search courses, instructors, topics...",
+    "Fetching Course Contents...",
+    "Continue Course",
+    "Enroll",
+    "No filter options available right now.",
+    "Clear Filters",
+    "Reset Filter",
+    "No courses found matching your filter.",
+    "Try adjusting your search terms or clearing active filters.",
+    "Reset Filters",
+    "No Enrolled Courses Yet",
+    "You haven't enrolled in any courses yet. Browse our course catalog to kickstart your learning!",
+    "No Completed Courses Yet",
+    "Complete all modules and assignments in an enrolled course to view your achievement records here.",
+    "No Playlists Available",
+    "Curated playlist tracks will be displayed here.",
+    "Explore Available Courses",
+    "Resume Enrolled Courses",
+    "No Organisation Courses",
+    "Courses tailored for your organisation will appear here.",
+    "Learn"
+  ],
+  "total_ui_copy_strings": 21
+}

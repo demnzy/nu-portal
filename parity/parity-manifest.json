@@ -1,0 +1,1429 @@
+{
+  "updated_at": "2026-12-25T10:59:28.480707+00:00",
+  "total_modules": 158,
+  "total_lines": 150133,
+  "modules": {
+    "main.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/+layout.svelte",
+      "line_count": 2654,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/main.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 10
+    },
+    "src/__init__.py": {
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)",
+      "line_count": 0,
+      "status": "verified",
+      "blueprint_file": "parity/blueprints/src____init__.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/chat_view.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/nu-chat/+page.svelte",
+      "line_count": 5121,
+      "status": "scaffolded",
+      "blueprint_file": "parity/blueprints/src__chat_view.py.ir.json",
+      "api_dependencies_count": 15,
+      "ui_copy_strings_count": 69
+    },
+    "src/cohort_exam_view.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(immersive)/cohorts/[cohort_id]/exams/[exam_id]/+page.svelte",
+      "line_count": 173,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__cohort_exam_view.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 9
+    },
+    "src/cohort_page.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/cohorts/[cohort_id]/+page.svelte",
+      "line_count": 2106,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__cohort_page.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 25
+    },
+    "src/components/adaptive_video_player.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/AdaptiveVideoPlayer.svelte",
+      "line_count": 799,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__adaptive_video_player.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 14
+    },
+    "src/components/admin_system_panels.py": {
+      "wave": "wave_3",
+      "target_web_path": "src/lib/components/admin/AdminSystemPanels.svelte",
+      "line_count": 581,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__admin_system_panels.py.ir.json",
+      "api_dependencies_count": 7,
+      "ui_copy_strings_count": 22
+    },
+    "src/components/badge_pill.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/BadgePill.svelte",
+      "line_count": 218,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__badge_pill.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/bottom_appbar.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/shell/FloatingCapsuleNav.svelte",
+      "line_count": 442,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__bottom_appbar.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/bundle_builder_modal.py": {
+      "wave": "wave_3",
+      "target_web_path": "src/lib/components/admin/BundleBuilderModal.svelte",
+      "line_count": 690,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__bundle_builder_modal.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 20
+    },
+    "src/components/cbt_exam_engine.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/CbtExamEngine.svelte",
+      "line_count": 2459,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__cbt_exam_engine.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 35
+    },
+    "src/components/cbt_setup_modal.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/CbtSetupModal.svelte",
+      "line_count": 685,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__cbt_setup_modal.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 12
+    },
+    "src/components/chat_attachment_sheet.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatAttachmentSheet.svelte",
+      "line_count": 141,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__chat_attachment_sheet.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 2
+    },
+    "src/components/chat_commands.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/chatCommands.ts",
+      "line_count": 355,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__chat_commands.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/chat_message_actions.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatMessageActions.svelte",
+      "line_count": 599,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__chat_message_actions.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 3
+    },
+    "src/components/chat_quota_modal.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatQuotaModal.svelte",
+      "line_count": 203,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__chat_quota_modal.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 4
+    },
+    "src/components/chat_reactions.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatReactions.svelte",
+      "line_count": 120,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__chat_reactions.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/chat_reply_bar.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/ChatReplyBar.svelte",
+      "line_count": 84,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__chat_reply_bar.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 1
+    },
+    "src/components/coding_playground.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/CodingPlayground.svelte",
+      "line_count": 987,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__coding_playground.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 17
+    },
+    "src/components/cohort_exam_runner.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/cohorts/CohortExamRunner.svelte",
+      "line_count": 1631,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__cohort_exam_runner.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 61
+    },
+    "src/components/cohorts_hub.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/CohortsHub.svelte",
+      "line_count": 2934,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__cohorts_hub.py.ir.json",
+      "api_dependencies_count": 23,
+      "ui_copy_strings_count": 120
+    },
+    "src/components/completed_card.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+      "line_count": 281,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__completed_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 4
+    },
+    "src/components/course_card.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/CourseCard.svelte",
+      "line_count": 283,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__course_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 3
+    },
+    "src/components/course_card_theme.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/courseCardTheme.ts",
+      "line_count": 234,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__course_card_theme.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/course_creation_studio.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/CourseCreationStudio.svelte",
+      "line_count": 1776,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__course_creation_studio.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 67
+    },
+    "src/components/course_spaces_section.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/CourseSpacesSection.svelte",
+      "line_count": 762,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__course_spaces_section.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 8
+    },
+    "src/components/course_tabs.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/CourseTabs.svelte",
+      "line_count": 2235,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__course_tabs.py.ir.json",
+      "api_dependencies_count": 13,
+      "ui_copy_strings_count": 28
+    },
+    "src/components/create_journal_modal.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/CreateJournalModal.svelte",
+      "line_count": 1318,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__create_journal_modal.py.ir.json",
+      "api_dependencies_count": 5,
+      "ui_copy_strings_count": 29
+    },
+    "src/components/dashboard_card.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+      "line_count": 325,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__dashboard_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/dashboard_duo_section.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+      "line_count": 698,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__dashboard_duo_section.py.ir.json",
+      "api_dependencies_count": 8,
+      "ui_copy_strings_count": 13
+    },
+    "src/components/deck_inspector.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/DeckInspector.svelte",
+      "line_count": 455,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__deck_inspector.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 7
+    },
+    "src/components/enrolled_card.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+      "line_count": 465,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__enrolled_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 5
+    },
+    "src/components/exam_calculator.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/ExamCalculator.svelte",
+      "line_count": 445,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__exam_calculator.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 1
+    },
+    "src/components/google_auth_button.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/GoogleAuthButton.svelte",
+      "line_count": 241,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__google_auth_button.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 1
+    },
+    "src/components/journal_cockpit.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/JournalCockpit.svelte",
+      "line_count": 2739,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__journal_cockpit.py.ir.json",
+      "api_dependencies_count": 11,
+      "ui_copy_strings_count": 58
+    },
+    "src/components/landing_navbar.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/shell/PublicNavbar.svelte",
+      "line_count": 76,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__landing_navbar.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 1
+    },
+    "src/components/learner_cohorts_hub.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/cohorts/LearnerCohortsHub.svelte",
+      "line_count": 810,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__learner_cohorts_hub.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 22
+    },
+    "src/components/lesson_audio_player.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/LessonAudioPlayer.svelte",
+      "line_count": 1487,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__lesson_audio_player.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 5
+    },
+    "src/components/milestone_share_modal.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/components/gamification/MilestoneShareModal.svelte",
+      "line_count": 418,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__milestone_share_modal.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 8
+    },
+    "src/components/need_help_drawer.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/player/AiTutorSidebar.svelte",
+      "line_count": 1984,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__need_help_drawer.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 7
+    },
+    "src/components/next_best_action_card.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+      "line_count": 267,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__next_best_action_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 7
+    },
+    "src/components/notifications_drawer.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/modals/NotificationsDrawer.svelte",
+      "line_count": 740,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__notifications_drawer.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 6
+    },
+    "src/components/nu_coin_icon.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/NuCoinIcon.svelte",
+      "line_count": 17,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__nu_coin_icon.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/objectives_and_leaderboard_modal.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/components/gamification/ObjectivesModal.svelte",
+      "line_count": 787,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__objectives_and_leaderboard_modal.py.ir.json",
+      "api_dependencies_count": 8,
+      "ui_copy_strings_count": 14
+    },
+    "src/components/onboarding_overlay.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/onboarding/+page.svelte",
+      "line_count": 1904,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__onboarding_overlay.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 41
+    },
+    "src/components/org/__init__.py": {
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)",
+      "line_count": 29,
+      "status": "verified",
+      "blueprint_file": "parity/blueprints/src__components__org____init__.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/org/org_bento_grid.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgBentoGrid.svelte",
+      "line_count": 117,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_bento_grid.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/org/org_courses_tab.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgCoursesTab.svelte",
+      "line_count": 1218,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_courses_tab.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 11
+    },
+    "src/components/org/org_edit_modal.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgEditModal.svelte",
+      "line_count": 322,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_edit_modal.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 11
+    },
+    "src/components/org/org_hero_banner.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgHeroBanner.svelte",
+      "line_count": 222,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_hero_banner.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 1
+    },
+    "src/components/org/org_info_tab.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgInfoTab.svelte",
+      "line_count": 551,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_info_tab.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 21
+    },
+    "src/components/org/org_member_role_modal.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgMemberRoleModal.svelte",
+      "line_count": 193,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_member_role_modal.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 4
+    },
+    "src/components/org/org_members_tab.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgMembersTab.svelte",
+      "line_count": 550,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_members_tab.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 22
+    },
+    "src/components/org/org_plan_modal.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgPlanModal.svelte",
+      "line_count": 590,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_plan_modal.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 21
+    },
+    "src/components/org/org_playlists_tab.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgPlaylistsTab.svelte",
+      "line_count": 389,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_playlists_tab.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 14
+    },
+    "src/components/org/org_registration_flow.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgRegistrationFlow.svelte",
+      "line_count": 338,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_registration_flow.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 12
+    },
+    "src/components/org/org_spaces_tab.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgSpacesTab.svelte",
+      "line_count": 1290,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_spaces_tab.py.ir.json",
+      "api_dependencies_count": 9,
+      "ui_copy_strings_count": 25
+    },
+    "src/components/org/org_teacher_portal.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgTeacherPortal.svelte",
+      "line_count": 1126,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org__org_teacher_portal.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 13
+    },
+    "src/components/org_course_card.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/org/OrgCourseCard.svelte",
+      "line_count": 368,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__org_course_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 3
+    },
+    "src/components/partner_challenge_modal.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/PartnerChallengeModal.svelte",
+      "line_count": 1779,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__partner_challenge_modal.py.ir.json",
+      "api_dependencies_count": 8,
+      "ui_copy_strings_count": 16
+    },
+    "src/components/playlist_card.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/components/courses/PlaylistCard.svelte",
+      "line_count": 196,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__playlist_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 2
+    },
+    "src/components/pulsing_typing_indicator.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/lib/components/chat/PulsingTypingIndicator.svelte",
+      "line_count": 160,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__pulsing_typing_indicator.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/question_curator_modal.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/QuestionCuratorModal.svelte",
+      "line_count": 974,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__question_curator_modal.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 24
+    },
+    "src/components/quick_hub.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+      "line_count": 132,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__quick_hub.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 1
+    },
+    "src/components/shimmer_skeletons.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/shell/RouteShimmerSkeleton.svelte",
+      "line_count": 3351,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__shimmer_skeletons.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/standard_create_modal.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/lib/components/studio/StandardCreateModal.svelte",
+      "line_count": 351,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__standard_create_modal.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 11
+    },
+    "src/components/streak_celebration_dialog.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/components/gamification/StreakCelebrationDialog.svelte",
+      "line_count": 35,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__streak_celebration_dialog.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/components/study_bundle_card.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyBundleCard.svelte",
+      "line_count": 337,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_bundle_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 4
+    },
+    "src/components/study_exam.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyExam.svelte",
+      "line_count": 882,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_exam.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 15
+    },
+    "src/components/study_flashcards.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyFlashcards.svelte",
+      "line_count": 672,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_flashcards.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 2
+    },
+    "src/components/study_marketplace.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyMarketplace.svelte",
+      "line_count": 2675,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_marketplace.py.ir.json",
+      "api_dependencies_count": 10,
+      "ui_copy_strings_count": 61
+    },
+    "src/components/study_pack_card.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyPackCard.svelte",
+      "line_count": 431,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_pack_card.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 4
+    },
+    "src/components/study_partner_cockpit.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyPartnerCockpit.svelte",
+      "line_count": 1252,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_partner_cockpit.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 19
+    },
+    "src/components/study_quiz.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/StudyQuiz.svelte",
+      "line_count": 479,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_quiz.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 2
+    },
+    "src/components/study_ui.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/lib/components/study/studyUi.ts",
+      "line_count": 1084,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__components__study_ui.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 3
+    },
+    "src/components/user_avatar.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/components/ui/UserAvatar.svelte",
+      "line_count": 140,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__components__user_avatar.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/course_analytics.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/[org_id]/courses/[course_id]/analytics/+page.svelte",
+      "line_count": 1026,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__course_analytics.py.ir.json",
+      "api_dependencies_count": 8,
+      "ui_copy_strings_count": 9
+    },
+    "src/course_builder.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/manage/+page.svelte",
+      "line_count": 5419,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__course_builder.py.ir.json",
+      "api_dependencies_count": 6,
+      "ui_copy_strings_count": 119
+    },
+    "src/course_page.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(immersive)/courses/[course_id]/view/+page.svelte",
+      "line_count": 4339,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__course_page.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 74
+    },
+    "src/course_settings.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/settings/+page.svelte",
+      "line_count": 917,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__course_settings.py.ir.json",
+      "api_dependencies_count": 9,
+      "ui_copy_strings_count": 25
+    },
+    "src/course_space_hub.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/spaces/[space_id]/+page.svelte",
+      "line_count": 3656,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__course_space_hub.py.ir.json",
+      "api_dependencies_count": 30,
+      "ui_copy_strings_count": 76
+    },
+    "src/course_stats.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/stats/+page.svelte",
+      "line_count": 841,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__course_stats.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 16
+    },
+    "src/course_view.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(app)/courses/[course_id]/+page.svelte",
+      "line_count": 1008,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__course_view.py.ir.json",
+      "api_dependencies_count": 5,
+      "ui_copy_strings_count": 23
+    },
+    "src/courses.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(app)/courses/+page.svelte",
+      "line_count": 1342,
+      "status": "scaffolded",
+      "blueprint_file": "parity/blueprints/src__courses.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 21
+    },
+    "src/create_course.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/create-course/+page.svelte",
+      "line_count": 479,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__create_course.py.ir.json",
+      "api_dependencies_count": 5,
+      "ui_copy_strings_count": 8
+    },
+    "src/create_playlist.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/[org_id]/playlists/+page.svelte",
+      "line_count": 601,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__create_playlist.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 12
+    },
+    "src/dashboard.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+      "line_count": 2040,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__dashboard.py.ir.json",
+      "api_dependencies_count": 7,
+      "ui_copy_strings_count": 33
+    },
+    "src/download_manager.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 847,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__download_manager.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 0
+    },
+    "src/edit_profile.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/edit-profile/+page.svelte",
+      "line_count": 576,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__edit_profile.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 15
+    },
+    "src/invite_members.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/[org_id]/invite-members/+page.svelte",
+      "line_count": 592,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__invite_members.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 10
+    },
+    "src/leaderboards_view.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/leaderboards/+page.svelte",
+      "line_count": 1031,
+      "status": "scaffolded",
+      "blueprint_file": "parity/blueprints/src__leaderboards_view.py.ir.json",
+      "api_dependencies_count": 7,
+      "ui_copy_strings_count": 13
+    },
+    "src/local_db.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 1214,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__local_db.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/local_media_server.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 197,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__local_media_server.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/Login.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/login/+page.svelte",
+      "line_count": 1412,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__Login.py.ir.json",
+      "api_dependencies_count": 5,
+      "ui_copy_strings_count": 42
+    },
+    "src/member_invite_view.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/accept-invite/[token]/+page.svelte",
+      "line_count": 144,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__member_invite_view.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 2
+    },
+    "src/member_profile.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/member/[user_id]/+page.svelte",
+      "line_count": 453,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__member_profile.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 9
+    },
+    "src/network.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(app)/network/+page.svelte",
+      "line_count": 2397,
+      "status": "scaffolded",
+      "blueprint_file": "parity/blueprints/src__network.py.ir.json",
+      "api_dependencies_count": 21,
+      "ui_copy_strings_count": 30
+    },
+    "src/notifications_view.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/notifications/+page.svelte",
+      "line_count": 752,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__notifications_view.py.ir.json",
+      "api_dependencies_count": 5,
+      "ui_copy_strings_count": 11
+    },
+    "src/offline_course_page.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 159,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__offline_course_page.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/offline_courses_view.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 1282,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__offline_courses_view.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 40
+    },
+    "src/onboarding.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/onboarding/+page.svelte",
+      "line_count": 123,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__onboarding.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/org_view.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/organisations/+page.svelte",
+      "line_count": 1018,
+      "status": "scaffolded",
+      "blueprint_file": "parity/blueprints/src__org_view.py.ir.json",
+      "api_dependencies_count": 6,
+      "ui_copy_strings_count": 9
+    },
+    "src/platform_admin_view.py": {
+      "wave": "wave_3",
+      "target_web_path": "src/routes/(app)/platform-admin/+page.svelte",
+      "line_count": 17131,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__platform_admin_view.py.ir.json",
+      "api_dependencies_count": 54,
+      "ui_copy_strings_count": 326
+    },
+    "src/playlist_analytics.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/playlists/[id]/analytics/+page.svelte",
+      "line_count": 859,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__playlist_analytics.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 6
+    },
+    "src/playlist_builder.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/playlists/[id]/build/+page.svelte",
+      "line_count": 808,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__playlist_builder.py.ir.json",
+      "api_dependencies_count": 4,
+      "ui_copy_strings_count": 11
+    },
+    "src/playlist_settings.py": {
+      "wave": "wave_2",
+      "target_web_path": "src/routes/(app)/playlists/[id]/settings/+page.svelte",
+      "line_count": 523,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__playlist_settings.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 13
+    },
+    "src/playlist_view.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/routes/(immersive)/playlists/[id]/+page.svelte",
+      "line_count": 988,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__playlist_view.py.ir.json",
+      "api_dependencies_count": 5,
+      "ui_copy_strings_count": 15
+    },
+    "src/profile.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/profile/+page.svelte",
+      "line_count": 1599,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__profile.py.ir.json",
+      "api_dependencies_count": 11,
+      "ui_copy_strings_count": 43
+    },
+    "src/progress_sync.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 222,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__progress_sync.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/__init__.py": {
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)",
+      "line_count": 0,
+      "status": "verified",
+      "blueprint_file": "parity/blueprints/src__requests____init__.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/auth.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/auth.ts",
+      "line_count": 323,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__auth.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/chats.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/chats.ts",
+      "line_count": 532,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__chats.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/Cohorts.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/cohorts.ts",
+      "line_count": 408,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__Cohorts.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/course_spaces.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/course-spaces.ts",
+      "line_count": 682,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__course_spaces.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/Courses.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/courses.ts",
+      "line_count": 620,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__Courses.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/discussions.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/discussions.ts",
+      "line_count": 294,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__discussions.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/enrollments.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/enrollments.ts",
+      "line_count": 249,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__enrollments.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/marketplace.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/marketplace.ts",
+      "line_count": 581,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__marketplace.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/net.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/client.ts",
+      "line_count": 237,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__net.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/networks.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/networks.ts",
+      "line_count": 267,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__networks.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/notifications.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/notifications.ts",
+      "line_count": 55,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__notifications.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/objectives.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/objectives.ts",
+      "line_count": 144,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__objectives.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/organisations.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/organisations.ts",
+      "line_count": 342,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__organisations.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/payments.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/payments.ts",
+      "line_count": 266,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__payments.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/platform_admin.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/platform-admin.ts",
+      "line_count": 558,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__platform_admin.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/playlists.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/playlists.ts",
+      "line_count": 151,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__playlists.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/promo.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/promo.ts",
+      "line_count": 377,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__promo.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/study.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/study.ts",
+      "line_count": 750,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__study.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/study_partners.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/study-partners.ts",
+      "line_count": 470,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__study_partners.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/requests/subscription.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/api/subscription.ts",
+      "line_count": 46,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__requests__subscription.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 0
+    },
+    "src/self_study.py": {
+      "wave": "wave_1c",
+      "target_web_path": "src/routes/(app)/self-study/+page.svelte",
+      "line_count": 8580,
+      "status": "scaffolded",
+      "blueprint_file": "parity/blueprints/src__self_study.py.ir.json",
+      "api_dependencies_count": 20,
+      "ui_copy_strings_count": 170
+    },
+    "src/services/__init__.py": {
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)",
+      "line_count": 1,
+      "status": "verified",
+      "blueprint_file": "parity/blueprints/src__services____init__.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/services/ai_tutor_session.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/services/ai-tutor.svelte.ts",
+      "line_count": 102,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__services__ai_tutor_session.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/services/auth_session.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/services/auth-session.svelte.ts",
+      "line_count": 411,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__services__auth_session.py.ir.json",
+      "api_dependencies_count": 1,
+      "ui_copy_strings_count": 1
+    },
+    "src/services/local_notification_service.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 241,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__services__local_notification_service.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/services/notification_service.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/services/notifications.svelte.ts",
+      "line_count": 332,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__services__notification_service.py.ir.json",
+      "api_dependencies_count": 3,
+      "ui_copy_strings_count": 0
+    },
+    "src/services/push_notification_service.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/services/web-push.ts",
+      "line_count": 439,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__services__push_notification_service.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 0
+    },
+    "src/services/shareable_card_engine.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/lib/services/shareable-card-canvas.ts",
+      "line_count": 627,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__services__shareable_card_engine.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/signup.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/routes/(public)/signup/+page.svelte",
+      "line_count": 1349,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__signup.py.ir.json",
+      "api_dependencies_count": 5,
+      "ui_copy_strings_count": 25
+    },
+    "src/space_drill_runner_view.py": {
+      "wave": "wave_1d",
+      "target_web_path": "src/routes/(immersive)/spaces/[space_id]/drills/[quiz_id]/+page.svelte",
+      "line_count": 968,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__space_drill_runner_view.py.ir.json",
+      "api_dependencies_count": 2,
+      "ui_copy_strings_count": 13
+    },
+    "src/store_view.py": {
+      "wave": "wave_1e",
+      "target_web_path": "src/routes/(app)/store/+page.svelte",
+      "line_count": 2106,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__store_view.py.ir.json",
+      "api_dependencies_count": 6,
+      "ui_copy_strings_count": 42
+    },
+    "src/theme/__init__.py": {
+      "wave": "shared_foundation",
+      "target_web_path": "(package marker)",
+      "line_count": 14,
+      "status": "verified",
+      "blueprint_file": "parity/blueprints/src__theme____init__.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/theme/motion.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/app.css",
+      "line_count": 312,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__theme__motion.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/theme/tactile_feedback.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/app.css",
+      "line_count": 122,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__theme__tactile_feedback.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/theme/typography.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/theme/typography.generated.ts",
+      "line_count": 355,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__theme__typography.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 4
+    },
+    "src/utils/ai_error_sanitizer.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/ai-error-sanitizer.ts",
+      "line_count": 53,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__ai_error_sanitizer.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/code_runner.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/workers/code-runner.worker.ts",
+      "line_count": 914,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__utils__code_runner.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/db_manager.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 64,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__utils__db_manager.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/dropdown_theme.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/dropdown-theme.ts",
+      "line_count": 85,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__dropdown_theme.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/file_opener.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/file-opener.ts",
+      "line_count": 1350,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__file_opener.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 8
+    },
+    "src/utils/modal_guard.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/modal-guard.ts",
+      "line_count": 328,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__modal_guard.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/playground_templates.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/utils/playground-templates.ts",
+      "line_count": 501,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__utils__playground_templates.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/quotes.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/quotes.ts",
+      "line_count": 165,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__quotes.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/session_utils.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/services/auth-session.svelte.ts",
+      "line_count": 65,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__session_utils.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/theme_bridge.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/theme/theme.svelte.ts",
+      "line_count": 772,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__theme_bridge.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 3
+    },
+    "src/utils/typing_animator.py": {
+      "wave": "checkpoint_1",
+      "target_web_path": "src/lib/utils/typing-animator.ts",
+      "line_count": 170,
+      "status": "converted",
+      "blueprint_file": "parity/blueprints/src__utils__typing_animator.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/web_patch.py": {
+      "wave": "excluded_offline",
+      "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+      "line_count": 78,
+      "status": "excluded_offline",
+      "blueprint_file": "parity/blueprints/src__utils__web_patch.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    },
+    "src/utils/youtube.py": {
+      "wave": "wave_1b",
+      "target_web_path": "src/lib/utils/youtube.ts",
+      "line_count": 320,
+      "status": "pending",
+      "blueprint_file": "parity/blueprints/src__utils__youtube.py.ir.json",
+      "api_dependencies_count": 0,
+      "ui_copy_strings_count": 0
+    }
+  }
+}

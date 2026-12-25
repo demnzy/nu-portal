@@ -1,0 +1,5903 @@
+{
+  "api_base_url": "https://api.nu-age.name.ng",
+  "ws_base_url": "wss://api.nu-age.name.ng",
+  "total_modules": 20,
+  "total_functions": 311,
+  "total_endpoints": 427,
+  "modules": {
+    "auth": {
+      "source_file": "src/requests/auth.py",
+      "target_ts_module": "src/lib/api/auth.ts",
+      "function_count": 18,
+      "functions": [
+        {
+          "name": "login_request",
+          "is_async": true,
+          "params": [
+            "email",
+            "password"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/login"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "signup_request",
+          "is_async": true,
+          "params": [
+            "email",
+            "username",
+            "password",
+            "first_name",
+            "last_name",
+            "gender",
+            "role",
+            "university",
+            "organisation"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/register"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_current_user_request",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/users/me"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "reset_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/users/me/update"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_universities",
+          "is_async": true,
+          "params": [],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "http://universities.hipolabs.com/search?country=Nigeria"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_member_profile",
+          "is_async": true,
+          "params": [
+            "token",
+            "identifier"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/users/one?identifier={identifier}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Fetches a specific user's public profile data."
+        },
+        {
+          "name": "verify_email_request",
+          "is_async": true,
+          "params": [
+            "email",
+            "code"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/verify-email"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "resend_verification_otp_request",
+          "is_async": true,
+          "params": [
+            "email_or_username"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/resend-verification-otp"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "send_password_reset_otp",
+          "is_async": true,
+          "params": [
+            "email"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/reset-password?email={email}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "verify_password",
+          "is_async": true,
+          "params": [
+            "email",
+            "new_password",
+            "otp"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/verify-password?email={email}&otp={otp}&new_password={new_password}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "refresh_access_token_request",
+          "is_async": true,
+          "params": [
+            "refresh_token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/refresh"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "logout_request",
+          "is_async": true,
+          "params": [
+            "refresh_token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/logout"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "logout_all_devices_request",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/logout-all"
+            }
+          ],
+          "docstring": "Calls the backend to revoke ALL refresh tokens for the authenticated user."
+        },
+        {
+          "name": "get_google_auth_start_url",
+          "is_async": true,
+          "params": [
+            "platform",
+            "persona",
+            "port",
+            "origin"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/users/auth/google/start"
+            }
+          ],
+          "docstring": "Fetches the Google OAuth authorization URL from the backend server."
+        },
+        {
+          "name": "exchange_google_token_request",
+          "is_async": true,
+          "params": [
+            "token_payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/google"
+            }
+          ],
+          "docstring": "Directly exchanges an ID token or access token with the backend."
+        },
+        {
+          "name": "upload_avatar_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "image_b64",
+            "filename"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/me/avatar"
+            }
+          ],
+          "docstring": "POST /users/me/avatar - uploads a new profile picture (base64). Returns (status, user_dict)."
+        },
+        {
+          "name": "set_account_password_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "new_password"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/users/auth/set-password"
+            }
+          ],
+          "docstring": "POST /users/auth/set-password - sets account password for authenticated users (e.g. Google OAuth signups)."
+        },
+        {
+          "name": "remove_avatar_request",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/users/me/avatar"
+            }
+          ],
+          "docstring": "DELETE /users/me/avatar - clears the profile picture. Returns (status, user_dict)."
+        }
+      ]
+    },
+    "chats": {
+      "source_file": "src/requests/chats.py",
+      "target_ts_module": "src/lib/api/chats.ts",
+      "function_count": 16,
+      "functions": [
+        {
+          "name": "get_user_channels",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/chat/channels"
+            }
+          ],
+          "docstring": "Fetches all chat channels the user is a member of."
+        },
+        {
+          "name": "get_channel_messages",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id",
+            "limit",
+            "offset"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/chat/channels/{channel_id}/messages"
+            }
+          ],
+          "docstring": "Fetches the paginated message history for a specific channel."
+        },
+        {
+          "name": "send_channel_message_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id",
+            "content",
+            "msg_type",
+            "metadata_payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/chat/channels/{channel_id}/messages"
+            }
+          ],
+          "docstring": "Sends a message to a channel via REST."
+        },
+        {
+          "name": "ask_ai_tutor_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "query",
+            "course_title",
+            "module_title",
+            "lesson_title",
+            "lesson_content",
+            "conversation_history",
+            "is_assessment",
+            "material_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/ai-tutor"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Calls the OpenAI-powered educational AI Doubt Assistant."
+        },
+        {
+          "name": "create_group_channel",
+          "is_async": true,
+          "params": [
+            "token",
+            "name",
+            "channel_type",
+            "org_id",
+            "is_announcement",
+            "member_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/chat/channels"
+            }
+          ],
+          "docstring": "Creates a new group chat (Custom or Org-wide)."
+        },
+        {
+          "name": "start_direct_message",
+          "is_async": true,
+          "params": [
+            "token",
+            "target_user_id",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/chat/dms/{target_user_id}"
+            }
+          ],
+          "docstring": "Initializes a 1-on-1 chat with another student or instructor."
+        },
+        {
+          "name": "get_all_users",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/users/directory"
+            }
+          ],
+          "docstring": "Fetches the list of all user IDs and names for manual testing/DMs."
+        },
+        {
+          "name": "get_group_members",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/chat/channels/{channel_id}/members"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "add_group_members",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id",
+            "member_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/chat/channels/{channel_id}/members"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_chat_channel",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/chat/channels/{channel_id}"
+            }
+          ],
+          "docstring": "Permanently deletes a chat room and all its messages."
+        },
+        {
+          "name": "leave_group_channel",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/chat/channels/{channel_id}/leave"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Hits the DELETE /chat/channels/{channel_id}/leave endpoint."
+        },
+        {
+          "name": "upload_chat_media_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id",
+            "file_bytes",
+            "filename",
+            "mime_type"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/chat/upload_media"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Uploads lightweight images or audio notes directly to BunnyCDN via the chat API."
+        },
+        {
+          "name": "get_pinned_chat_message",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/chat/channels/{channel_id}/pinned"
+            }
+          ],
+          "docstring": "Fetches the active pinned message in a channel."
+        },
+        {
+          "name": "delete_channel_message_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id",
+            "message_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/chat/channels/{channel_id}/messages/{message_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Deletes a message or poll from a channel for everyone via REST fallback."
+        },
+        {
+          "name": "vote_poll_message_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id",
+            "message_id",
+            "option"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/chat/channels/{channel_id}/messages/{message_id}/vote"
+            }
+          ],
+          "docstring": "Casts or toggles a vote on a poll via REST fallback if WebSocket connection drops."
+        },
+        {
+          "name": "search_channel_messages_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "channel_id",
+            "query",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/chat/channels/{channel_id}/search"
+            }
+          ],
+          "docstring": "Searches messages inside a channel by text content."
+        }
+      ]
+    },
+    "Cohorts": {
+      "source_file": "src/requests/Cohorts.py",
+      "target_ts_module": "src/lib/api/cohorts.ts",
+      "function_count": 26,
+      "functions": [
+        {
+          "name": "create_cohort",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/create"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_cohorts",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_cohort_details",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_cohort",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_cohort",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "add_cohort_courses",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "course_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/courses"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "remove_cohort_course",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/courses/{course_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "add_cohort_members",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "user_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/members"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "remove_cohort_member",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/members/{user_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "create_cohort_exam",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_cohort_exam",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_cohort_exam",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_cohort_exam",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "add_exam_question",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/questions"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_exam_question",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id",
+            "q_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/questions/{q_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_exam_question",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id",
+            "q_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/questions/{q_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "upload_exam_questions_file",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id",
+            "file_bytes",
+            "filename"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/upload-questions"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_exam_question_template_csv",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/template"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "start_cohort_exam",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/take"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "submit_cohort_exam",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/submit"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "save_cohort_exam_progress",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/save-progress"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_exam_gradebook",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/results"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "export_exam_gradebook_csv",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "exam_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/exams/{exam_id}/export"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_learner_cohorts",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/learner/my-cohorts"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_cohort_health",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/health"
+            }
+          ],
+          "docstring": "Fetch cohort health telemetry breakdown and learner status."
+        },
+        {
+          "name": "intervene_cohort",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "cohort_id",
+            "target_status",
+            "user_ids",
+            "custom_title",
+            "custom_message"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/cohorts/{cohort_id}/intervene"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Dispatch targeted OneSignal push & in-app nudges to cohort learners."
+        }
+      ]
+    },
+    "course_spaces": {
+      "source_file": "src/requests/course_spaces.py",
+      "target_ts_module": "src/lib/api/course-spaces.ts",
+      "function_count": 33,
+      "functions": [
+        {
+          "name": "get_my_spaces",
+          "is_async": true,
+          "params": [
+            "token",
+            "scope"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/my-spaces"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_explore_spaces",
+          "is_async": true,
+          "params": [
+            "token",
+            "query",
+            "limit",
+            "offset"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/explore"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_organisation_spaces",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/organisation/{org_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_space_details",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/{clean_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "create_course_space",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "join_course_space",
+          "is_async": true,
+          "params": [
+            "token",
+            "code",
+            "space_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/join"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_course_space",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/course-spaces/{space_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_course_space",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/course-spaces/{space_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "regenerate_space_code",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/regenerate-code"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "leave_course_space",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/leave"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "add_courses_to_space",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "course_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/courses"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "remove_course_from_space",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/course-spaces/{space_id}/courses/{course_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_space_members",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/{space_id}/members"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "invite_space_members",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "user_identifiers",
+            "role"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/invite"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_space_member_role",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "member_user_id",
+            "role"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/course-spaces/{space_id}/members/{member_user_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "remove_space_member",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "member_user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/course-spaces/{space_id}/members/{member_user_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "upload_space_material",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "file_bytes",
+            "filename",
+            "course_id",
+            "module_id",
+            "title",
+            "description"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/materials"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_space_materials",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "course_id",
+            "module_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/{space_id}/materials"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_space_material",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "material_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/course-spaces/{space_id}/materials/{material_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_space_quizzes",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "course_id",
+            "module_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/{space_id}/quizzes"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_quiz_for_taking",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "quiz_id",
+            "include_answers"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/{space_id}/quizzes/{quiz_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "submit_quiz_attempt",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "quiz_id",
+            "answers",
+            "duration_seconds"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/quizzes/{quiz_id}/submit"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "create_topic_quiz",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/quizzes"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_space_quiz",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "quiz_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/course-spaces/{space_id}/quizzes/{quiz_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_space_quiz",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "quiz_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/course-spaces/{space_id}/quizzes/{quiz_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_space_quiz_attempts",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "quiz_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/{space_id}/quizzes/{quiz_id}/attempts"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "ai_parse_space_quiz_text",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "raw_text",
+            "subject",
+            "exam_type",
+            "exam_year",
+            "mode",
+            "question_count",
+            "difficulty"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/quizzes/ai-parse-text"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "ai_parse_space_quiz_file",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "file_bytes",
+            "filename",
+            "subject",
+            "exam_type",
+            "exam_year",
+            "mode",
+            "question_count",
+            "difficulty"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/quizzes/ai-parse-file"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "upload_space_quiz_image",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "file_bytes",
+            "filename"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/quizzes/upload-image"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "schedule_live_session",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/course-spaces/{space_id}/sessions"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_scheduled_sessions",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "course_id",
+            "upcoming_only"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/{space_id}/sessions"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "cancel_scheduled_session",
+          "is_async": true,
+          "params": [
+            "token",
+            "space_id",
+            "session_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/course-spaces/{space_id}/sessions/{session_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_upcoming_sessions",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/course-spaces/upcoming-sessions"
+            }
+          ],
+          "docstring": "Fetch active and upcoming live classes across all spaces the learner belongs to."
+        }
+      ]
+    },
+    "Courses": {
+      "source_file": "src/requests/Courses.py",
+      "target_ts_module": "src/lib/api/courses.ts",
+      "function_count": 17,
+      "functions": [
+        {
+          "name": "get_courses",
+          "is_async": true,
+          "params": [
+            "token",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "create_course",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/create"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_categories",
+          "is_async": true,
+          "params": [
+            "token",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/categories"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "upload_video_background",
+          "is_async": true,
+          "params": [
+            "token",
+            "file_name",
+            "file_bytes"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/media/upload/video"
+            }
+          ],
+          "docstring": "Uploads raw video bytes to Bunny Stream via the FastAPI backend."
+        },
+        {
+          "name": "upload_asset_background",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "asset_type",
+            "file_name",
+            "file_bytes"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/media/upload/private-asset"
+            }
+          ],
+          "docstring": "Uploads audio or documents to Private Edge Storage."
+        },
+        {
+          "name": "save_bulk_curriculum",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/curriculum/bulk"
+            }
+          ],
+          "docstring": "The final bulk publish! Sends the fully constructed JSON dictionary"
+        },
+        {
+          "name": "get_course_curriculum",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/{course_id}/curriculum"
+            }
+          ],
+          "docstring": "Fetches the full nested curriculum structure for a specific course."
+        },
+        {
+          "name": "update_course_settings",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "setting"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/update_settings"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Updates the settings for a specific course."
+        },
+        {
+          "name": "delete_course",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/courses/{course_id}/delete"
+            }
+          ],
+          "docstring": "Deletes a specific course."
+        },
+        {
+          "name": "mark_complete",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "lesson_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/lessons/{lesson_id}/complete"
+            }
+          ],
+          "docstring": "Marks a lesson as complete."
+        },
+        {
+          "name": "generate_course_certificate",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/certificates/{course_id}/generate"
+            }
+          ],
+          "docstring": "Hits the backend to generate or fetch the existing certificate for a course."
+        },
+        {
+          "name": "start_course_draft_job",
+          "is_async": true,
+          "params": [
+            "token",
+            "topic",
+            "context",
+            "images"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/generate-draft"
+            },
+            {
+              "method": "GET",
+              "path": "job_id"
+            },
+            {
+              "method": "GET",
+              "path": "job_id"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Kicks off generation on the backend. Backend now returns 202 immediately"
+        },
+        {
+          "name": "poll_course_draft_job",
+          "is_async": true,
+          "params": [
+            "token",
+            "job_id",
+            "interval_seconds",
+            "max_wait_seconds",
+            "on_poll"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "status"
+            },
+            {
+              "method": "GET",
+              "path": "/courses/generate-draft/{job_id}"
+            },
+            {
+              "method": "GET",
+              "path": "data"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Polls the job status endpoint until SUCCESS, FAILED, or max_wait_seconds"
+        },
+        {
+          "name": "generate_course_draft",
+          "is_async": true,
+          "params": [
+            "token",
+            "topic",
+            "context",
+            "images",
+            "on_poll"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "job_id"
+            }
+          ],
+          "docstring": "Drop-in replacement for the old single-call version \u2014 same signature,"
+        },
+        {
+          "name": "get_completion_stats",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/{course_id}/completion-stats"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_certificates_issued",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/{course_id}/certificates"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "rate_course",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "rating"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/rate"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        }
+      ]
+    },
+    "discussions": {
+      "source_file": "src/requests/discussions.py",
+      "target_ts_module": "src/lib/api/discussions.ts",
+      "function_count": 9,
+      "functions": [
+        {
+          "name": "get_course_discussions_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "module_id",
+            "category",
+            "search",
+            "sort_by"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/{course_id}/discussions"
+            },
+            {
+              "method": "GET",
+              "path": "is_resolved"
+            },
+            {
+              "method": "GET",
+              "path": "module_id"
+            },
+            {
+              "method": "GET",
+              "path": "category"
+            },
+            {
+              "method": "GET",
+              "path": "title"
+            },
+            {
+              "method": "GET",
+              "path": "content"
+            }
+          ],
+          "docstring": "Fetch discussion posts for a course with optional module filter, category filter, and search."
+        },
+        {
+          "name": "create_course_discussion_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "title",
+            "content",
+            "category",
+            "module_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/discussions"
+            },
+            {
+              "method": "GET",
+              "path": "id"
+            }
+          ],
+          "docstring": "Create a new discussion thread on the course board."
+        },
+        {
+          "name": "get_discussion_details_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "discussion_id",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/discussions/{discussion_id}"
+            },
+            {
+              "method": "GET",
+              "path": "id"
+            }
+          ],
+          "docstring": "Fetch a single discussion post with all its replies."
+        },
+        {
+          "name": "create_discussion_reply_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "discussion_id",
+            "content",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/discussions/{discussion_id}/replies"
+            }
+          ],
+          "docstring": "Add a reply / answer to a discussion thread."
+        },
+        {
+          "name": "toggle_discussion_upvote_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "discussion_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/discussions/{discussion_id}/upvote"
+            }
+          ],
+          "docstring": "Toggle upvote for a discussion post."
+        },
+        {
+          "name": "toggle_reply_upvote_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "reply_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/discussions/replies/{reply_id}/upvote"
+            }
+          ],
+          "docstring": "Toggle upvote for a discussion reply."
+        },
+        {
+          "name": "toggle_reply_endorse_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "reply_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/discussions/replies/{reply_id}/endorse"
+            }
+          ],
+          "docstring": "Instructor/Admin toggles the 'verified answer' endorsement on a reply."
+        },
+        {
+          "name": "toggle_resolve_discussion_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "discussion_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/discussions/{discussion_id}/resolve"
+            }
+          ],
+          "docstring": "Toggle resolved/solved state of a discussion."
+        },
+        {
+          "name": "report_discussion_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "discussion_id",
+            "reason"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/discussions/{discussion_id}/report"
+            }
+          ],
+          "docstring": "Report a discussion topic for moderation review."
+        }
+      ]
+    },
+    "enrollments": {
+      "source_file": "src/requests/enrollments.py",
+      "target_ts_module": "src/lib/api/enrollments.ts",
+      "function_count": 9,
+      "functions": [
+        {
+          "name": "get_enrollments",
+          "is_async": true,
+          "params": [
+            "token",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/enrolled"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "enrol_user",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/enrol"
+            }
+          ],
+          "docstring": "Returns (status_code, data) on success, matching original behavior."
+        },
+        {
+          "name": "get_enrolled_students",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/{course_id}/enrollments/org-students"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "bulk_enrol_students",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "payload",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/enrollments/bulk-enroll"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "bulk_unenrol_students",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "payload",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/courses/{course_id}/enrollments/bulk-unenroll"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_enrollment",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/{course_id}/enrollment"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Gets an enrollment given course id"
+        },
+        {
+          "name": "get_enrollment_stats",
+          "is_async": true,
+          "params": [
+            "token",
+            "enrollment_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/enrollments/{enrollment_id}/stats"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_weekly_activity",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/courses/{course_id}/activity"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "unenrol_from_course",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/courses/{course_id}/unenroll"
+            }
+          ],
+          "docstring": "Learner leaves a course (DELETE /courses/{id}/unenroll). Returns (status_code, payload)."
+        }
+      ]
+    },
+    "marketplace": {
+      "source_file": "src/requests/marketplace.py",
+      "target_ts_module": "src/lib/api/marketplace.ts",
+      "function_count": 25,
+      "functions": [
+        {
+          "name": "fetch_marketplace_packs",
+          "is_async": true,
+          "params": [
+            "token",
+            "category",
+            "search",
+            "official_only",
+            "free_only",
+            "sort_by",
+            "page",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/packs"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "fetch_pack_detail",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/packs/{pack_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "submit_study_pack",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_id",
+            "title",
+            "description",
+            "category",
+            "theme_gradient",
+            "price_coins"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/packs/submit"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "download_study_pack",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/packs/{pack_id}/download"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "toggle_like_pack",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/packs/{pack_id}/like"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "fetch_my_submissions",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/my-submissions"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "fetch_admin_pending_submissions",
+          "is_async": true,
+          "params": [
+            "token",
+            "page",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/admin/submissions"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "review_admin_submission",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id",
+            "action",
+            "reward_coins",
+            "title",
+            "description",
+            "category",
+            "price_coins",
+            "cover_image_url",
+            "review_notes",
+            "is_official"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/admin/submissions/{pack_id}/review"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_admin_pack",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id",
+            "title",
+            "description",
+            "category",
+            "price_coins",
+            "cover_image_url",
+            "is_official",
+            "status",
+            "theme_gradient",
+            "duration_minutes",
+            "questions",
+            "flashcards"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/study/marketplace/admin/packs/{pack_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "fetch_admin_pack_full",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/admin/packs/{pack_id}/full"
+            }
+          ],
+          "docstring": "Retrieves full pack data including all questions and flashcards for editing in Curator studio."
+        },
+        {
+          "name": "fetch_admin_all_packs",
+          "is_async": true,
+          "params": [
+            "token",
+            "status",
+            "search",
+            "page",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/admin/packs"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "toggle_admin_pack_visibility",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/admin/packs/{pack_id}/toggle-visibility"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_admin_pack",
+          "is_async": true,
+          "params": [
+            "token",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/study/marketplace/admin/packs/{pack_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "parse_past_questions_ai",
+          "is_async": true,
+          "params": [
+            "token",
+            "raw_text",
+            "subject",
+            "exam_type",
+            "exam_year"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/admin/ai/parse-past-questions"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "parse_past_questions_file_ai",
+          "is_async": true,
+          "params": [
+            "token",
+            "file_name",
+            "file_bytes",
+            "subject",
+            "exam_type",
+            "exam_year"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/admin/ai/parse-past-questions-file"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "upload_cbt_diagram_image_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "file_name",
+            "file_bytes"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/admin/cbt/upload-image"
+            }
+          ],
+          "docstring": "Uploads CBT question figure / diagram directly to CDN."
+        },
+        {
+          "name": "create_official_curated_pack",
+          "is_async": true,
+          "params": [
+            "token",
+            "title",
+            "description",
+            "category",
+            "price_coins",
+            "theme_gradient",
+            "cover_image_url",
+            "flashcards",
+            "questions",
+            "duration_minutes"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/admin/packs/create-curated"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "fetch_marketplace_bundles",
+          "is_async": true,
+          "params": [
+            "token",
+            "category"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/bundles"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "fetch_bundle_detail",
+          "is_async": true,
+          "params": [
+            "bundle_id",
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/bundles/{bundle_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "download_study_bundle",
+          "is_async": true,
+          "params": [
+            "token",
+            "bundle_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/bundles/{bundle_id}/download"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "create_study_bundle_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "title",
+            "description",
+            "category",
+            "pack_ids",
+            "price_coins",
+            "discount_percentage",
+            "theme_gradient",
+            "banner_url"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/marketplace/admin/bundles"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "fetch_admin_all_bundles",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/marketplace/admin/bundles"
+            }
+          ],
+          "docstring": "Super Admin: Fetch all bundles (including hidden) with metrics."
+        },
+        {
+          "name": "update_study_bundle_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "bundle_id",
+            "title",
+            "description",
+            "category",
+            "pack_ids",
+            "price_coins",
+            "discount_percentage",
+            "theme_gradient",
+            "banner_url",
+            "status"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/study/marketplace/admin/bundles/{bundle_id}"
+            }
+          ],
+          "docstring": "Super Admin: Update an existing bundle's metadata, pricing, or constituent packs."
+        },
+        {
+          "name": "toggle_admin_bundle_visibility",
+          "is_async": true,
+          "params": [
+            "token",
+            "bundle_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/study/marketplace/admin/bundles/{bundle_id}/toggle-visibility"
+            }
+          ],
+          "docstring": "Super Admin: Toggle a bundle between approved (live) and hidden."
+        },
+        {
+          "name": "delete_admin_bundle",
+          "is_async": true,
+          "params": [
+            "token",
+            "bundle_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/study/marketplace/admin/bundles/{bundle_id}"
+            }
+          ],
+          "docstring": "Super Admin: Permanently delete a bundle."
+        }
+      ]
+    },
+    "net": {
+      "source_file": "src/requests/net.py",
+      "target_ts_module": "src/lib/api/net.ts",
+      "function_count": 2,
+      "functions": [
+        {
+          "name": "auth_headers",
+          "is_async": false,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": "Returns a clean Authorization header dict if token is non-empty and valid,"
+        },
+        {
+          "name": "authenticated_request",
+          "is_async": true,
+          "params": [
+            "method",
+            "url",
+            "headers",
+            "token",
+            "timeout"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "METHOD",
+              "path": "url"
+            }
+          ],
+          "docstring": "Convenience helper for making single authenticated requests with automatic"
+        }
+      ]
+    },
+    "networks": {
+      "source_file": "src/requests/networks.py",
+      "target_ts_module": "src/lib/api/networks.ts",
+      "function_count": 11,
+      "functions": [
+        {
+          "name": "get_friends",
+          "is_async": true,
+          "params": [
+            "token",
+            "skip",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/network/friends"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "remove_friend",
+          "is_async": true,
+          "params": [
+            "token",
+            "friend_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/network/friends/{friend_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_incoming_requests",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/network/requests/incoming"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_sent_requests",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/network/requests/sent"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "send_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "target_user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/network/requests/{target_user_id}"
+            }
+          ],
+          "docstring": "Sends a friend request to a specific user."
+        },
+        {
+          "name": "accept_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "request_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/network/requests/{request_id}/accept"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "decline_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "request_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/network/requests/{request_id}/decline"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "cancel_outgoing_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "request_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/network/requests/{request_id}/cancel"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_discover_peers",
+          "is_async": true,
+          "params": [
+            "token",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/network/discover/peers"
+            }
+          ],
+          "docstring": "Fetches users from the same university."
+        },
+        {
+          "name": "get_discover_org",
+          "is_async": true,
+          "params": [
+            "token",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/network/discover/organization"
+            }
+          ],
+          "docstring": "Fetches users from the same organization."
+        },
+        {
+          "name": "get_discover_trending",
+          "is_async": true,
+          "params": [
+            "token",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/network/discover/trending"
+            }
+          ],
+          "docstring": "Fetches globally active/trending users."
+        }
+      ]
+    },
+    "notifications": {
+      "source_file": "src/requests/notifications.py",
+      "target_ts_module": "src/lib/api/notifications.ts",
+      "function_count": 4,
+      "functions": [
+        {
+          "name": "get_user_notifications",
+          "is_async": true,
+          "params": [
+            "token",
+            "skip",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/notifications?skip={skip}&limit={limit}"
+            }
+          ],
+          "docstring": "Fetches paginated user notifications from the backend."
+        },
+        {
+          "name": "get_unread_notifications_count",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/notifications/unread-count"
+            },
+            {
+              "method": "GET",
+              "path": "unread_count"
+            }
+          ],
+          "docstring": "Fetches the lightweight total unread notifications count for badge rendering."
+        },
+        {
+          "name": "mark_notification_read",
+          "is_async": true,
+          "params": [
+            "token",
+            "notification_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/notifications/{notification_id}/read"
+            }
+          ],
+          "docstring": "Marks a single persistent notification as read."
+        },
+        {
+          "name": "mark_all_notifications_read",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/notifications/read-all"
+            }
+          ],
+          "docstring": "Marks all user persistent notifications as read."
+        }
+      ]
+    },
+    "objectives": {
+      "source_file": "src/requests/objectives.py",
+      "target_ts_module": "src/lib/api/objectives.ts",
+      "function_count": 3,
+      "functions": [
+        {
+          "name": "get_platform_objectives_api",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/objectives"
+            },
+            {
+              "method": "GET",
+              "path": "objectives"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "claim_objective_reward_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "objective_code"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/objectives/{objective_code}/claim"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_coin_wallet_ledger_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/objectives/wallet/ledger"
+            }
+          ],
+          "docstring": ""
+        }
+      ]
+    },
+    "organisations": {
+      "source_file": "src/requests/organisations.py",
+      "target_ts_module": "src/lib/api/organisations.ts",
+      "function_count": 15,
+      "functions": [
+        {
+          "name": "create_organisation",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/create"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_my_organisation",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/me"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_organisation_members",
+          "is_async": true,
+          "params": [
+            "token",
+            "id",
+            "students",
+            "teachers"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/members"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_organisation_courses",
+          "is_async": true,
+          "params": [
+            "token",
+            "id",
+            "teacher_id",
+            "is_freelance"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/courses?id={id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "join_org",
+          "is_async": true,
+          "params": [
+            "org_id",
+            "user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/{org_id}/join?user_id={user_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "process_invite_token",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/process-invite"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_pending_invitations",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/{org_id}/invitations/pending"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "revoke_invitation",
+          "is_async": true,
+          "params": [
+            "token",
+            "invite_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/organisations/invitations/{invite_id}/revoke"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "send_org_invite",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "email",
+            "role"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/organisations/invite"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_joined_organisations",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/joined"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_enrolled_org_students",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id",
+            "params"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/{course_id}/enrollments/org-students"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "remove_organisation_member",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/organisations/{org_id}/members/{user_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_org_plans",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/organisations/plans"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_organisation",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/organisations/{org_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_org_member_role",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id",
+            "user_id",
+            "role"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/organisations/{org_id}/members/{user_id}/role"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        }
+      ]
+    },
+    "payments": {
+      "source_file": "src/requests/payments.py",
+      "target_ts_module": "src/lib/api/payments.ts",
+      "function_count": 13,
+      "functions": [
+        {
+          "name": "get_payment_config",
+          "is_async": true,
+          "params": [],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/payments/config"
+            }
+          ],
+          "docstring": "Fetches available payment configuration, active gateway, and public keys."
+        },
+        {
+          "name": "initialize_payment",
+          "is_async": true,
+          "params": [
+            "token",
+            "amount",
+            "purpose",
+            "organisation_id",
+            "callback_url",
+            "metadata"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/payments/initialize"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Initializes a checkout transaction with the backend payment service."
+        },
+        {
+          "name": "verify_payment",
+          "is_async": true,
+          "params": [
+            "token",
+            "reference"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/payments/verify/{reference}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Verifies transaction status and triggers quota fulfillment on backend."
+        },
+        {
+          "name": "get_store_catalog",
+          "is_async": true,
+          "params": [],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/payments/store/catalog"
+            }
+          ],
+          "docstring": "Fetches the store catalog containing plans, top-up booster packs, nu-coins, and org products"
+        },
+        {
+          "name": "get_payment_history",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/payments/history"
+            }
+          ],
+          "docstring": "Fetches past transactions, payment receipts, and fulfillment status for the authenticated user."
+        },
+        {
+          "name": "get_org_payment_history",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/payments/organisations/{org_id}/history"
+            }
+          ],
+          "docstring": "Fetches workspace payment history, tier upgrade receipts, and transaction records for an organization."
+        },
+        {
+          "name": "get_admin_store_products",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/payments/admin/products"
+            }
+          ],
+          "docstring": "Fetches all store products (active and inactive) for Super Admin Studio."
+        },
+        {
+          "name": "create_admin_store_product",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/payments/admin/products"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Creates a new product in the store database."
+        },
+        {
+          "name": "update_admin_store_product",
+          "is_async": true,
+          "params": [
+            "token",
+            "product_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/payments/admin/products/{product_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Updates price, badges, perks, or active status of a store product."
+        },
+        {
+          "name": "delete_admin_store_product",
+          "is_async": true,
+          "params": [
+            "token",
+            "product_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/payments/admin/products/{product_id}"
+            }
+          ],
+          "docstring": "Deletes a store product from the database."
+        },
+        {
+          "name": "get_admin_org_plans",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/payments/admin/org-plans"
+            }
+          ],
+          "docstring": "Fetches all organisation plans from PostgreSQL 'plans' table."
+        },
+        {
+          "name": "save_admin_org_plan",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/payments/admin/org-plans"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Creates or updates an organisation plan in the PostgreSQL 'plans' table."
+        },
+        {
+          "name": "exchange_coins_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "package_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/payments/store/exchange-coins"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Explicitly exchanges user's Nu-Coins for bonus AI Generation credits."
+        }
+      ]
+    },
+    "platform_admin": {
+      "source_file": "src/requests/platform_admin.py",
+      "target_ts_module": "src/lib/api/platform-admin.ts",
+      "function_count": 26,
+      "functions": [
+        {
+          "name": "verify_admin_credentials",
+          "is_async": true,
+          "params": [
+            "username",
+            "password"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/auth/verify"
+            }
+          ],
+          "docstring": "Verifies super administrator credentials and returns an elevated token."
+        },
+        {
+          "name": "get_platform_analytics",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/analytics"
+            }
+          ],
+          "docstring": "Fetches global platform metrics (user counts, roles, active learners, orgs, courses)."
+        },
+        {
+          "name": "get_platform_users",
+          "is_async": true,
+          "params": [
+            "token",
+            "q",
+            "role",
+            "is_verified",
+            "page",
+            "limit",
+            "sort_by"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/users"
+            }
+          ],
+          "docstring": "Returns a paginated list of users with search and filter controls."
+        },
+        {
+          "name": "get_user_details",
+          "is_async": true,
+          "params": [
+            "token",
+            "user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/users/{user_id}"
+            }
+          ],
+          "docstring": "Retrieves full user profile and enrollment details."
+        },
+        {
+          "name": "update_user_attributes",
+          "is_async": true,
+          "params": [
+            "token",
+            "user_id",
+            "role",
+            "is_verified",
+            "streak",
+            "university"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/platform-admin/users/{user_id}"
+            }
+          ],
+          "docstring": "Updates role, verification flag, streak, or university on a user account."
+        },
+        {
+          "name": "delete_user_account",
+          "is_async": true,
+          "params": [
+            "token",
+            "user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/platform-admin/users/{user_id}"
+            }
+          ],
+          "docstring": "Permanently deletes a user account with foreign key cascade cleanup."
+        },
+        {
+          "name": "export_users_data",
+          "is_async": true,
+          "params": [
+            "token",
+            "format",
+            "role"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/users/export"
+            },
+            {
+              "method": "GET",
+              "path": "Content-Disposition"
+            }
+          ],
+          "docstring": "Streams a formatted Excel (.xlsx) or CSV file of platform users."
+        },
+        {
+          "name": "broadcast_bulk_email",
+          "is_async": true,
+          "params": [
+            "token",
+            "audience",
+            "subject",
+            "body_html",
+            "sender_name"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/broadcast/email"
+            }
+          ],
+          "docstring": "Triggers a background bulk email blast via Resend."
+        },
+        {
+          "name": "broadcast_bulk_push",
+          "is_async": true,
+          "params": [
+            "token",
+            "audience",
+            "title",
+            "body",
+            "action_route",
+            "subtitle",
+            "image_url",
+            "action_button_label",
+            "priority",
+            "ttl_seconds",
+            "test_email",
+            "test_user_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/broadcast/push"
+            }
+          ],
+          "docstring": "Triggers a rich push notification broadcast via OneSignal & Firebase Cloud Messaging."
+        },
+        {
+          "name": "get_broadcast_history",
+          "is_async": true,
+          "params": [
+            "token",
+            "page",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/broadcast/history"
+            }
+          ],
+          "docstring": "Fetches the paginated audit log of previously sent notification broadcasts."
+        },
+        {
+          "name": "get_platform_health",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/health"
+            }
+          ],
+          "docstring": "Retrieves system and database latency health report."
+        },
+        {
+          "name": "queue_all_lesson_audio",
+          "is_async": true,
+          "params": [
+            "token",
+            "languages",
+            "course_id",
+            "force_regenerate"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/courses/audio/queue-all"
+            }
+          ],
+          "docstring": "Queues audio generation for all narratable lessons across requested languages."
+        },
+        {
+          "name": "get_audio_queue_status",
+          "is_async": true,
+          "params": [
+            "token",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/courses/audio/queue-status"
+            }
+          ],
+          "docstring": "Fetches real-time audio batch queue metrics, progress, and language coverage."
+        },
+        {
+          "name": "cancel_audio_queue",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/courses/audio/queue-cancel"
+            }
+          ],
+          "docstring": "Signals the audio queue worker to gracefully stop further synthesis."
+        },
+        {
+          "name": "get_admin_objectives",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/objectives"
+            }
+          ],
+          "docstring": "Fetches all platform objectives with live completion statistics."
+        },
+        {
+          "name": "create_admin_objective",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/objectives"
+            }
+          ],
+          "docstring": "Creates a new platform objective."
+        },
+        {
+          "name": "update_admin_objective",
+          "is_async": true,
+          "params": [
+            "token",
+            "objective_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/platform-admin/objectives/{objective_id}"
+            }
+          ],
+          "docstring": "Updates an existing platform objective."
+        },
+        {
+          "name": "delete_admin_objective",
+          "is_async": true,
+          "params": [
+            "token",
+            "objective_id",
+            "permanent"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/platform-admin/objectives/{objective_id}?permanent={'true' if permanent else 'false'}"
+            }
+          ],
+          "docstring": "Deactivates or permanently deletes a platform objective."
+        },
+        {
+          "name": "test_trigger_admin_objective",
+          "is_async": true,
+          "params": [
+            "token",
+            "objective_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/objectives/{objective_id}/test-trigger"
+            }
+          ],
+          "docstring": "Triggers a test completion notification to the caller's account."
+        },
+        {
+          "name": "get_categories_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "name"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": ""
+        },
+        {
+          "name": "create_category_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "name",
+            "description"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": ""
+        },
+        {
+          "name": "update_category_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "category_id",
+            "name",
+            "description"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": ""
+        },
+        {
+          "name": "delete_category_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "category_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": ""
+        },
+        {
+          "name": "get_engine_preview_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "preferred_tier",
+            "category"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": ""
+        },
+        {
+          "name": "run_engine_evaluations_admin",
+          "is_async": true,
+          "params": [
+            "token",
+            "dry_run",
+            "force",
+            "user_id",
+            "preferred_tier",
+            "category"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": ""
+        },
+        {
+          "name": "get_onesignal_diagnostics_admin",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": ""
+        }
+      ]
+    },
+    "playlists": {
+      "source_file": "src/requests/playlists.py",
+      "target_ts_module": "src/lib/api/playlists.ts",
+      "function_count": 11,
+      "functions": [
+        {
+          "name": "create_playlist",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/{URL}/playlists/"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_all_playlists",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/{URL}/playlists/"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_org_playlists",
+          "is_async": true,
+          "params": [
+            "token",
+            "org_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/{URL}/playlists/orgs/{org_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_playlist",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/{URL}/playlists/{playlist_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "update_playlist",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/{URL}/playlists/{playlist_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "add_courses_to_playlist",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id",
+            "course_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/{URL}/playlists/{playlist_id}/courses"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "remove_course_from_playlist",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id",
+            "course_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/{URL}/playlists/{playlist_id}/courses/{course_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "reorder_playlist_course",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id",
+            "course_id",
+            "direction"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/{URL}/playlists/{playlist_id}/courses/reorder"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "enroll_in_playlist",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/{URL}/playlists/{playlist_id}/enroll"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_playlist_analytics",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/{URL}/playlists/{playlist_id}/analytics"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "save_bulk_playlist_courses",
+          "is_async": true,
+          "params": [
+            "token",
+            "playlist_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/{URL}/playlists/{playlist_id}/courses/bulk"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        }
+      ]
+    },
+    "promo": {
+      "source_file": "src/requests/promo.py",
+      "target_ts_module": "src/lib/api/promo.ts",
+      "function_count": 19,
+      "functions": [
+        {
+          "name": "redeem_promo_code_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "code"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/promo/redeem"
+            }
+          ],
+          "docstring": "Submits a promo code for redemption."
+        },
+        {
+          "name": "get_my_badges_api",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/promo/my-badges"
+            }
+          ],
+          "docstring": "Retrieves the learner's earned badges."
+        },
+        {
+          "name": "equip_primary_badge_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "badge_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/promo/my-badges/{badge_id}/equip"
+            }
+          ],
+          "docstring": "Sets the selected badge as the learner's primary equipped badge."
+        },
+        {
+          "name": "accept_ambassador_invitation_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "invite_token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/promo/ambassador/accept"
+            }
+          ],
+          "docstring": "Accepts an ambassador invitation using a secure token."
+        },
+        {
+          "name": "get_admin_promo_codes_api",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/promo-codes"
+            }
+          ],
+          "docstring": "Lists all promo codes for the Super Admin."
+        },
+        {
+          "name": "create_admin_promo_code_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/promo-codes"
+            }
+          ],
+          "docstring": "Creates a promo code in Super Admin."
+        },
+        {
+          "name": "toggle_admin_promo_code_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "code_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/platform-admin/promo-codes/{code_id}/toggle-active"
+            }
+          ],
+          "docstring": "Toggles active state for a promo code."
+        },
+        {
+          "name": "delete_admin_promo_code_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "code_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/platform-admin/promo-codes/{code_id}"
+            }
+          ],
+          "docstring": "Deletes a promo code."
+        },
+        {
+          "name": "get_admin_badges_api",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/badges"
+            }
+          ],
+          "docstring": "Lists all registered system badges."
+        },
+        {
+          "name": "create_admin_badge_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/badges"
+            }
+          ],
+          "docstring": "Creates a custom badge."
+        },
+        {
+          "name": "update_admin_badge_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "badge_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/platform-admin/badges/{badge_id}"
+            }
+          ],
+          "docstring": "Updates custom badge details."
+        },
+        {
+          "name": "delete_admin_badge_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "badge_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/platform-admin/badges/{badge_id}"
+            }
+          ],
+          "docstring": "Deletes a custom badge."
+        },
+        {
+          "name": "award_badge_to_user_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "user_id",
+            "badge_slug",
+            "is_primary"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/users/{user_id}/award-badge"
+            }
+          ],
+          "docstring": "Awards a badge to a specific user account."
+        },
+        {
+          "name": "get_admin_ambassadors_api",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/ambassadors"
+            }
+          ],
+          "docstring": "Lists all campus ambassadors with statuses and metrics."
+        },
+        {
+          "name": "invite_admin_ambassador_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/ambassadors/invite"
+            }
+          ],
+          "docstring": "Dispatches a campus ambassador invitation email."
+        },
+        {
+          "name": "update_admin_ambassador_status_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "ambassador_id",
+            "new_status"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PUT",
+              "path": "/platform-admin/ambassadors/{ambassador_id}/status"
+            }
+          ],
+          "docstring": "Updates an ambassador's status."
+        },
+        {
+          "name": "get_admin_ambassador_applications_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "status_filter"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/platform-admin/ambassadors/applications"
+            }
+          ],
+          "docstring": "Lists submitted campus ambassador applications with platform user metrics."
+        },
+        {
+          "name": "approve_ambassador_application_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "application_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/ambassadors/applications/{application_id}/approve"
+            }
+          ],
+          "docstring": "Approves an ambassador application and triggers the invite email."
+        },
+        {
+          "name": "reject_ambassador_application_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "application_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/platform-admin/ambassadors/applications/{application_id}/reject"
+            }
+          ],
+          "docstring": "Rejects an ambassador application."
+        }
+      ]
+    },
+    "study": {
+      "source_file": "src/requests/study.py",
+      "target_ts_module": "src/lib/api/study.ts",
+      "function_count": 29,
+      "functions": [
+        {
+          "name": "get_due_cards",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_ids",
+            "all_cards"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/cards/due"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_all_cards",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [],
+          "docstring": "Fetch all flashcards for a material (both due and scheduled/mastered)."
+        },
+        {
+          "name": "post_review",
+          "is_async": true,
+          "params": [
+            "token",
+            "card_id",
+            "quality"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/review"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "save_card",
+          "is_async": true,
+          "params": [
+            "token",
+            "front",
+            "back",
+            "source_material_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/cards/save"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_materials",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/materials"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "upload_material",
+          "is_async": true,
+          "params": [
+            "token",
+            "title",
+            "text",
+            "file_bytes",
+            "file_name",
+            "extra_files"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/materials/upload"
+            },
+            {
+              "method": "POST",
+              "path": "/study/materials/upload"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_quiz_questions",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/quiz/questions"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_exam_categories",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/exam/categories"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_exam_questions",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_ids",
+            "limit",
+            "topics",
+            "duration_seconds"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/exam/questions"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "generate_from_materials",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_ids",
+            "types"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/generate"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "check_generation_status",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/materials/{material_id}/status"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "check_journal_generation_status_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/journals/{journal_id}/status"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "import_youtube_material",
+          "is_async": true,
+          "params": [
+            "token",
+            "youtube_url",
+            "title"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "response"
+            },
+            {
+              "method": "GET",
+              "path": "answer"
+            },
+            {
+              "method": "POST",
+              "path": "/study/materials/youtube"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Imports an educational YouTube video into study materials."
+        },
+        {
+          "name": "get_youtube_recommendations",
+          "is_async": true,
+          "params": [
+            "token",
+            "query"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/youtube/recommendations"
+            }
+          ],
+          "docstring": "Retrieves relevant YouTube tutorial recommendations for a query."
+        },
+        {
+          "name": "delete_study_material",
+          "is_async": true,
+          "params": [
+            "token",
+            "material_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/study/materials/{material_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Deletes a study material from the user's vault."
+        },
+        {
+          "name": "log_study_session_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "minutes_spent",
+            "questions_completed"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/log-session"
+            }
+          ],
+          "docstring": "Logs study session time and completed questions, triggering backend milestone objectives."
+        },
+        {
+          "name": "get_journals_api",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/journals"
+            }
+          ],
+          "docstring": "Fetches all Course Journals for the current user."
+        },
+        {
+          "name": "create_journal_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "title",
+            "description",
+            "color",
+            "icon",
+            "material_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/journals"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Creates a new Course Journal with optional existing vault material IDs."
+        },
+        {
+          "name": "create_multi_journal_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "title",
+            "description",
+            "color",
+            "icon",
+            "pasted_texts",
+            "pasted_titles",
+            "files_payload",
+            "auto_generate",
+            "generate_types"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "name"
+            },
+            {
+              "method": "GET",
+              "path": "bytes"
+            },
+            {
+              "method": "GET",
+              "path": "mime_type"
+            },
+            {
+              "method": "POST",
+              "path": "/study/journals/create-multi"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            },
+            {
+              "method": "GET",
+              "path": "message"
+            }
+          ],
+          "docstring": "Creates a new Course Journal with up to 5 source materials."
+        },
+        {
+          "name": "get_journal_details_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/journals/{journal_id}"
+            }
+          ],
+          "docstring": "Fetches details of a specific Course Journal including constituent modules."
+        },
+        {
+          "name": "update_journal_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id",
+            "payload"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/study/journals/{journal_id}"
+            }
+          ],
+          "docstring": "Updates journal metadata (title, description, color, icon)."
+        },
+        {
+          "name": "delete_journal_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/study/journals/{journal_id}"
+            }
+          ],
+          "docstring": "Deletes a journal while safely retaining materials in vault."
+        },
+        {
+          "name": "add_materials_to_journal_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id",
+            "material_ids"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/journals/{journal_id}/materials"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Attaches existing vault materials into a journal (capped at 5 total)."
+        },
+        {
+          "name": "remove_material_from_journal_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id",
+            "material_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/study/journals/{journal_id}/materials/{material_id}"
+            }
+          ],
+          "docstring": "Unlinks a material from a journal without deleting it from the vault."
+        },
+        {
+          "name": "generate_journal_content_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id",
+            "types",
+            "replace_existing"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/journals/{journal_id}/generate"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            },
+            {
+              "method": "GET",
+              "path": "message"
+            }
+          ],
+          "docstring": "Triggers AI generation for the journal (3x credits cost)."
+        },
+        {
+          "name": "get_ai_tutor_quota_api",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "plan_id"
+            },
+            {
+              "method": "GET",
+              "path": "status"
+            },
+            {
+              "method": "GET",
+              "path": "/study/ai-tutor/quota"
+            },
+            {
+              "method": "GET",
+              "path": "error"
+            },
+            {
+              "method": "GET",
+              "path": "label"
+            }
+          ],
+          "docstring": "Fetches real-time daily AI tutor quota for the current student."
+        },
+        {
+          "name": "ask_journal_tutor_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id",
+            "query",
+            "conversation_history"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/journals/{journal_id}/ai-tutor"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": "Grounded AI tutor answering queries across the entire journal."
+        },
+        {
+          "name": "get_journal_due_cards_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/journals/{journal_id}/due-cards"
+            }
+          ],
+          "docstring": "Fetches flashcards for this journal."
+        },
+        {
+          "name": "get_journal_questions_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "journal_id",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/journals/{journal_id}/questions"
+            }
+          ],
+          "docstring": "Fetches quiz/exam questions for this journal."
+        }
+      ]
+    },
+    "study_partners": {
+      "source_file": "src/requests/study_partners.py",
+      "target_ts_module": "src/lib/api/study-partners.ts",
+      "function_count": 23,
+      "functions": [
+        {
+          "name": "get_active_partnership",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "has_partnership"
+            },
+            {
+              "method": "GET",
+              "path": "cache_key"
+            },
+            {
+              "method": "GET",
+              "path": "/study/partnerships/active"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_partner_recommendations",
+          "is_async": true,
+          "params": [
+            "token",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/partnerships/recommendations"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_incoming_partnership_requests",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/partnerships/requests/incoming"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_sent_partnership_requests",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/partnerships/requests/sent"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "invite_study_partner",
+          "is_async": true,
+          "params": [
+            "token",
+            "target_user_id",
+            "goal_type",
+            "target_exam",
+            "target_subjects",
+            "daily_target_minutes",
+            "daily_target_questions"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/invite/{target_user_id}"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "accept_partnership_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/accept"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "decline_partnership_request",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/decline"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "delete_partnership",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "DELETE",
+              "path": "/study/partnerships/{partnership_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "nudge_study_partner",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "message"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/nudge"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "log_partnership_activity",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "minutes_studied",
+            "questions_solved"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/log-activity"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "create_partner_challenge",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "challenge_type",
+            "total_questions",
+            "question_snapshot",
+            "challenger_score",
+            "challenger_time_seconds",
+            "challenger_breakdown",
+            "wager_amount"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/challenges/create"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_partner_challenge",
+          "is_async": true,
+          "params": [
+            "token",
+            "challenge_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/partnerships/challenges/{challenge_id}"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "submit_partner_challenge",
+          "is_async": true,
+          "params": [
+            "token",
+            "challenge_id",
+            "challenged_score",
+            "challenged_time_seconds",
+            "challenged_breakdown"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/challenges/{challenge_id}/submit"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "cancel_partner_challenge_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "challenge_id",
+            "partnership_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/challenges/{challenge_id}/cancel"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "decline_partner_challenge_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "challenge_id",
+            "partnership_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/challenges/{challenge_id}/decline"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "share_study_pack_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/share-pack"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_shared_study_packs_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "shared_packs"
+            },
+            {
+              "method": "GET",
+              "path": "/study/partnerships/{partnership_id}/shared-packs"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "accept_shared_study_pack_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "shared_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/shared-packs/{shared_id}/accept"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "generate_quickfire_from_pack_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/challenges/quickfire-from-pack"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_study_leaderboard_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "filter_type"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "leaderboard"
+            },
+            {
+              "method": "GET",
+              "path": "/study/partnerships/leaderboard"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "log_partnership_study_activity_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "minutes_spent",
+            "questions_completed"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/study/partnerships/{partnership_id}/log-activity"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_challenge_history_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "limit"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/partnerships/challenges/history"
+            },
+            {
+              "method": "GET",
+              "path": "challenges"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "preview_shared_study_pack_api",
+          "is_async": true,
+          "params": [
+            "token",
+            "partnership_id",
+            "pack_id"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/study/partnerships/{partnership_id}/shared-packs/{pack_id}/preview"
+            },
+            {
+              "method": "GET",
+              "path": "detail"
+            }
+          ],
+          "docstring": ""
+        }
+      ]
+    },
+    "subscription": {
+      "source_file": "src/requests/subscription.py",
+      "target_ts_module": "src/lib/api/subscription.ts",
+      "function_count": 2,
+      "functions": [
+        {
+          "name": "get_plans_config",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/subscription/plans/config"
+            }
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "get_subscription_status",
+          "is_async": true,
+          "params": [
+            "token"
+          ],
+          "uses_websocket": false,
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/subscription/status"
+            }
+          ],
+          "docstring": ""
+        }
+      ]
+    }
+  }
+}

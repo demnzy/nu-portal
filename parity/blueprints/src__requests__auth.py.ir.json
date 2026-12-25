@@ -1,0 +1,182 @@
+{
+  "source_file": "src/requests/auth.py",
+  "line_count": 323,
+  "byte_size": 14677,
+  "sha256": "29eb3f4c803998c9b42677eafe6f8a367a3385c590a24da8ee5b8128292a50b9",
+  "semantic_hash": "f4899a8addaf0c47811abf9c848a1490d8005e188ea11daf03fb12e24e9c6d65",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/auth.ts",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "login_request",
+      "args": [
+        "email",
+        "password"
+      ],
+      "lineno": 5
+    },
+    {
+      "kind": "async_def",
+      "name": "signup_request",
+      "args": [
+        "email",
+        "username",
+        "password",
+        "first_name",
+        "last_name",
+        "gender",
+        "role",
+        "university",
+        "organisation"
+      ],
+      "lineno": 39
+    },
+    {
+      "kind": "async_def",
+      "name": "get_current_user_request",
+      "args": [
+        "token"
+      ],
+      "lineno": 73
+    },
+    {
+      "kind": "async_def",
+      "name": "reset_request",
+      "args": [
+        "token",
+        "payload"
+      ],
+      "lineno": 98
+    },
+    {
+      "kind": "async_def",
+      "name": "get_universities",
+      "args": [],
+      "lineno": 108
+    },
+    {
+      "kind": "async_def",
+      "name": "get_member_profile",
+      "args": [
+        "token",
+        "identifier"
+      ],
+      "lineno": 126
+    },
+    {
+      "kind": "async_def",
+      "name": "verify_email_request",
+      "args": [
+        "email",
+        "code"
+      ],
+      "lineno": 141
+    },
+    {
+      "kind": "async_def",
+      "name": "resend_verification_otp_request",
+      "args": [
+        "email_or_username"
+      ],
+      "lineno": 152
+    },
+    {
+      "kind": "async_def",
+      "name": "send_password_reset_otp",
+      "args": [
+        "email"
+      ],
+      "lineno": 165
+    },
+    {
+      "kind": "async_def",
+      "name": "verify_password",
+      "args": [
+        "email",
+        "new_password",
+        "otp"
+      ],
+      "lineno": 176
+    },
+    {
+      "kind": "async_def",
+      "name": "refresh_access_token_request",
+      "args": [
+        "refresh_token"
+      ],
+      "lineno": 187
+    },
+    {
+      "kind": "async_def",
+      "name": "logout_request",
+      "args": [
+        "refresh_token"
+      ],
+      "lineno": 196
+    },
+    {
+      "kind": "async_def",
+      "name": "logout_all_devices_request",
+      "args": [
+        "token"
+      ],
+      "lineno": 209
+    },
+    {
+      "kind": "async_def",
+      "name": "get_google_auth_start_url",
+      "args": [
+        "platform",
+        "persona",
+        "port",
+        "origin"
+      ],
+      "lineno": 227
+    },
+    {
+      "kind": "async_def",
+      "name": "exchange_google_token_request",
+      "args": [
+        "token_payload"
+      ],
+      "lineno": 258
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_avatar_request",
+      "args": [
+        "token",
+        "image_b64",
+        "filename"
+      ],
+      "lineno": 276
+    },
+    {
+      "kind": "async_def",
+      "name": "set_account_password_request",
+      "args": [
+        "token",
+        "new_password"
+      ],
+      "lineno": 293
+    },
+    {
+      "kind": "async_def",
+      "name": "remove_avatar_request",
+      "args": [
+        "token"
+      ],
+      "lineno": 310
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

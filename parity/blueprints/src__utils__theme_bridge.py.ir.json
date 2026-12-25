@@ -1,0 +1,94 @@
+{
+  "source_file": "src/utils/theme_bridge.py",
+  "line_count": 772,
+  "byte_size": 32709,
+  "sha256": "9a4ece3ae8bd438c0e056f7c662abcd7eb7d5563855b8bc63b1f4c7f6135e548",
+  "semantic_hash": "f68189a454b72503b3c10b3966304f0708d0b925461ffcdc5427ebca858652de",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/theme/theme.svelte.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "enable_lucide_icon_bridge",
+      "args": [],
+      "lineno": 294
+    },
+    {
+      "kind": "def",
+      "name": "get_theme_palette",
+      "args": [
+        "key"
+      ],
+      "lineno": 457
+    },
+    {
+      "kind": "def",
+      "name": "build_flet_theme",
+      "args": [
+        "palette",
+        "font_family"
+      ],
+      "lineno": 464
+    },
+    {
+      "kind": "def",
+      "name": "get_dynamic_radius",
+      "args": [
+        "page",
+        "base"
+      ],
+      "lineno": 509
+    },
+    {
+      "kind": "def",
+      "name": "build_shad_theme",
+      "args": [
+        "content",
+        "page",
+        "theme_key",
+        "radius"
+      ],
+      "lineno": 525
+    },
+    {
+      "kind": "def",
+      "name": "build_shad_badge",
+      "args": [
+        "text",
+        "variant",
+        "icon",
+        "on_click"
+      ],
+      "lineno": 559
+    },
+    {
+      "kind": "def",
+      "name": "build_theme_switcher_button",
+      "args": [
+        "page",
+        "on_theme_changed",
+        "button_height"
+      ],
+      "lineno": 607
+    }
+  ],
+  "flet_controls": {
+    "Container": 10,
+    "Text": 7,
+    "Row": 7,
+    "Icon": 5,
+    "Column": 3,
+    "AlertDialog": 1,
+    "TextButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Close",
+    "Theme & Visual Style",
+    "Choose your preferred aesthetic workspace palette"
+  ],
+  "total_ui_copy_strings": 3
+}

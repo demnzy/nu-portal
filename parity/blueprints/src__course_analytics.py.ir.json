@@ -1,0 +1,94 @@
+{
+  "source_file": "src/course_analytics.py",
+  "line_count": 1026,
+  "byte_size": 52569,
+  "sha256": "f37b219133ddcd10f18eaa2028d333c2c2691f2206402932f682e4319f88ba64",
+  "semantic_hash": "dc66bd0a96db2a67c7d75eb10a8c311026cc0f0356523e9815b6fe6d76c2fc25",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/organisations/[org_id]/courses/[course_id]/analytics/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_pill",
+      "args": [
+        "label",
+        "bg",
+        "fg",
+        "icon"
+      ],
+      "lineno": 22
+    },
+    {
+      "kind": "def",
+      "name": "_section_header",
+      "args": [
+        "title",
+        "subtitle"
+      ],
+      "lineno": 35
+    },
+    {
+      "kind": "def",
+      "name": "_progress_color",
+      "args": [
+        "pct"
+      ],
+      "lineno": 44
+    },
+    {
+      "kind": "async_def",
+      "name": "course_analytics_view",
+      "args": [
+        "page",
+        "org_id",
+        "course_id"
+      ],
+      "lineno": 52
+    }
+  ],
+  "flet_controls": {
+    "Container": 60,
+    "Text": 39,
+    "Row": 28,
+    "Column": 25,
+    "Icon": 10,
+    "IconButton": 6,
+    "View": 1,
+    "TextField": 1,
+    "ResponsiveRow": 1,
+    "FilledButton": 1,
+    "ProgressBar": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.get_certificates_issued",
+    "src.requests.Courses.get_completion_stats",
+    "src.requests.Courses.get_course_curriculum",
+    "src.requests.Courses.get_courses",
+    "src.requests.chats.start_direct_message",
+    "src.requests.enrollments.get_enrolled_students",
+    "src.requests.enrollments.get_weekly_activity",
+    "src.requests.organisations.get_my_organisation"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/nu-chat'",
+    "f'/organisations/{org_id}' if org_id else '/organisations'",
+    "f'/member/{uid}'",
+    "f'/courses/{course_id}/manage'",
+    "f'/organisations/{org_id}/courses/{course_id}/settings'",
+    "f'/courses/{course_id}/view'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search cohort by learner name or email\u2026",
+    "Recommendation: Instructors can message learners directly from the Student Roster tab to re-engage inactive students or guide them through challenging lessons.",
+    "Analytics Unavailable",
+    "Retry Analytics",
+    "No modules configured in curriculum yet.",
+    "No engagement telemetry recorded yet",
+    "No learners match current filter criteria.",
+    "Velocity Trend",
+    "Course Analytics"
+  ],
+  "total_ui_copy_strings": 9
+}

@@ -1,0 +1,65 @@
+{
+  "source_file": "src/components/badge_pill.py",
+  "line_count": 218,
+  "byte_size": 8508,
+  "sha256": "0103abb526f77da4b474ee8a60c6736d80a71aa867ae8db0033e3f9e1be106cd",
+  "semantic_hash": "cf2e021b7020f89749d21cab6c011ea1e37957ffd60d9d58cb1f1417b2759a47",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/components/ui/BadgePill.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_hex_to_rgb",
+      "args": [
+        "hex_str"
+      ],
+      "lineno": 62
+    },
+    {
+      "kind": "def",
+      "name": "_rgb_to_hex",
+      "args": [
+        "r",
+        "g",
+        "b"
+      ],
+      "lineno": 74
+    },
+    {
+      "kind": "def",
+      "name": "_get_glossy_gradient_colors",
+      "args": [
+        "base_hex",
+        "start_hex",
+        "end_hex"
+      ],
+      "lineno": 78
+    },
+    {
+      "kind": "def",
+      "name": "build_glossy_badge_pill",
+      "args": [
+        "badge",
+        "is_mobile",
+        "max_width",
+        "on_click",
+        "show_icon",
+        "icon_only",
+        "max_chars"
+      ],
+      "lineno": 96
+    }
+  ],
+  "flet_controls": {
+    "Container": 5,
+    "Icon": 2,
+    "Text": 1,
+    "Row": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

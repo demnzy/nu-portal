@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-typography="modern">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<link rel="icon" href="%sveltekit.assets%/icon.png" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon.png" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<meta name="theme-color" content="#121212" />
+
+		<!-- Curated Nu Age Typography Presets (Modern, Editorial, Tech, Friendly, Classic) -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<!-- Zero-FOUC Synchronous Theme & Typography Hydration matching main.py startup -->
+		<script>
+			(function () {
+				try {
+					var validThemes = { light: 1, sepia: 1, dark: 1, midnight: 1, slate: 1 };
+					var savedTheme = localStorage.getItem('nu_theme_key');
+					if (!savedTheme || !validThemes[savedTheme]) {
+						var darkPref = localStorage.getItem('nu_dark_mode');
+						savedTheme = darkPref === 'false' ? 'light' : 'dark';
+					}
+					document.documentElement.setAttribute('data-theme', savedTheme);
+
+					var validTypo = { modern: 1, editorial: 1, tech: 1, friendly: 1, classic: 1 };
+					var savedTypo = localStorage.getItem('nu_typography_preset');
+					if (!savedTypo || !validTypo[savedTypo]) savedTypo = 'modern';
+					document.documentElement.setAttribute('data-typography', savedTypo);
+				} catch (e) {}
+			})();
+		</script>
+
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

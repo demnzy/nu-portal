@@ -1,0 +1,78 @@
+{
+  "source_file": "src/components/org/org_registration_flow.py",
+  "line_count": 338,
+  "byte_size": 14061,
+  "sha256": "2691e42a84ee4da02c219735c08819d6e2de0cb6ca400dfbe95a593c641a19d4",
+  "semantic_hash": "9060b2d136de99c2524aafe5afc2dbc12decd6f527ee564c1132be736c92e3dd",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgRegistrationFlow.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_input_style",
+      "args": [],
+      "lineno": 8
+    },
+    {
+      "kind": "def",
+      "name": "_section_label",
+      "args": [
+        "text"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "def",
+      "name": "build_promo_view",
+      "args": [
+        "on_create_click"
+      ],
+      "lineno": 29
+    },
+    {
+      "kind": "def",
+      "name": "build_create_form_view",
+      "args": [
+        "page",
+        "token",
+        "on_org_created",
+        "on_back"
+      ],
+      "lineno": 93
+    }
+  ],
+  "flet_controls": {
+    "Container": 15,
+    "Text": 12,
+    "TextField": 5,
+    "Row": 5,
+    "Column": 5,
+    "Icon": 3,
+    "FilledButton": 2,
+    "ProgressRing": 1,
+    "Divider": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.create_organisation",
+    "src.requests.organisations.get_my_organisation"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Organisation Name *",
+    "Contact Email *",
+    "Phone Number *",
+    "Website (Optional)",
+    "Physical Address *",
+    "Upload Logo (Optional)",
+    "Create Organisation",
+    "Creating Workspace\u2026",
+    "Scale Your Teaching",
+    "Create a centralised hub to manage your instructors,\npublish courses, and monitor student progress.",
+    "New Organisation",
+    "Select a brand color for your academy"
+  ],
+  "total_ui_copy_strings": 12
+}

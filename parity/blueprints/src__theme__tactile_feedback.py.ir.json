@@ -1,0 +1,40 @@
+{
+  "source_file": "src/theme/tactile_feedback.py",
+  "line_count": 122,
+  "byte_size": 4229,
+  "sha256": "98c2760b76f56a9d2c59920e34dc81577c3663ace57196b7b82b46760cd6aa75",
+  "semantic_hash": "fcda916b56ac27fc439f8aba116ef0294782b407b0239f03de522523b9256643",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/app.css",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_control_mounted",
+      "args": [
+        "ctrl"
+      ],
+      "lineno": 20
+    },
+    {
+      "kind": "async_def",
+      "name": "_run_tactile_animation",
+      "args": [
+        "ctrl"
+      ],
+      "lineno": 33
+    },
+    {
+      "kind": "def",
+      "name": "enable_tactile_button_physics",
+      "args": [],
+      "lineno": 61
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

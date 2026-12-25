@@ -1,0 +1,44 @@
+{
+  "source_file": "src/components/pulsing_typing_indicator.py",
+  "line_count": 160,
+  "byte_size": 5440,
+  "sha256": "d0ad99b8fa5ee5ae4c0fda2dc459baa31d37ea02e562db8937f2e929101c8611",
+  "semantic_hash": "5061a55188764213d58799c862e3dd69d4cab07d3cfd2bda68f573d79e98a3d5",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/chat/PulsingTypingIndicator.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "PulsingTypingIndicator",
+      "methods": [
+        "__init__",
+        "start",
+        "stop",
+        "_pulse_loop"
+      ],
+      "lineno": 11
+    },
+    {
+      "kind": "def",
+      "name": "build_pulsing_typing_indicator",
+      "args": [
+        "page",
+        "accent",
+        "show_avatar",
+        "visible"
+      ],
+      "lineno": 153
+    }
+  ],
+  "flet_controls": {
+    "Container": 5,
+    "Row": 1,
+    "Icon": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

@@ -1,0 +1,64 @@
+{
+  "source_file": "src/components/adaptive_video_player.py",
+  "line_count": 799,
+  "byte_size": 32767,
+  "sha256": "d083b8355548014fe1c32cdae69c138c2f615f9123928a5878e2d20f5ce9bf0b",
+  "semantic_hash": "1bd85546dbd615020f6abcbb754ecae1f02c214dbd730d0bc7ff9299463c8e1e",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/player/AdaptiveVideoPlayer.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "AdaptiveVideoPlayer",
+      "methods": [
+        "__init__",
+        "_get_page",
+        "did_mount",
+        "_resolve_and_mount",
+        "_mount_cinema_card",
+        "_mount_offline_card",
+        "_build_offline_card",
+        "_build_native_player",
+        "_build_webview_player",
+        "_build_empty_placeholder",
+        "_build_youtube_loading_ui",
+        "_build_cinema_card",
+        "_handle_open_youtube",
+        "_handle_mark_complete"
+      ],
+      "lineno": 38
+    }
+  ],
+  "flet_controls": {
+    "Container": 29,
+    "Text": 16,
+    "Row": 12,
+    "Icon": 11,
+    "Column": 6,
+    "Stack": 3,
+    "Image": 3,
+    "ProgressRing": 1,
+    "TextButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Requires internet connection.",
+    "No video source provided",
+    "Connecting to YouTube stream...",
+    "Optimizing high-definition playback",
+    "Click to watch stream on YouTube",
+    "Retry Stream",
+    "Open on YouTube",
+    "Watch on YouTube",
+    "Mark Complete",
+    "HD",
+    "Mark Watched",
+    "Offline",
+    "Watch directly on YouTube",
+    "YouTube"
+  ],
+  "total_ui_copy_strings": 14
+}

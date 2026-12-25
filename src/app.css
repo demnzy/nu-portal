@@ -1,0 +1,184 @@
+@import 'tailwindcss';
+@import './lib/theme/themes.generated.css';
+
+/* ── Dynamic Responsive Corner Radius matching theme_bridge.py:get_dynamic_radius ── */
+:root {
+	--nu-radius: 8px;
+	--nu-radius-card: 14px;
+	--nu-correct: #16a34a;
+	--nu-flag: #d97706;
+	--nu-error: #dc2626;
+}
+
+@media (min-width: 600px) {
+	:root {
+		--nu-radius: 10px;
+		--nu-radius-card: 16px;
+	}
+}
+
+@media (min-width: 960px) {
+	:root {
+		--nu-radius: 12px;
+		--nu-radius-card: 16px;
+	}
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	min-height: 100dvh;
+	background-color: var(--nu-surface);
+	color: var(--nu-on-surface);
+	font-family: var(--nu-font-body);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.nu-heading {
+	font-family: var(--nu-font-heading);
+}
+
+h4,
+h5,
+h6,
+.nu-subheading {
+	font-family: var(--nu-font-subheading);
+}
+
+code,
+pre,
+.nu-mono {
+	font-family: var(--nu-font-mono);
+}
+
+/* ── Tactile Button Physics matching src/theme/tactile_feedback.py ── */
+.nu-tactile {
+	transition:
+		transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+		background-color 160ms ease,
+		border-color 160ms ease,
+		opacity 160ms ease,
+		box-shadow 160ms ease;
+	cursor: pointer;
+	user-select: none;
+}
+
+.nu-tactile:hover:not(:disabled) {
+	transform: translateY(-0.5px);
+}
+
+.nu-tactile:active:not(:disabled) {
+	transform: scale(0.972);
+}
+
+.nu-tactile:disabled {
+	opacity: 0.58;
+	cursor: not-allowed;
+}
+
+/* ── Nu Age Semantic Card & Hairline Surfaces (in @layer components so Tailwind utilities override cleanly) ── */
+@layer components {
+	.nu-card {
+		background-color: var(--nu-card);
+		border: 1px solid var(--nu-outline);
+		border-radius: var(--nu-radius-card);
+		box-shadow: 0 3px 10px color-mix(in srgb, var(--nu-on-surface) 5%, transparent);
+	}
+
+	.nu-input {
+		width: 100%;
+		background-color: color-mix(in srgb, var(--nu-surface-container) 65%, var(--nu-card));
+		color: var(--nu-on-surface);
+		border: 1px solid var(--nu-outline);
+		border-radius: var(--nu-radius);
+		padding: 0.65rem 0.875rem;
+		font-size: 0.875rem;
+		line-height: 1.35rem;
+		outline: none;
+		transition:
+			border-color 150ms ease,
+			box-shadow 150ms ease;
+	}
+
+	.nu-input::placeholder {
+		color: var(--nu-muted);
+	}
+
+	.nu-input:focus {
+		border-color: var(--nu-primary);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--nu-primary) 18%, transparent);
+	}
+
+	.nu-btn-primary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		background-color: var(--nu-primary);
+		color: var(--nu-on-primary);
+		font-weight: 700;
+		font-size: 0.875rem;
+		border-radius: var(--nu-radius);
+		padding: 0.68rem 1.15rem;
+		border: none;
+	}
+
+	.nu-btn-outline {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		background-color: transparent;
+		color: var(--nu-on-surface);
+		font-weight: 600;
+		font-size: 0.84rem;
+		border-radius: var(--nu-radius);
+		padding: 0.64rem 1.05rem;
+		border: 1px solid var(--nu-outline);
+	}
+}
+
+/* ── Out-of-Phase Travelling Grey Shimmer matching shimmer_skeletons.py ── */
+@keyframes nuShimmerPulse {
+	0%,
+	100% {
+		opacity: 0.28;
+	}
+	50% {
+		opacity: 0.65;
+	}
+}
+
+.nu-shimmer-box {
+	background-color: rgba(128, 128, 128, 0.22);
+	border-radius: 8px;
+	animation: nuShimmerPulse 1.5s ease-in-out infinite;
+}
+
+.nu-shimmer-card {
+	background-color: color-mix(in srgb, var(--nu-on-surface) 4%, transparent);
+	border: 1px solid color-mix(in srgb, var(--nu-on-surface) 10%, transparent);
+	border-radius: 14px;
+}
+
+/* Entrance fade-up matching dashboard.py _card animate_opacity + animate_offset */
+@keyframes nuFadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.nu-fade-up {
+	animation: nuFadeUp 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}

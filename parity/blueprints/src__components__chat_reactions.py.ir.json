@@ -1,0 +1,42 @@
+{
+  "source_file": "src/components/chat_reactions.py",
+  "line_count": 120,
+  "byte_size": 4085,
+  "sha256": "87b9fd4e39a096d0f092547ce3ca3c7125b80b90946048f9f3450e5f70f704e4",
+  "semantic_hash": "b346ea14259228f688525773b03b7207230f50f5e7d5ef1ad37cda4b4c70429b",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/chat/ChatReactions.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_reaction_picker_row",
+      "args": [
+        "on_emoji_selected",
+        "palette"
+      ],
+      "lineno": 15
+    },
+    {
+      "kind": "def",
+      "name": "build_reaction_pills_row",
+      "args": [
+        "reactions",
+        "current_user_id",
+        "on_toggle_emoji",
+        "palette"
+      ],
+      "lineno": 52
+    }
+  ],
+  "flet_controls": {
+    "Container": 6,
+    "Row": 3,
+    "Text": 3
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

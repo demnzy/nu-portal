@@ -1,0 +1,52 @@
+{
+  "source_file": "src/components/course_card_theme.py",
+  "line_count": 234,
+  "byte_size": 8085,
+  "sha256": "3a03b8ec664cddf03d33b7e3eea2572136d0f7832b169ae5f7ede988a07380ef",
+  "semantic_hash": "84e64e0f4aae81169824a6f4e0578a340a7bdf25e8a6e07e0b489ae1b82f2568",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/components/courses/courseCardTheme.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_course_module_meta",
+      "args": [
+        "modules_data",
+        "seed_key",
+        "progress"
+      ],
+      "lineno": 4
+    },
+    {
+      "kind": "def",
+      "name": "get_card_palette",
+      "args": [
+        "category",
+        "title",
+        "is_dark"
+      ],
+      "lineno": 151
+    },
+    {
+      "kind": "def",
+      "name": "build_course_avatar",
+      "args": [
+        "image_url",
+        "palette",
+        "size"
+      ],
+      "lineno": 177
+    }
+  ],
+  "flet_controls": {
+    "Container": 4,
+    "Icon": 2,
+    "Image": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

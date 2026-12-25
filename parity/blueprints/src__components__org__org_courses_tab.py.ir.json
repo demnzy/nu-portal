@@ -1,0 +1,68 @@
+{
+  "source_file": "src/components/org/org_courses_tab.py",
+  "line_count": 1218,
+  "byte_size": 26903,
+  "sha256": "bc5ad3ae5d2ddb4abe64066e1b409ae3d6c1963e6a75582184ca6091dda87c6e",
+  "semantic_hash": "3b32736ddb6906a0a9b418e4121bdfd8188776281bb45a19e253b3a0d17351a3",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgCoursesTab.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "build_org_courses_tab",
+      "args": [
+        "page",
+        "org_id",
+        "courses",
+        "members",
+        "categories_cache",
+        "theme_color",
+        "token",
+        "on_course_created"
+      ],
+      "lineno": 19
+    }
+  ],
+  "flet_controls": {
+    "Text": 16,
+    "Container": 15,
+    "Row": 11,
+    "Column": 9,
+    "Icon": 7,
+    "IconButton": 5,
+    "OutlinedButton": 2,
+    "FilledButton": 2,
+    "TextField": 1,
+    "BottomSheet": 1,
+    "ResponsiveRow": 1,
+    "Divider": 1,
+    "Stack": 1,
+    "Image": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.create_course",
+    "src.requests.Courses.get_categories"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "f'/courses/{cid}/manage'",
+    "f'/organisations/{org_id}/courses/{cid}/analytics'",
+    "f'/organisations/{org_id}/courses/{cid}/settings'",
+    "f'/courses/{cid}/view'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search courses by title or description\u2026",
+    "Standard Create",
+    "All",
+    "Courses & Curricula",
+    "No courses match your filter criteria.",
+    "Try adjusting your search query, status, or category.",
+    "Reset Filters",
+    "No courses in academy library yet.",
+    "Create your first course to share knowledge with your students.",
+    "Create Course",
+    "AI Parallel Studio"
+  ],
+  "total_ui_copy_strings": 11
+}

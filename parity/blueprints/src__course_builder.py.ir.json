@@ -1,0 +1,343 @@
+{
+  "source_file": "src/course_builder.py",
+  "line_count": 5419,
+  "byte_size": 221437,
+  "sha256": "a252f61dc93900f0b9d165fdbc03b29469528d378fd97e5224192d7a6c54859a",
+  "semantic_hash": "d2c4aba12f222ada66af5bca66cde2767768fe615733470068724f3ed9e3f199",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/courses/[course_id]/manage/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "reorder_list",
+      "args": [
+        "lst",
+        "old_index",
+        "new_index"
+      ],
+      "lineno": 172
+    },
+    {
+      "kind": "def",
+      "name": "ensure_lesson_shape",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 181
+    },
+    {
+      "kind": "def",
+      "name": "ensure_module_shape",
+      "args": [
+        "module"
+      ],
+      "lineno": 221
+    },
+    {
+      "kind": "def",
+      "name": "is_mobile",
+      "args": [
+        "page"
+      ],
+      "lineno": 234
+    },
+    {
+      "kind": "def",
+      "name": "validate_lesson",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 246
+    },
+    {
+      "kind": "def",
+      "name": "preview_placeholder",
+      "args": [
+        "message",
+        "icon"
+      ],
+      "lineno": 339
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_video_block",
+      "args": [
+        "value",
+        "lesson"
+      ],
+      "lineno": 356
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_notes_block",
+      "args": [
+        "value",
+        "lesson"
+      ],
+      "lineno": 379
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_document_block",
+      "args": [
+        "value",
+        "lesson"
+      ],
+      "lineno": 456
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_text_block",
+      "args": [
+        "value",
+        "lesson"
+      ],
+      "lineno": 544
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_audio_block",
+      "args": [
+        "value",
+        "lesson"
+      ],
+      "lineno": 607
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_cards_block",
+      "args": [
+        "value",
+        "lesson"
+      ],
+      "lineno": 695
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_scenario_ui",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 904
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_assessment_ui",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 1055
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_stepper_ui",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 1179
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_sequencer_ui",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 1320
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_cloze_ui",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 1543
+    },
+    {
+      "kind": "def",
+      "name": "render_preview_code_lab_ui",
+      "args": [
+        "lesson"
+      ],
+      "lineno": 1736
+    },
+    {
+      "kind": "def",
+      "name": "render_lesson_preview",
+      "args": [
+        "lesson",
+        "page"
+      ],
+      "lineno": 2075
+    },
+    {
+      "kind": "async_def",
+      "name": "course_builder_view",
+      "args": [
+        "page",
+        "course_id"
+      ],
+      "lineno": 2112
+    }
+  ],
+  "flet_controls": {
+    "Text": 128,
+    "Container": 116,
+    "Row": 104,
+    "Column": 74,
+    "Icon": 57,
+    "TextField": 38,
+    "IconButton": 33,
+    "OutlinedButton": 15,
+    "TextButton": 14,
+    "Markdown": 13,
+    "Divider": 9,
+    "FilledButton": 8,
+    "AlertDialog": 6,
+    "Button": 6,
+    "PopupMenuItem": 5,
+    "Checkbox": 3,
+    "ProgressBar": 2,
+    "ProgressRing": 2,
+    "PopupMenuButton": 2,
+    "View": 1,
+    "Dropdown": 1,
+    "RadioGroup": 1,
+    "SafeArea": 1,
+    "Stack": 1
+  },
+  "api_dependencies": [
+    "src.requests.Courses.generate_course_draft",
+    "src.requests.Courses.get_course_curriculum",
+    "src.requests.Courses.get_courses",
+    "src.requests.Courses.save_bulk_curriculum",
+    "src.requests.Courses.upload_asset_background",
+    "src.requests.Courses.upload_video_background"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/dashboard'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Program Input (stdin)",
+    "Enter responses before clicking Run (e.g. Alice)...",
+    "Click 'Run Code' to execute in sandbox...",
+    "Run Code",
+    "Edit Lesson",
+    "Preview",
+    "Course Preview",
+    "Drafting",
+    "0 Lessons",
+    "0 Quizzes",
+    "Add Module",
+    "Search modules, lessons, topics...",
+    "Reset Code",
+    "Display name (what learners see)",
+    "Instructor Notes & Resources",
+    "External Video URL (YouTube, Vimeo, or direct MP4)",
+    "https://youtube.com/watch?v=... or https://...",
+    "Lesson Text (Markdown)",
+    "Edit",
+    "Live Preview",
+    "The Scenario (Prompt text for learners)",
+    "Walkthrough Title / Summary (Optional)",
+    "Introduction / Overview (Optional)",
+    "Challenge Prompt / Instructions (e.g. 'Arrange the sequence of events:')",
+    "Cloze Passage (with [[blank]] or [[blank|hint]])",
+    "Word Bank Distractors (comma-separated decoy words)",
+    "Pedagogical Explanation / Key Takeaways (Shown after solving)",
+    "Module Title",
+    "Add Lesson",
+    "Course Topic",
+    "e.g. Modern Full-Stack Development with React and Python",
+    "Target Audience & Context",
+    "e.g. Undergraduate students transitioning from basic scripts to production applications",
+    "AI Draft",
+    "Open live rendering of this HTML/PWA in your browser",
+    "Database Schema & Seed Data (Runs before each query)",
+    "Add Flashcard +",
+    "Branching Choices & Consequences",
+    "Add Choice",
+    "Add Question",
+    "Sequential Steps",
+    "Add Step",
+    "Sequence Items (Ordered from first to last)",
+    "Specify items in their correct chronological or logical order. Learners will see them shuffled.",
+    "Add Sequence Item",
+    "Detected Interactive Blanks:",
+    "Title",
+    "Attached reading material",
+    "Download",
+    "Audio recording & lecture",
+    "Download Audio",
+    "Previous",
+    "Next",
+    "Choose how you would proceed:",
+    "Next Phase",
+    "Sequence is 100% correct! Excellent work.",
+    "All blanks filled with 100% accuracy!",
+    "Word Bank (Tap word to place in next blank):",
+    "Internet required to compile this language.",
+    "Execution Console Output:",
+    "Close",
+    "Loading preview\u2026",
+    "No blanks detected yet. Use [[answer]] or [[answer|hint]].",
+    "Cancel",
+    "All test cases passed successfully!",
+    "Some tests failed. Review the results above.",
+    "Browse",
+    "OR STREAMING LINK",
+    "Verification Test Cases",
+    "Add Test Case",
+    "Add New Module",
+    "Choose Lesson Type",
+    "Generate Curriculum with AI",
+    "Lesson Notes & Key Takeaways",
+    "PDF / RESOURCE",
+    "AUDIO LESSON",
+    "Scenario Outcome & Analysis",
+    "Decision Scenario",
+    "Key Takeaway",
+    "Process Order Challenge",
+    "Shuffle / Reset",
+    "Check Order",
+    "Pedagogical Summary",
+    "Fill in the Blanks Reading",
+    "Clear All",
+    "Check Blanks",
+    "Preview in Browser",
+    "SQLite Mode: Learners run queries locally against an ephemeral in-memory database. Works 100% offline.",
+    "Rename Module",
+    "Move Up",
+    "Move Down",
+    "Delete Module",
+    "Option text",
+    "Python Mode: Safe sandboxed execution with captured stdout and support for standard input via input(). Works 100% offline.",
+    "Add content block",
+    "Attach Reference Files (.pdf, .md, .txt)",
+    "Optional syllabus, slides, or notes for AI to structure",
+    "Describe your course topic, target audience, and optional reference files.",
+    "Image preview unavailable",
+    "Interactive Flashcards",
+    "Tap card or arrows",
+    "Interactive Code Lab",
+    "Card Content (Front prompt / note)",
+    "User Option (e.g. 'Restart the application server')",
+    "Consequence & Explanation (Markdown supported)",
+    "Question Prompt",
+    "Answer Options (check the box next to correct answer)",
+    "Add Option",
+    "Step Explanation (Markdown supported)",
+    "Key Takeaway / Highlight Box (Optional)",
+    "Step Description (What learner sees on the card)",
+    "Pedagogical Explanation / Takeaway (Shown upon solving)",
+    "Test Description",
+    "Test Stdin Input (Optional)",
+    "Expected Output / Substring",
+    "No modules yet in this course.",
+    "Click 'Add Module' or 'AI Draft' above to build your curriculum.",
+    "Step Tag (e.g. 'Setup', 'Phase 1')",
+    "Step Headline"
+  ],
+  "total_ui_copy_strings": 119
+}

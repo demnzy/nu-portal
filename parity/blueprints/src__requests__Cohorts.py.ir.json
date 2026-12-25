@@ -1,0 +1,308 @@
+{
+  "source_file": "src/requests/Cohorts.py",
+  "line_count": 408,
+  "byte_size": 19228,
+  "sha256": "7eb379d8d1ae1ef8b225efb5c26260de0a50c05617828657d996a2c1f1c4a5e1",
+  "semantic_hash": "ed3e6017b24a1a19fe2349cc91934ace762db82b9a4a1c623df77540d8010081",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/cohorts.ts",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "create_cohort",
+      "args": [
+        "token",
+        "org_id",
+        "payload"
+      ],
+      "lineno": 9
+    },
+    {
+      "kind": "async_def",
+      "name": "get_cohorts",
+      "args": [
+        "token",
+        "org_id"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "async_def",
+      "name": "get_cohort_details",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id"
+      ],
+      "lineno": 40
+    },
+    {
+      "kind": "async_def",
+      "name": "update_cohort",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "payload"
+      ],
+      "lineno": 57
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_cohort",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id"
+      ],
+      "lineno": 70
+    },
+    {
+      "kind": "async_def",
+      "name": "add_cohort_courses",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "course_ids"
+      ],
+      "lineno": 83
+    },
+    {
+      "kind": "async_def",
+      "name": "remove_cohort_course",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "course_id"
+      ],
+      "lineno": 96
+    },
+    {
+      "kind": "async_def",
+      "name": "add_cohort_members",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "user_ids"
+      ],
+      "lineno": 109
+    },
+    {
+      "kind": "async_def",
+      "name": "remove_cohort_member",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "user_id"
+      ],
+      "lineno": 122
+    },
+    {
+      "kind": "async_def",
+      "name": "create_cohort_exam",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "payload"
+      ],
+      "lineno": 137
+    },
+    {
+      "kind": "async_def",
+      "name": "get_cohort_exam",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id"
+      ],
+      "lineno": 153
+    },
+    {
+      "kind": "async_def",
+      "name": "update_cohort_exam",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id",
+        "payload"
+      ],
+      "lineno": 166
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_cohort_exam",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id"
+      ],
+      "lineno": 179
+    },
+    {
+      "kind": "async_def",
+      "name": "add_exam_question",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id",
+        "payload"
+      ],
+      "lineno": 192
+    },
+    {
+      "kind": "async_def",
+      "name": "update_exam_question",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id",
+        "q_id",
+        "payload"
+      ],
+      "lineno": 205
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_exam_question",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id",
+        "q_id"
+      ],
+      "lineno": 221
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_exam_questions_file",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id",
+        "file_bytes",
+        "filename"
+      ],
+      "lineno": 234
+    },
+    {
+      "kind": "async_def",
+      "name": "get_exam_question_template_csv",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id"
+      ],
+      "lineno": 251
+    },
+    {
+      "kind": "async_def",
+      "name": "start_cohort_exam",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id"
+      ],
+      "lineno": 273
+    },
+    {
+      "kind": "async_def",
+      "name": "submit_cohort_exam",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id",
+        "payload"
+      ],
+      "lineno": 289
+    },
+    {
+      "kind": "async_def",
+      "name": "save_cohort_exam_progress",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id",
+        "payload"
+      ],
+      "lineno": 305
+    },
+    {
+      "kind": "async_def",
+      "name": "get_exam_gradebook",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id"
+      ],
+      "lineno": 321
+    },
+    {
+      "kind": "async_def",
+      "name": "export_exam_gradebook_csv",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "exam_id"
+      ],
+      "lineno": 334
+    },
+    {
+      "kind": "async_def",
+      "name": "get_learner_cohorts",
+      "args": [
+        "token"
+      ],
+      "lineno": 349
+    },
+    {
+      "kind": "async_def",
+      "name": "get_cohort_health",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id"
+      ],
+      "lineno": 365
+    },
+    {
+      "kind": "async_def",
+      "name": "intervene_cohort",
+      "args": [
+        "token",
+        "org_id",
+        "cohort_id",
+        "target_status",
+        "user_ids",
+        "custom_title",
+        "custom_message"
+      ],
+      "lineno": 379
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

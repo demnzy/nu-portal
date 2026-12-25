@@ -1,0 +1,116 @@
+{
+  "source_file": "src/requests/enrollments.py",
+  "line_count": 249,
+  "byte_size": 10419,
+  "sha256": "78da614e4a7749c782147af47129f3884ff7c0880a82fa75013f2973599106d3",
+  "semantic_hash": "c7da1ea72352f28bd027f5000cd7c57477cf37eee57720ee9b331e3de8460b45",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/enrollments.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_auth_headers",
+      "args": [
+        "token"
+      ],
+      "lineno": 12
+    },
+    {
+      "kind": "async_def",
+      "name": "get_enrollments",
+      "args": [
+        "token",
+        "params"
+      ],
+      "lineno": 17
+    },
+    {
+      "kind": "async_def",
+      "name": "enrol_user",
+      "args": [
+        "token",
+        "course_id",
+        "params"
+      ],
+      "lineno": 42
+    },
+    {
+      "kind": "async_def",
+      "name": "get_enrolled_students",
+      "args": [
+        "token",
+        "course_id",
+        "params"
+      ],
+      "lineno": 71
+    },
+    {
+      "kind": "async_def",
+      "name": "bulk_enrol_students",
+      "args": [
+        "token",
+        "course_id",
+        "payload",
+        "params"
+      ],
+      "lineno": 95
+    },
+    {
+      "kind": "async_def",
+      "name": "bulk_unenrol_students",
+      "args": [
+        "token",
+        "course_id",
+        "payload",
+        "params"
+      ],
+      "lineno": 120
+    },
+    {
+      "kind": "async_def",
+      "name": "get_enrollment",
+      "args": [
+        "token",
+        "course_id"
+      ],
+      "lineno": 145
+    },
+    {
+      "kind": "async_def",
+      "name": "get_enrollment_stats",
+      "args": [
+        "token",
+        "enrollment_id"
+      ],
+      "lineno": 176
+    },
+    {
+      "kind": "async_def",
+      "name": "get_weekly_activity",
+      "args": [
+        "token",
+        "course_id",
+        "params"
+      ],
+      "lineno": 207
+    },
+    {
+      "kind": "async_def",
+      "name": "unenrol_from_course",
+      "args": [
+        "token",
+        "course_id"
+      ],
+      "lineno": 235
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

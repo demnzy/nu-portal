@@ -1,0 +1,29 @@
+{
+  "source_file": "src/components/nu_coin_icon.py",
+  "line_count": 17,
+  "byte_size": 509,
+  "sha256": "d18a9203a1ba7665f13c5984572d31023067a22fdab76f69d4751960652344b7",
+  "semantic_hash": "a345825ff180402d7af86eeb2277549a7997f1130f1505bef2cc7044179aea8d",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/components/ui/NuCoinIcon.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "nu_coin_icon",
+      "args": [
+        "size",
+        "tooltip"
+      ],
+      "lineno": 5
+    }
+  ],
+  "flet_controls": {
+    "Image": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

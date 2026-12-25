@@ -1,0 +1,59 @@
+{
+  "source_file": "src/utils/dropdown_theme.py",
+  "line_count": 85,
+  "byte_size": 3293,
+  "sha256": "2d0baa15e2ee14412cc3a9a92a9f6bdbf9db475869a307fca8ae31d0d56f6fb7",
+  "semantic_hash": "ad7967901d0f5263fcbc69536f32097fe6c3cbdf7463531d11ad654de88f806c",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/utils/dropdown-theme.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_dropdown_menu_style",
+      "args": [
+        "page"
+      ],
+      "lineno": 21
+    },
+    {
+      "kind": "def",
+      "name": "apply_dropdown_theme",
+      "args": [
+        "dropdown",
+        "menu_height",
+        "border_radius",
+        "dense"
+      ],
+      "lineno": 31
+    },
+    {
+      "kind": "def",
+      "name": "create_styled_dropdown",
+      "args": [
+        "label",
+        "value",
+        "options",
+        "hint_text",
+        "width",
+        "expand",
+        "on_select",
+        "on_change",
+        "menu_height",
+        "border_radius",
+        "dense",
+        "disabled",
+        "visible"
+      ],
+      "lineno": 57
+    }
+  ],
+  "flet_controls": {
+    "Dropdown": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

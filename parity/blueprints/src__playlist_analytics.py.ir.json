@@ -1,0 +1,88 @@
+{
+  "source_file": "src/playlist_analytics.py",
+  "line_count": 859,
+  "byte_size": 43159,
+  "sha256": "182576f350cec9bf6577a2d5335e5a985cf54703561016034bd1ec8cda05044d",
+  "semantic_hash": "d800c4dbafb0484cce3f0fec401ed4931e851ccab91f104afb2debf01c169d2a",
+  "wave": "wave_2",
+  "target_web_path": "src/routes/(app)/playlists/[id]/analytics/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_pill",
+      "args": [
+        "label",
+        "bg",
+        "fg",
+        "icon"
+      ],
+      "lineno": 14
+    },
+    {
+      "kind": "def",
+      "name": "_section_header",
+      "args": [
+        "title",
+        "subtitle"
+      ],
+      "lineno": 27
+    },
+    {
+      "kind": "def",
+      "name": "_progress_color",
+      "args": [
+        "pct"
+      ],
+      "lineno": 36
+    },
+    {
+      "kind": "async_def",
+      "name": "playlist_analytics_view",
+      "args": [
+        "page",
+        "org_id",
+        "playlist_id"
+      ],
+      "lineno": 44
+    }
+  ],
+  "flet_controls": {
+    "Container": 48,
+    "Text": 29,
+    "Row": 23,
+    "Column": 20,
+    "Icon": 8,
+    "IconButton": 7,
+    "View": 1,
+    "TextField": 1,
+    "ResponsiveRow": 1,
+    "FilledButton": 1,
+    "ProgressBar": 1
+  },
+  "api_dependencies": [
+    "src.requests.chats.start_direct_message",
+    "src.requests.organisations.get_my_organisation",
+    "src.requests.playlists.get_playlist",
+    "src.requests.playlists.get_playlist_analytics"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/nu-chat'",
+    "f'/organisations/{org_id}' if org_id else '/organisations'",
+    "f'/courses/{cid}'",
+    "f'/member/{sid}'",
+    "f'/playlists/{playlist_id}/build'",
+    "f'/playlists/{playlist_id}/settings'",
+    "f'/playlists/{playlist_id}'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search pathfinders\u2026",
+    "Pathway Analytics Unavailable",
+    "Retry Telemetry",
+    "No courses mapped to this pathway yet.",
+    "No pathfinders match this filter.",
+    "Pathway Analytics"
+  ],
+  "total_ui_copy_strings": 6
+}

@@ -1,0 +1,44 @@
+{
+  "source_file": "src/components/chat_attachment_sheet.py",
+  "line_count": 141,
+  "byte_size": 4769,
+  "sha256": "c5156484429a62b911b1b05d3f5e2b52c4f626df1ee202b3e41f16fd596ee3d0",
+  "semantic_hash": "ca72a26ea78d2e56c97e73e811986113cef39195d9a45468c4f6c7a9976db959",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/chat/ChatAttachmentSheet.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_chat_actions_sheet",
+      "args": [
+        "page",
+        "palette",
+        "on_open_poll",
+        "on_trigger_ai",
+        "on_trigger_duel",
+        "on_pick_image",
+        "on_pick_voice_note",
+        "on_close_callback"
+      ],
+      "lineno": 14
+    }
+  ],
+  "flet_controls": {
+    "Container": 3,
+    "Icon": 3,
+    "Text": 3,
+    "Row": 2,
+    "Column": 2,
+    "AlertDialog": 1,
+    "TextButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Close",
+    "Chat Actions"
+  ],
+  "total_ui_copy_strings": 2
+}

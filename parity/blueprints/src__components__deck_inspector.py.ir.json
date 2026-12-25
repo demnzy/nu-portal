@@ -1,0 +1,50 @@
+{
+  "source_file": "src/components/deck_inspector.py",
+  "line_count": 455,
+  "byte_size": 18990,
+  "sha256": "8f853df91bf79422b7c21dcc11c01521a711329742dd54349639d94c82b0e773",
+  "semantic_hash": "363295dd37a2cdef1e9486d1d05f407c3593364aa3bee324ece9924a04294abf",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/DeckInspector.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_deck_inspector",
+      "args": [
+        "page",
+        "token",
+        "material",
+        "preloaded_cards"
+      ],
+      "lineno": 19
+    }
+  ],
+  "flet_controls": {
+    "Text": 13,
+    "Container": 12,
+    "Row": 11,
+    "Column": 8,
+    "Icon": 4,
+    "IconButton": 3,
+    "TextField": 1,
+    "AlertDialog": 1,
+    "ProgressRing": 1,
+    "Markdown": 1
+  },
+  "api_dependencies": [
+    "src.requests.study.get_all_cards"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Search questions, answers or keywords\u2026",
+    "Loading\u2026",
+    "Fetching full deck questions & answers\u2026",
+    "Retrieving all active recall cards for this material",
+    "Full Q&A Deck",
+    "QUESTION",
+    "ANSWER & EXPLANATION"
+  ],
+  "total_ui_copy_strings": 7
+}

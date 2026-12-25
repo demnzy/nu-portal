@@ -1,0 +1,82 @@
+{
+  "source_file": "src/components/org/org_plan_modal.py",
+  "line_count": 590,
+  "byte_size": 26559,
+  "sha256": "e8339beb5dced8dc85890439619ee24af8a419e2176c20b670d27b3fb78b309f",
+  "semantic_hash": "12c353de355acb44a0ef42e40970f6fa4aa949ece88a3290278e2051517ae60e",
+  "wave": "wave_2",
+  "target_web_path": "src/lib/components/org/OrgPlanModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_org_billing_history_modal",
+      "args": [
+        "page",
+        "org_id",
+        "theme_color",
+        "token"
+      ],
+      "lineno": 9
+    },
+    {
+      "kind": "def",
+      "name": "open_org_plan_modal",
+      "args": [
+        "page",
+        "org_data",
+        "theme_color",
+        "token",
+        "on_plan_upgraded"
+      ],
+      "lineno": 155
+    }
+  ],
+  "flet_controls": {
+    "Text": 33,
+    "Container": 21,
+    "Row": 21,
+    "Column": 12,
+    "Icon": 11,
+    "AlertDialog": 3,
+    "TextButton": 3,
+    "IconButton": 3,
+    "ProgressRing": 3,
+    "FilledButton": 2,
+    "OutlinedButton": 2,
+    "ResponsiveRow": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.organisations.get_org_plans",
+    "src.requests.payments.get_org_payment_history",
+    "src.requests.payments.initialize_payment",
+    "src.requests.payments.verify_payment"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Verify Payment",
+    "Close",
+    "Current Plan",
+    "Verifying Transaction\u2026",
+    "Cancel",
+    "Ecosystem Partner",
+    "Fetching transactions\u2026",
+    "Loading academy tier catalog\u2026",
+    "Complete Upgrade",
+    "Workspace Billing History",
+    "CURRENT PLAN",
+    "FLAGSHIP TIER",
+    "No workspace transaction records yet.",
+    "Plan upgrades and subscription renewals will be listed here.",
+    "After completing payment on Paystack, tap below to confirm and apply your new limits immediately.",
+    "No Organization Plans Configured",
+    "There are currently no active organization subscription tiers configured on the platform.",
+    "MOST POPULAR",
+    "Upgrade Workspace Capacity",
+    "Billing History",
+    "Your subscription has expired. Advanced features are paused. Existing data is safe."
+  ],
+  "total_ui_copy_strings": 21
+}

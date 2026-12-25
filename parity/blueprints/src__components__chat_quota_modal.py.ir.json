@@ -1,0 +1,45 @@
+{
+  "source_file": "src/components/chat_quota_modal.py",
+  "line_count": 203,
+  "byte_size": 8198,
+  "sha256": "9d8e87c1ab34ea3fd5fff057b00ef33c57d66520de43dce823abf4c1389a8f69",
+  "semantic_hash": "5a5ba587bc3630ba2e6cff25060d6255a0ba23a539da0a253212077fce8afa30",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/chat/ChatQuotaModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_chat_quota_modal",
+      "args": [
+        "page",
+        "quota_info",
+        "on_upgrade"
+      ],
+      "lineno": 12
+    }
+  ],
+  "flet_controls": {
+    "Text": 9,
+    "Row": 6,
+    "Column": 5,
+    "Container": 5,
+    "Icon": 5,
+    "Button": 2,
+    "TextButton": 2,
+    "AlertDialog": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/store'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "I'll wait until tomorrow",
+    "Upgrade to Pro Scholar",
+    "Upgrade to Pro (\u20a63,000/mo)",
+    "Daily AI Limit Reached"
+  ],
+  "total_ui_copy_strings": 4
+}

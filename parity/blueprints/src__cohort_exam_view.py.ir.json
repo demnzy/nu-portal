@@ -1,0 +1,54 @@
+{
+  "source_file": "src/cohort_exam_view.py",
+  "line_count": 173,
+  "byte_size": 7229,
+  "sha256": "bfacca3d6a23acfcc876066311657f19ebfd360787bee844c3455e8a889dafdc",
+  "semantic_hash": "783efb1885c38681720af7d401317cb5d18107b27e930d915f9367f53d9a1427",
+  "wave": "wave_1d",
+  "target_web_path": "src/routes/(immersive)/cohorts/[cohort_id]/exams/[exam_id]/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "cohort_exam_page_view",
+      "args": [
+        "page",
+        "cohort_id",
+        "exam_id",
+        "org_id",
+        "back_target"
+      ],
+      "lineno": 18
+    }
+  ],
+  "flet_controls": {
+    "Container": 7,
+    "Text": 7,
+    "View": 4,
+    "Column": 3,
+    "Icon": 3,
+    "FilledButton": 3
+  },
+  "api_dependencies": [
+    "src.requests.Cohorts.get_learner_cohorts",
+    "src.requests.Cohorts.start_cohort_exam"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "effective_back",
+    "'/login'",
+    "'/cohorts'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Authentication Required",
+    "Please log in to access this assessment.",
+    "Log In",
+    "Cohort Not Found",
+    "Unable to determine the organization associated with this cohort. Please return to your cohorts list.",
+    "Return to Cohorts",
+    "Assessment Unavailable",
+    "If you need an additional attempt or have questions about your assessment window, please reach out to your instructor or cohort administrator.",
+    "Return to Cohort"
+  ],
+  "total_ui_copy_strings": 9
+}

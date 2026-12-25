@@ -1,0 +1,54 @@
+{
+  "source_file": "src/components/milestone_share_modal.py",
+  "line_count": 418,
+  "byte_size": 16267,
+  "sha256": "e2b062b84bc0cf81039ca207944310e46915eb923375e6c5f1c6ab4e282c33e6",
+  "semantic_hash": "9d685f120c9be9eeebb602796fdc44319b78e902655ce9e4e7433d6117210c47",
+  "wave": "wave_1e",
+  "target_web_path": "src/lib/components/gamification/MilestoneShareModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "open_milestone_share_modal",
+      "args": [
+        "page",
+        "milestone_type",
+        "user_name",
+        "metric_value",
+        "subtitle",
+        "tagline",
+        "on_dismiss"
+      ],
+      "lineno": 20
+    }
+  ],
+  "flet_controls": {
+    "Row": 10,
+    "Text": 8,
+    "Icon": 7,
+    "Container": 6,
+    "Column": 3,
+    "OutlinedButton": 2,
+    "Image": 2,
+    "Button": 1,
+    "ProgressRing": 1,
+    "AlertDialog": 1,
+    "TextButton": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Crafting celebration card...",
+    "Keep Learning",
+    "Copied!",
+    "Saved!",
+    "Share on Socials",
+    "Copy Caption",
+    "Download Card",
+    "Card preview unavailable."
+  ],
+  "total_ui_copy_strings": 8
+}

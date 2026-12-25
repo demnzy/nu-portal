@@ -1,0 +1,151 @@
+{
+  "source_file": "src/dashboard.py",
+  "line_count": 2040,
+  "byte_size": 92614,
+  "sha256": "3b17315841010e19cfe94bdea90915429a77a1e3916cb7d529af183086a02547",
+  "semantic_hash": "8cff1184e55d3d984ac114d42776f85217ec1c48715121d778caaf6cd9dfa8c5",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/routes/(app)/dashboard/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_section_label",
+      "args": [
+        "text"
+      ],
+      "lineno": 22
+    },
+    {
+      "kind": "def",
+      "name": "_card",
+      "args": [
+        "content",
+        "padding"
+      ],
+      "lineno": 26
+    },
+    {
+      "kind": "def",
+      "name": "_get_app_disk_state",
+      "args": [],
+      "lineno": 64
+    },
+    {
+      "kind": "def",
+      "name": "_set_app_disk_state",
+      "args": [
+        "key",
+        "val"
+      ],
+      "lineno": 76
+    },
+    {
+      "kind": "async_def",
+      "name": "check_should_show_onboarding",
+      "args": [
+        "page"
+      ],
+      "lineno": 89
+    },
+    {
+      "kind": "async_def",
+      "name": "mark_onboarding_seen",
+      "args": [
+        "page",
+        "data"
+      ],
+      "lineno": 101
+    },
+    {
+      "kind": "async_def",
+      "name": "dashboard_view",
+      "args": [
+        "page"
+      ],
+      "lineno": 125
+    }
+  ],
+  "flet_controls": {
+    "Row": 60,
+    "Text": 59,
+    "Container": 59,
+    "Column": 36,
+    "Icon": 28,
+    "Button": 5,
+    "Stack": 4,
+    "TextButton": 4,
+    "Image": 2,
+    "View": 1,
+    "RefreshIndicator": 1,
+    "OutlinedButton": 1,
+    "SafeArea": 1,
+    "ProgressRing": 1,
+    "FilledButton": 1
+  },
+  "api_dependencies": [
+    "src.requests.Cohorts.get_learner_cohorts",
+    "src.requests.chats.get_all_users",
+    "src.requests.enrollments.get_enrollments",
+    "src.requests.objectives.get_platform_objectives_api",
+    "src.requests.study_partners.get_active_partnership",
+    "src.requests.study_partners.get_shared_study_packs_api",
+    "src.requests.study_partners.preview_shared_study_pack_api"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.has_any_downloaded_courses"
+  ],
+  "route_navigations": [
+    "'/self-study'",
+    "'/network'",
+    "'/profile'",
+    "'/self-study?tab=quizzes'",
+    "'/leaderboards'",
+    "f'/courses/{cid}/view'",
+    "f'/cohorts/{target_cid}'",
+    "'/courses'",
+    "'/cohorts'",
+    "'/offline'"
+  ],
+  "responsive_breakpoints": [
+    "(page.width or 400) >= 720",
+    "(page.width or 400) >= 800",
+    "page.width < 768",
+    "(page.width or 400) >= 680"
+  ],
+  "ui_copy_strings": [
+    "Weekly Pace",
+    "-- Courses",
+    "Self-Study Hub",
+    "Turn your materials into interactive flashcards, adaptive quizzes, and timed exam simulators with smart spaced repetition.",
+    "Student Network",
+    "Connect with peers, collaborate with study buddies, discover learners in your organization, and grow together.",
+    "Categorize your study paths.",
+    "Browse Catalog \u2192",
+    "Launch Study Hub",
+    "Explore Network",
+    "Quick Practice (60s) \u2192",
+    "View Leaderboards",
+    "Complete daily learning objectives to earn Nu-Coins & climb the rankings.",
+    "Loading...",
+    "View All \u2192",
+    "View All",
+    "You have downloaded courses saved locally. Keep studying even without an active internet connection.",
+    "No courses in progress.",
+    "Find a course \u2192",
+    "Courses",
+    "\u2694\ufe0f Casual Match",
+    "Preview Deck",
+    "Campus Leaderboards & Objectives",
+    "My Training Cohorts",
+    "Play Duel Now",
+    "Continue Learning",
+    "Downloaded Courses Ready",
+    "View Downloads",
+    "Activity Thread",
+    "Weekly Learning Velocity",
+    "Learning Focus",
+    "By Category",
+    "Beat their score to claim victory & streak points!"
+  ],
+  "total_ui_copy_strings": 33
+}

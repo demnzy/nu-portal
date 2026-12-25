@@ -1,0 +1,81 @@
+{
+  "source_file": "src/components/study_partner_cockpit.py",
+  "line_count": 1252,
+  "byte_size": 64156,
+  "sha256": "61caaf4ac531a49b9681baf85e2df71d470b8d328dfa10265e7f7b5406e1ba54",
+  "semantic_hash": "31d3e2ba82dbdadaaa746fc91972bc27d7ed46e3f5b629776ff79c0baae33749",
+  "wave": "wave_1c",
+  "target_web_path": "src/lib/components/study/StudyPartnerCockpit.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_initials",
+      "args": [
+        "first",
+        "last"
+      ],
+      "lineno": 35
+    },
+    {
+      "kind": "def",
+      "name": "build_study_partner_cockpit",
+      "args": [
+        "page",
+        "token",
+        "available_materials",
+        "on_refresh"
+      ],
+      "lineno": 39
+    }
+  ],
+  "flet_controls": {
+    "Text": 45,
+    "Row": 42,
+    "Container": 36,
+    "Icon": 25,
+    "Column": 10,
+    "ProgressRing": 3,
+    "Button": 3,
+    "TextButton": 2,
+    "ResponsiveRow": 2,
+    "ProgressBar": 2,
+    "AlertDialog": 1
+  },
+  "api_dependencies": [
+    "src.requests.study_partners.get_active_partnership",
+    "src.requests.study_partners.nudge_study_partner",
+    "src.requests.study_partners.share_study_pack_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/leaderboards?tab=objectives'",
+    "'/leaderboards?tab=leaderboards'",
+    "'/leaderboards?tab=history'",
+    "'/network?tab=partners'"
+  ],
+  "responsive_breakpoints": [
+    "(page.width or 800) >= 768"
+  ],
+  "ui_copy_strings": [
+    "Cancel",
+    "Share",
+    "Share Pack",
+    "15-Q Duel",
+    "Objectives",
+    "Packs",
+    "Ranks",
+    "History",
+    "Offline (Cached)",
+    "No Study Materials in Vault",
+    "Create flashcards, notes, or import past papers in the Self-Study Hub first!",
+    "Syncing\u2026",
+    "Connecting to accountability partner & daily goals",
+    "Accountability Duo",
+    "Pair up with a study partner to maintain daily streaks & challenge each other in Duels.",
+    "Find Partner",
+    "Play Duel Now",
+    "Syncing Duo Streak\u2026",
+    "You"
+  ],
+  "total_ui_copy_strings": 19
+}

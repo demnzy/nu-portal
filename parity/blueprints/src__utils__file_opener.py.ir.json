@@ -1,0 +1,131 @@
+{
+  "source_file": "src/utils/file_opener.py",
+  "line_count": 1350,
+  "byte_size": 51035,
+  "sha256": "da1652f057c6560e25f6d35528b0c2ebfdab5a8d70335e3f7bc8bed4bd174a3d",
+  "semantic_hash": "639408983e53eebe3065de81157e5a12c3ae0a191f6dc6e22870a0452fbd3ebd",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/utils/file-opener.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "get_system_downloads_dir",
+      "args": [],
+      "lineno": 22
+    },
+    {
+      "kind": "def",
+      "name": "show_page_snackbar",
+      "args": [
+        "page",
+        "snack",
+        "icon",
+        "bgcolor"
+      ],
+      "lineno": 88
+    },
+    {
+      "kind": "async_def",
+      "name": "safe_set_clipboard",
+      "args": [
+        "page",
+        "text"
+      ],
+      "lineno": 321
+    },
+    {
+      "kind": "async_def",
+      "name": "safe_share_text",
+      "args": [
+        "page",
+        "text",
+        "title",
+        "subject",
+        "fallback_toast"
+      ],
+      "lineno": 362
+    },
+    {
+      "kind": "async_def",
+      "name": "open_or_download_asset",
+      "args": [
+        "page",
+        "target_url_or_path",
+        "file_name"
+      ],
+      "lineno": 401
+    },
+    {
+      "kind": "async_def",
+      "name": "export_text_or_markdown_as_pdf",
+      "args": [
+        "page",
+        "title",
+        "text",
+        "subtitle"
+      ],
+      "lineno": 563
+    },
+    {
+      "kind": "def",
+      "name": "synthesize_material_question_bank",
+      "args": [
+        "material_id",
+        "title",
+        "raw_content",
+        "scoped_cards",
+        "page"
+      ],
+      "lineno": 822
+    },
+    {
+      "kind": "async_def",
+      "name": "launch_html_in_desktop_browser",
+      "args": [
+        "html_code",
+        "page",
+        "file_stem",
+        "suppress_toast"
+      ],
+      "lineno": 971
+    },
+    {
+      "kind": "def",
+      "name": "open_web_preview_modal",
+      "args": [
+        "page",
+        "html_code",
+        "title"
+      ],
+      "lineno": 1128
+    }
+  ],
+  "flet_controls": {
+    "Text": 17,
+    "Row": 14,
+    "Container": 13,
+    "SnackBar": 10,
+    "Icon": 8,
+    "AlertDialog": 1,
+    "Column": 1,
+    "FilledButton": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [
+    "src.local_db.get_local_db"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "HTML5",
+    "Close",
+    "CSS",
+    "JS",
+    "No document path or URL provided.",
+    "File not found in local offline storage.",
+    "Failed to launch browser for preview.",
+    "sandbox://preview.local"
+  ],
+  "total_ui_copy_strings": 8
+}

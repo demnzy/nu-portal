@@ -1,0 +1,82 @@
+{
+  "source_file": "src/components/bottom_appbar.py",
+  "line_count": 442,
+  "byte_size": 17465,
+  "sha256": "5e9d2d82593e6db7c0a61e03c033f839eee81721dae4d633d35c863c06b3cab1",
+  "semantic_hash": "ac21ae5ee3ab20550a719fa4f700e38fcb515ff1f3203924d81537cedae7863b",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/components/shell/FloatingCapsuleNav.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_get_nav_theme",
+      "args": [
+        "page",
+        "is_dark"
+      ],
+      "lineno": 6
+    },
+    {
+      "kind": "class",
+      "name": "BottomAppBarThemeManager",
+      "methods": [
+        "register",
+        "unregister",
+        "notify_theme_changed"
+      ],
+      "lineno": 39
+    },
+    {
+      "kind": "class",
+      "name": "NavPillItem",
+      "methods": [
+        "__init__",
+        "_handle_click",
+        "update_badge",
+        "set_active"
+      ],
+      "lineno": 70
+    },
+    {
+      "kind": "class",
+      "name": "PersistentBottomAppBar",
+      "methods": [
+        "__init__",
+        "_is_match",
+        "get_adjacent_route",
+        "_update_unread_badge",
+        "_on_item_navigate",
+        "refresh",
+        "responsive_update",
+        "update_theme",
+        "set_active_route"
+      ],
+      "lineno": 168
+    },
+    {
+      "kind": "def",
+      "name": "get_bottom_appbar",
+      "args": [
+        "page"
+      ],
+      "lineno": 437
+    }
+  ],
+  "flet_controls": {
+    "Container": 4,
+    "Text": 2,
+    "Row": 2,
+    "Icon": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "route"
+  ],
+  "responsive_breakpoints": [
+    "page.width >= 800",
+    "self.page.width >= 800"
+  ],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

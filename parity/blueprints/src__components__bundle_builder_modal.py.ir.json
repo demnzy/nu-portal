@@ -1,0 +1,68 @@
+{
+  "source_file": "src/components/bundle_builder_modal.py",
+  "line_count": 690,
+  "byte_size": 28355,
+  "sha256": "c3b79e954cca40082338eed71196b3449216576033b6ebb8ecbf166172e8b1b6",
+  "semantic_hash": "9d21e66ffc502d2d0fa38facdace5883bfdd59cf605e445267570166b700d21f",
+  "wave": "wave_3",
+  "target_web_path": "src/lib/components/admin/BundleBuilderModal.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "show_bundle_builder_dialog",
+      "args": [
+        "page",
+        "available_packs",
+        "existing_bundle",
+        "on_save"
+      ],
+      "lineno": 37
+    }
+  ],
+  "flet_controls": {
+    "Text": 23,
+    "Row": 20,
+    "Container": 17,
+    "Column": 17,
+    "Icon": 8,
+    "TextField": 5,
+    "IconButton": 5,
+    "FilledButton": 2,
+    "AlertDialog": 2,
+    "Dropdown": 2,
+    "TextButton": 2,
+    "Slider": 1,
+    "ProgressRing": 1,
+    "OutlinedButton": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [
+    "screen_width >= 920"
+  ],
+  "ui_copy_strings": [
+    "Bundle Title (e.g. Science Revision Mega Pack)",
+    "Banner Image URL (Optional)",
+    "https://...",
+    "Bundle Description / Syllabus Scope",
+    "Bundle Price (Nu-Coins)",
+    "0 Packs",
+    "0 Questions",
+    "Original: 0 Coins",
+    "Search available study packs...",
+    "20% Savings",
+    "Add Another Study Pack to Bundle",
+    "Cancel",
+    "Bundle Roadmap is Empty",
+    "Add individual subject packs to build a comprehensive multi-subject bundle.",
+    "Add First Study Pack",
+    "Add Study Pack to Bundle",
+    "No available study packs found",
+    "Bundle Curriculum Sequence",
+    "Discount:",
+    "0 for Free Bundle"
+  ],
+  "total_ui_copy_strings": 20
+}

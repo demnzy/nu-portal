@@ -1,0 +1,186 @@
+{
+  "source_file": "src/services/shareable_card_engine.py",
+  "line_count": 627,
+  "byte_size": 26639,
+  "sha256": "92bcd8d4c014a12f3b4ff1121bb0dd9269773013ad3cafc12c126976f008e4f1",
+  "semantic_hash": "92a60c5489704348c56c91af2ad674fafd4f0328e48d7abbcda00880ae5f4961",
+  "wave": "wave_1e",
+  "target_web_path": "src/lib/services/shareable-card-canvas.ts",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "MilestoneType",
+      "methods": [],
+      "lineno": 32
+    },
+    {
+      "kind": "def",
+      "name": "strip_emojis",
+      "args": [
+        "text"
+      ],
+      "lineno": 76
+    },
+    {
+      "kind": "def",
+      "name": "_draw_text_styled",
+      "args": [
+        "canvas",
+        "xy",
+        "text",
+        "font",
+        "fill"
+      ],
+      "lineno": 95
+    },
+    {
+      "kind": "def",
+      "name": "_get_font",
+      "args": [
+        "size",
+        "bold"
+      ],
+      "lineno": 108
+    },
+    {
+      "kind": "def",
+      "name": "_extract_initials",
+      "args": [
+        "name"
+      ],
+      "lineno": 142
+    },
+    {
+      "kind": "def",
+      "name": "_load_avatar_image",
+      "args": [
+        "source"
+      ],
+      "lineno": 152
+    },
+    {
+      "kind": "def",
+      "name": "_build_avatar_subject",
+      "args": [
+        "avatar_source",
+        "user_name",
+        "size",
+        "radius",
+        "theme_bg",
+        "theme_ring"
+      ],
+      "lineno": 194
+    },
+    {
+      "kind": "def",
+      "name": "_tile_doodle_wallpaper",
+      "args": [
+        "img",
+        "width",
+        "height",
+        "alpha",
+        "dark_mode"
+      ],
+      "lineno": 243
+    },
+    {
+      "kind": "def",
+      "name": "_paste_app_logo_footer",
+      "args": [
+        "img",
+        "width",
+        "height",
+        "pad_left",
+        "light_text"
+      ],
+      "lineno": 265
+    },
+    {
+      "kind": "def",
+      "name": "_render_streak_card",
+      "args": [
+        "img",
+        "width",
+        "height",
+        "header_text",
+        "metric_disp",
+        "sub_disp",
+        "witty_quote",
+        "avatar_source",
+        "user_name"
+      ],
+      "lineno": 303
+    },
+    {
+      "kind": "def",
+      "name": "_render_cbt_card",
+      "args": [
+        "img",
+        "width",
+        "height",
+        "header_text",
+        "metric_disp",
+        "sub_disp",
+        "witty_quote",
+        "avatar_source",
+        "user_name"
+      ],
+      "lineno": 363
+    },
+    {
+      "kind": "def",
+      "name": "_render_objective_card",
+      "args": [
+        "img",
+        "width",
+        "height",
+        "header_text",
+        "metric_disp",
+        "sub_disp",
+        "witty_quote",
+        "avatar_source",
+        "user_name"
+      ],
+      "lineno": 421
+    },
+    {
+      "kind": "def",
+      "name": "_render_bento_card",
+      "args": [
+        "img",
+        "width",
+        "height",
+        "header_text",
+        "metric_disp",
+        "sub_disp",
+        "witty_quote",
+        "avatar_source",
+        "user_name"
+      ],
+      "lineno": 478
+    },
+    {
+      "kind": "def",
+      "name": "generate_milestone_card",
+      "args": [
+        "milestone_type",
+        "user_name",
+        "avatar_source",
+        "metric_value",
+        "subtitle",
+        "tagline",
+        "detail_note",
+        "output_path",
+        "design_variant"
+      ],
+      "lineno": 531
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

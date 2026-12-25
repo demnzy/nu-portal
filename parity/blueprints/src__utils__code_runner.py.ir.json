@@ -1,0 +1,164 @@
+{
+  "source_file": "src/utils/code_runner.py",
+  "line_count": 914,
+  "byte_size": 33938,
+  "sha256": "3bbb1c61cec1f754225ce7d4355951c0f6e0fefa537c7097a0da20a1cab6a184",
+  "semantic_hash": "92bb72c2bf1654f3906f56da04dd7e60d5a650772df528be09aea17ecc5d225a",
+  "wave": "wave_1b",
+  "target_web_path": "src/lib/workers/code-runner.worker.ts",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "SafetyViolationError",
+      "methods": [],
+      "lineno": 57
+    },
+    {
+      "kind": "def",
+      "name": "_b64_encode",
+      "args": [
+        "s"
+      ],
+      "lineno": 61
+    },
+    {
+      "kind": "def",
+      "name": "_b64_decode",
+      "args": [
+        "s"
+      ],
+      "lineno": 65
+    },
+    {
+      "kind": "def",
+      "name": "check_python_safety",
+      "args": [
+        "code"
+      ],
+      "lineno": 74
+    },
+    {
+      "kind": "def",
+      "name": "_safe_import",
+      "args": [
+        "name",
+        "globals",
+        "locals",
+        "fromlist",
+        "level"
+      ],
+      "lineno": 124
+    },
+    {
+      "kind": "def",
+      "name": "_build_safe_builtins",
+      "args": [
+        "safe_input_fn"
+      ],
+      "lineno": 131
+    },
+    {
+      "kind": "def",
+      "name": "_build_safe_globals",
+      "args": [
+        "safe_input_fn"
+      ],
+      "lineno": 142
+    },
+    {
+      "kind": "def",
+      "name": "detects_stdin",
+      "args": [
+        "language",
+        "code"
+      ],
+      "lineno": 180
+    },
+    {
+      "kind": "def",
+      "name": "execute_python",
+      "args": [
+        "code",
+        "test_input"
+      ],
+      "lineno": 206
+    },
+    {
+      "kind": "def",
+      "name": "execute_sql",
+      "args": [
+        "query",
+        "setup_sql"
+      ],
+      "lineno": 302
+    },
+    {
+      "kind": "def",
+      "name": "execute_remote_code",
+      "args": [
+        "language",
+        "code",
+        "test_input"
+      ],
+      "lineno": 375
+    },
+    {
+      "kind": "def",
+      "name": "execute_html",
+      "args": [
+        "code"
+      ],
+      "lineno": 469
+    },
+    {
+      "kind": "def",
+      "name": "is_service_worker_code",
+      "args": [
+        "code"
+      ],
+      "lineno": 519
+    },
+    {
+      "kind": "def",
+      "name": "execute_service_worker_js",
+      "args": [
+        "code"
+      ],
+      "lineno": 531
+    },
+    {
+      "kind": "def",
+      "name": "sanitize_javascript_code",
+      "args": [
+        "code"
+      ],
+      "lineno": 657
+    },
+    {
+      "kind": "def",
+      "name": "run_code_lab_tests",
+      "args": [
+        "language",
+        "code",
+        "setup_sql",
+        "test_cases"
+      ],
+      "lineno": 709
+    },
+    {
+      "kind": "def",
+      "name": "parse_cloze_text",
+      "args": [
+        "raw_text"
+      ],
+      "lineno": 874
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

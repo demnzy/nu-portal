@@ -1,0 +1,68 @@
+{
+  "source_file": "src/leaderboards_view.py",
+  "line_count": 1031,
+  "byte_size": 53730,
+  "sha256": "db66843c9a69384b0903f36c412c5d5c7ddc0b82eedbc8cd0cd55d4fad5771ab",
+  "semantic_hash": "c42398fc48e339c660a3a44ae6ba98623896d45e715df69b8df0754db1db924b",
+  "wave": "wave_1e",
+  "target_web_path": "src/routes/(app)/leaderboards/+page.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "async_def",
+      "name": "leaderboards_view",
+      "args": [
+        "page",
+        "initial_tab",
+        "back_target"
+      ],
+      "lineno": 33
+    }
+  ],
+  "flet_controls": {
+    "Text": 42,
+    "Container": 35,
+    "Row": 27,
+    "Column": 12,
+    "Icon": 5,
+    "ListView": 3,
+    "IconButton": 2,
+    "ProgressRing": 2,
+    "View": 1,
+    "AlertDialog": 1,
+    "ProgressBar": 1,
+    "SafeArea": 1,
+    "TextButton": 1,
+    "Button": 1,
+    "Divider": 1
+  },
+  "api_dependencies": [
+    "src.requests.objectives.DEFAULT_PRELIM_OBJECTIVES",
+    "src.requests.objectives.claim_objective_reward_api",
+    "src.requests.objectives.get_coin_wallet_ledger_api",
+    "src.requests.objectives.get_platform_objectives_api",
+    "src.requests.study_partners.get_active_partnership",
+    "src.requests.study_partners.get_challenge_history_api",
+    "src.requests.study_partners.get_study_leaderboard_api"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "back_target"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "...",
+    "Close",
+    "No coin transactions yet. Complete duels and objectives!",
+    "\u2713 Claimed",
+    "Campus Rankings",
+    "Loading\u2026",
+    "No objectives in this category.",
+    "Switch categories or check back soon for new campus milestones!",
+    "No duel history yet.",
+    "Challenge your duo partner to a 15-question showdown to populate your history!",
+    "Leaderboards & Objectives",
+    "Nu-Coins Transaction Ledger",
+    "YOU"
+  ],
+  "total_ui_copy_strings": 13
+}

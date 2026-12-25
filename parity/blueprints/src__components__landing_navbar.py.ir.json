@@ -1,0 +1,46 @@
+{
+  "source_file": "src/components/landing_navbar.py",
+  "line_count": 76,
+  "byte_size": 2395,
+  "sha256": "e0b253769b7ff414a5b3b0da96668bed2d309c9fa024db92b4b1715956553dc5",
+  "semantic_hash": "e8e8dfe9bb1a413345ce2b6345efc3267f4faeb372ee8070cde3e6cfe96602f0",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/components/shell/PublicNavbar.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "is_dark_mode",
+      "args": [
+        "page"
+      ],
+      "lineno": 3
+    },
+    {
+      "kind": "def",
+      "name": "get_landing_appbar",
+      "args": [
+        "page",
+        "active_page"
+      ],
+      "lineno": 11
+    }
+  ],
+  "flet_controls": {
+    "Container": 2,
+    "Button": 2,
+    "Row": 1,
+    "Image": 1,
+    "Text": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [
+    "'/'",
+    "'/signup'"
+  ],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Nu Age"
+  ],
+  "total_ui_copy_strings": 1
+}

@@ -1,0 +1,98 @@
+{
+  "source_file": "src/components/chat_message_actions.py",
+  "line_count": 599,
+  "byte_size": 22013,
+  "sha256": "484f92a6486233ebb1de1a47184057b6a108b2c21cf99d87ffad466c6efc479f",
+  "semantic_hash": "ece5cf6d0a6032fe0ad7165136d15eca233643c021cdee587e86244db5ab2b04",
+  "wave": "wave_1d",
+  "target_web_path": "src/lib/components/chat/ChatMessageActions.svelte",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_build_action_item_content",
+      "args": [
+        "icon",
+        "label",
+        "icon_color",
+        "palette",
+        "is_active",
+        "is_destructive"
+      ],
+      "lineno": 23
+    },
+    {
+      "kind": "def",
+      "name": "_build_emoji_item_content",
+      "args": [
+        "emoji_char",
+        "label",
+        "palette",
+        "is_active"
+      ],
+      "lineno": 79
+    },
+    {
+      "kind": "def",
+      "name": "build_themed_bubble_menu",
+      "args": [
+        "msg",
+        "palette",
+        "current_user_id",
+        "is_admin",
+        "pinned_msg_target_id",
+        "on_set_reply",
+        "on_send_reaction",
+        "on_send_pin",
+        "on_send_unpin",
+        "on_send_delete",
+        "on_copy_text",
+        "on_open_full_sheet",
+        "is_me"
+      ],
+      "lineno": 123
+    },
+    {
+      "kind": "def",
+      "name": "open_message_actions_sheet",
+      "args": [
+        "page",
+        "msg",
+        "palette",
+        "current_user_id",
+        "is_admin",
+        "on_set_reply",
+        "on_send_reaction",
+        "on_send_pin",
+        "on_send_unpin",
+        "on_send_delete",
+        "on_copy_text",
+        "pinned_msg_target_id",
+        "is_me",
+        "on_close_callback"
+      ],
+      "lineno": 292
+    }
+  ],
+  "flet_controls": {
+    "Container": 14,
+    "Text": 11,
+    "PopupMenuItem": 9,
+    "Row": 6,
+    "Icon": 5,
+    "Column": 4,
+    "Divider": 2,
+    "PopupMenuButton": 1,
+    "AlertDialog": 1,
+    "IconButton": 1
+  },
+  "api_dependencies": [],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [
+    "Active",
+    "\u2022 Message",
+    "Message Actions"
+  ],
+  "total_ui_copy_strings": 3
+}

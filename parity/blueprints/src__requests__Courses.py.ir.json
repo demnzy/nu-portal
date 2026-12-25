@@ -1,0 +1,207 @@
+{
+  "source_file": "src/requests/Courses.py",
+  "line_count": 620,
+  "byte_size": 25644,
+  "sha256": "a7bef7e9d9870f5bc4d4215b531938b9cd34b4816c7fbbc13080b17407e1e169",
+  "semantic_hash": "115067dd2b7de744b56e416ea927272d76add697e6c72d3478b114cba7a967a9",
+  "wave": "checkpoint_1",
+  "target_web_path": "src/lib/api/courses.ts",
+  "top_level_definitions": [
+    {
+      "kind": "def",
+      "name": "_auth_headers",
+      "args": [
+        "token"
+      ],
+      "lineno": 11
+    },
+    {
+      "kind": "async_def",
+      "name": "get_courses",
+      "args": [
+        "token",
+        "params"
+      ],
+      "lineno": 17
+    },
+    {
+      "kind": "def",
+      "name": "_sanitize_for_json",
+      "args": [
+        "data"
+      ],
+      "lineno": 46
+    },
+    {
+      "kind": "async_def",
+      "name": "create_course",
+      "args": [
+        "token",
+        "payload"
+      ],
+      "lineno": 71
+    },
+    {
+      "kind": "async_def",
+      "name": "get_categories",
+      "args": [
+        "token",
+        "params"
+      ],
+      "lineno": 108
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_video_background",
+      "args": [
+        "token",
+        "file_name",
+        "file_bytes"
+      ],
+      "lineno": 134
+    },
+    {
+      "kind": "async_def",
+      "name": "upload_asset_background",
+      "args": [
+        "token",
+        "course_id",
+        "asset_type",
+        "file_name",
+        "file_bytes"
+      ],
+      "lineno": 173
+    },
+    {
+      "kind": "async_def",
+      "name": "save_bulk_curriculum",
+      "args": [
+        "token",
+        "course_id",
+        "payload"
+      ],
+      "lineno": 222
+    },
+    {
+      "kind": "async_def",
+      "name": "get_course_curriculum",
+      "args": [
+        "token",
+        "course_id"
+      ],
+      "lineno": 255
+    },
+    {
+      "kind": "async_def",
+      "name": "update_course_settings",
+      "args": [
+        "token",
+        "course_id",
+        "setting"
+      ],
+      "lineno": 289
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_course",
+      "args": [
+        "token",
+        "course_id"
+      ],
+      "lineno": 335
+    },
+    {
+      "kind": "async_def",
+      "name": "mark_complete",
+      "args": [
+        "token",
+        "course_id",
+        "lesson_id"
+      ],
+      "lineno": 369
+    },
+    {
+      "kind": "async_def",
+      "name": "generate_course_certificate",
+      "args": [
+        "token",
+        "course_id"
+      ],
+      "lineno": 409
+    },
+    {
+      "kind": "async_def",
+      "name": "start_course_draft_job",
+      "args": [
+        "token",
+        "topic",
+        "context",
+        "images"
+      ],
+      "lineno": 428
+    },
+    {
+      "kind": "async_def",
+      "name": "poll_course_draft_job",
+      "args": [
+        "token",
+        "job_id",
+        "interval_seconds",
+        "max_wait_seconds",
+        "on_poll"
+      ],
+      "lineno": 476
+    },
+    {
+      "kind": "async_def",
+      "name": "generate_course_draft",
+      "args": [
+        "token",
+        "topic",
+        "context",
+        "images",
+        "on_poll"
+      ],
+      "lineno": 534
+    },
+    {
+      "kind": "async_def",
+      "name": "get_completion_stats",
+      "args": [
+        "token",
+        "course_id",
+        "params"
+      ],
+      "lineno": 550
+    },
+    {
+      "kind": "async_def",
+      "name": "get_certificates_issued",
+      "args": [
+        "token",
+        "course_id",
+        "params"
+      ],
+      "lineno": 574
+    },
+    {
+      "kind": "async_def",
+      "name": "rate_course",
+      "args": [
+        "token",
+        "course_id",
+        "rating"
+      ],
+      "lineno": 597
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.net.ssl_context"
+  ],
+  "offline_hooks_to_adapt": [],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}

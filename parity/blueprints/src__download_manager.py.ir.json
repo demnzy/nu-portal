@@ -1,0 +1,194 @@
+{
+  "source_file": "src/download_manager.py",
+  "line_count": 847,
+  "byte_size": 36817,
+  "sha256": "8a0108caeabfb577930efa0b66cdc6d6e6e356857c84b981d84f91d637fe8344",
+  "semantic_hash": "5b7fcfa5c6604563bce4cfc0811b6fdd217eb33dc081da4c1f5c0a9bdb6e9ac7",
+  "wave": "excluded_offline",
+  "target_web_path": "(excluded: native offline engine -> OfflineAppUpsellModal)",
+  "top_level_definitions": [
+    {
+      "kind": "class",
+      "name": "DownloadProgress",
+      "methods": [
+        "__init__",
+        "cancel",
+        "progress_fraction",
+        "status_text"
+      ],
+      "lineno": 58
+    },
+    {
+      "kind": "def",
+      "name": "format_size_bytes",
+      "args": [
+        "bytes_count"
+      ],
+      "lineno": 96
+    },
+    {
+      "kind": "def",
+      "name": "get_plain_language_sync_status",
+      "args": [
+        "downloaded_at_iso"
+      ],
+      "lineno": 107
+    },
+    {
+      "kind": "async_def",
+      "name": "get_wifi_only_preference",
+      "args": [
+        "page"
+      ],
+      "lineno": 130
+    },
+    {
+      "kind": "async_def",
+      "name": "set_wifi_only_preference",
+      "args": [
+        "page",
+        "enabled"
+      ],
+      "lineno": 139
+    },
+    {
+      "kind": "async_def",
+      "name": "download_course",
+      "args": [
+        "page",
+        "course_id",
+        "progress"
+      ],
+      "lineno": 147
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_downloaded_course",
+      "args": [
+        "page",
+        "course_id"
+      ],
+      "lineno": 337
+    },
+    {
+      "kind": "def",
+      "name": "is_course_downloaded",
+      "args": [
+        "page",
+        "course_id"
+      ],
+      "lineno": 393
+    },
+    {
+      "kind": "async_def",
+      "name": "init_download_manager",
+      "args": [
+        "page"
+      ],
+      "lineno": 409
+    },
+    {
+      "kind": "def",
+      "name": "_course_assets_root",
+      "args": [],
+      "lineno": 423
+    },
+    {
+      "kind": "def",
+      "name": "_course_assets_dir",
+      "args": [
+        "course_id"
+      ],
+      "lineno": 435
+    },
+    {
+      "kind": "def",
+      "name": "_is_hls_url",
+      "args": [
+        "url"
+      ],
+      "lineno": 442
+    },
+    {
+      "kind": "async_def",
+      "name": "_download_asset",
+      "args": [
+        "client",
+        "url",
+        "assets_dir"
+      ],
+      "lineno": 446
+    },
+    {
+      "kind": "async_def",
+      "name": "_download_hls_asset",
+      "args": [
+        "client",
+        "master_url",
+        "asset_dir"
+      ],
+      "lineno": 481
+    },
+    {
+      "kind": "def",
+      "name": "_parse_m3u8_refs",
+      "args": [
+        "text",
+        "base_url"
+      ],
+      "lineno": 660
+    },
+    {
+      "kind": "def",
+      "name": "_safe_filename_from_url",
+      "args": [
+        "url"
+      ],
+      "lineno": 730
+    },
+    {
+      "kind": "async_def",
+      "name": "download_study_material",
+      "args": [
+        "page",
+        "token",
+        "material"
+      ],
+      "lineno": 740
+    },
+    {
+      "kind": "async_def",
+      "name": "download_all_study_materials",
+      "args": [
+        "page",
+        "token"
+      ],
+      "lineno": 784
+    },
+    {
+      "kind": "async_def",
+      "name": "delete_downloaded_study_material",
+      "args": [
+        "page",
+        "material_id"
+      ],
+      "lineno": 844
+    }
+  ],
+  "flet_controls": {},
+  "api_dependencies": [
+    "src.requests.study.get_all_cards",
+    "src.requests.study.get_exam_questions",
+    "src.requests.study.get_materials",
+    "src.requests.study.get_quiz_questions"
+  ],
+  "offline_hooks_to_adapt": [
+    "src.local_db.delete_offline_study_material",
+    "src.local_db.get_local_db",
+    "src.local_db.save_study_material_offline"
+  ],
+  "route_navigations": [],
+  "responsive_breakpoints": [],
+  "ui_copy_strings": [],
+  "total_ui_copy_strings": 0
+}
