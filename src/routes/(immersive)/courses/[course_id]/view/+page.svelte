@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { fly, scale } from 'svelte/transition';
+	import { flip } from 'svelte/animate';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import {
@@ -87,8 +89,10 @@
 
 	// Interactive lesson state (reset whenever activeLesson changes)
 	let cardIdx = $state(0);
+	let cardDir = $state<1 | -1>(1);
 	let cardFlipped = $state(false);
 	let stepIdx = $state(0);
+	let stepDir = $state<1 | -1>(1);
 	let scenarioChoiceIdx = $state<number | null>(null);
 	let assessmentAnswers = $state<Record<number, string[]>>({});
 	let assessmentResult = $state<{
@@ -986,7 +990,7 @@
 								</article>
 							{/if}
 
-							<!-- 5. FLASHCARDS DECK -->
+							<!-- 5. FLASHCARDS DECK (Animated 3D Deck + Directional Slide + Interactive Dots) -->
 							{#if Array.isArray(lessonContentObj.cards) && lessonContentObj.cards.length > 0}
 								{@const cards = lessonContentObj.cards}
 								{@const currCard = cards[cardIdx] ?? cards[0]}
@@ -996,69 +1000,157 @@
 										: currCard.front || currCard.question || currCard.text || currCard.content || ''}
 								{@const backText =
 									typeof currCard === 'object' ? currCard.back || currCard.answer || '' : ''}
-								<div class="nu-card space-y-3 p-4">
-									<div class="flex items-center justify-between">
-										<span
-											class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-											style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent); color: var(--nu-primary);"
-										>
-											Card {cardIdx + 1} of {cards.length}
-										</span>
+								<div class="nu-card space-y-4 p-5">
+									<div class="flex items-center justify-between gap-2">
+										<div class="flex items-center gap-2">
+											<span
+												class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold"
+												style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
+											>
+												<Layers size={12} /> Card {cardIdx + 1} of {cards.length}
+											</span>
+											{#if backText}
+												<span class="text-[11px] font-medium text-[var(--nu-muted)]">
+													{cardFlipped ? 'Answer Side' : 'Question Side'}
+												</span>
+											{/if}
+										</div>
 										{#if backText}
 											<button
 												type="button"
 												onclick={() => (cardFlipped = !cardFlipped)}
-												class="text-[11.5px] font-bold text-[var(--nu-primary)] hover:underline"
+												class="nu-tactile rounded-full border border-[var(--nu-outline)] px-2.5 py-1 text-[11px] font-bold text-[var(--nu-primary)] hover:border-[var(--nu-primary)]"
 											>
 												{cardFlipped ? 'Show Front' : 'Flip Card'}
 											</button>
 										{/if}
 									</div>
 
-									<div class="h-1 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+									<!-- Smooth progress bar -->
+									<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
 										<div
-											class="h-full bg-[var(--nu-primary)] transition-all"
+											class="h-full rounded-full bg-[var(--nu-primary)] transition-all duration-300 ease-out"
 											style="width: {((cardIdx + 1) / cards.length) * 100}%;"
 										></div>
 									</div>
 
-									<button
-										type="button"
-										onclick={() => {
-											if (backText) cardFlipped = !cardFlipped;
-										}}
-										class="flex min-h-[160px] w-full flex-col items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-5 text-center transition-colors hover:border-[var(--nu-primary)]/50"
-									>
-										<div class="nu-prose text-[14px]">
-											{@html renderMarkdown(cardFlipped && backText ? String(backText) : String(frontText))}
-										</div>
-										{#if backText}
-											<span class="mt-3 text-[10.5px] font-semibold text-[var(--nu-muted)]">
-												{cardFlipped ? 'Answer' : 'Tap card to reveal answer'}
-											</span>
+									<!-- Stacked 3D Physical Deck Stage -->
+									<div class="relative py-2">
+										<!-- Back depth cards -->
+										{#if cards.length > 2}
+											<div
+												class="pointer-events-none absolute inset-x-6 top-0 bottom-0 translate-y-2.5 rounded-2xl border border-[var(--nu-outline)] opacity-40"
+												style="background: color-mix(in srgb, var(--nu-primary) 6%, var(--nu-surface));"
+											></div>
 										{/if}
-									</button>
+										{#if cards.length > 1}
+											<div
+												class="pointer-events-none absolute inset-x-3 top-0 bottom-0 translate-y-1.5 rounded-2xl border border-[var(--nu-outline)] opacity-70"
+												style="background: color-mix(in srgb, var(--nu-primary) 4%, var(--nu-card));"
+											></div>
+										{/if}
 
-									<div class="flex items-center justify-between gap-2">
+										<!-- Active Animated Card -->
+										{#key cardIdx}
+											<div
+												in:fly={{ x: cardDir * 44, duration: 240 }}
+												class="nu-flip-scene relative z-10 w-full"
+											>
+												<button
+													type="button"
+													onclick={() => {
+														if (backText) cardFlipped = !cardFlipped;
+													}}
+													class="nu-flip-card relative min-h-[210px] w-full text-center {cardFlipped && backText ? 'is-flipped' : ''}"
+												>
+													<!-- Front Face -->
+													<div
+														class="nu-flip-face flex min-h-[210px] w-full flex-col items-center justify-center rounded-2xl border-2 p-6 shadow-md transition-colors"
+														style="border-color: color-mix(in srgb, var(--nu-primary) 30%, var(--nu-outline)); background: radial-gradient(circle at top right, color-mix(in srgb, var(--nu-primary) 10%, transparent), transparent 60%), var(--nu-card);"
+													>
+														<span
+															class="mb-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+															style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent); color: var(--nu-primary);"
+														>
+															{backText ? 'Prompt' : `Key Concept ${cardIdx + 1}`}
+														</span>
+														<div class="nu-prose max-w-[560px] text-[15.5px] font-medium leading-relaxed">
+															{@html renderMarkdown(String(frontText))}
+														</div>
+														{#if backText}
+															<span class="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--nu-muted)]">
+																Tap card to flip & reveal answer
+															</span>
+														{/if}
+													</div>
+
+													<!-- Back Face (when backText exists) -->
+													{#if backText}
+														<div
+															class="nu-flip-face nu-flip-back flex min-h-[210px] w-full flex-col items-center justify-center rounded-2xl border-2 p-6 shadow-md"
+															style="border-color: var(--nu-primary); background: radial-gradient(circle at bottom left, color-mix(in srgb, var(--nu-primary) 14%, transparent), transparent 65%), var(--nu-surface);"
+														>
+															<span class="mb-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+																Answer
+															</span>
+															<div class="nu-prose max-w-[560px] text-[15px] leading-relaxed">
+																{@html renderMarkdown(String(backText))}
+															</div>
+															<span class="mt-4 text-[11px] font-semibold text-[var(--nu-muted)]">
+																Tap card to flip back
+															</span>
+														</div>
+													{/if}
+												</button>
+											</div>
+										{/key}
+									</div>
+
+									<!-- Interactive Dot Track + Controls -->
+									<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
 										<button
 											type="button"
 											disabled={cardIdx === 0}
 											onclick={() => {
+												cardDir = -1;
 												cardIdx = Math.max(0, cardIdx - 1);
 												cardFlipped = false;
 											}}
-											class="nu-btn-outline h-9 px-3 text-[12px] disabled:opacity-40"
+											class="nu-btn-outline nu-tactile h-9 px-3.5 text-[12px] disabled:opacity-40"
 										>
 											<ChevronLeft size={14} /> Prev Card
 										</button>
+
+										{#if cards.length <= 14}
+											<div class="flex items-center gap-1.5">
+												{#each cards as _, di}
+													<button
+														type="button"
+														aria-label="Go to card {di + 1}"
+														onclick={() => {
+															cardDir = di >= cardIdx ? 1 : -1;
+															cardIdx = di;
+															cardFlipped = false;
+														}}
+														class="h-2 rounded-full transition-all duration-200 {di === cardIdx
+															? 'w-5 bg-[var(--nu-primary)]'
+															: di < cardIdx
+																? 'w-2 bg-[var(--nu-primary)]/45'
+																: 'w-2 bg-[var(--nu-outline)]'}"
+													></button>
+												{/each}
+											</div>
+										{/if}
+
 										<button
 											type="button"
 											disabled={cardIdx >= cards.length - 1}
 											onclick={() => {
+												cardDir = 1;
 												cardIdx = Math.min(cards.length - 1, cardIdx + 1);
 												cardFlipped = false;
 											}}
-											class="nu-btn-primary h-9 px-3 text-[12px] disabled:opacity-40"
+											class="nu-btn-primary nu-tactile h-9 px-3.5 text-[12px] disabled:opacity-40"
 										>
 											Next Card <ChevronRight size={14} />
 										</button>
@@ -1129,6 +1221,7 @@
 
 									{#if assessmentResult}
 										<div
+											in:scale={{ start: 0.96, duration: 220 }}
 											class="nu-card flex items-center justify-between gap-3 p-3.5 {assessmentResult.passed
 												? 'border-emerald-500/50 bg-emerald-500/10'
 												: 'border-amber-500/50 bg-amber-500/10'}"
@@ -1219,17 +1312,22 @@
 
 									{#if scenarioChoiceIdx !== null && choices[scenarioChoiceIdx]}
 										{@const chosen = choices[scenarioChoiceIdx]}
-										<div class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 space-y-1.5">
-											<div class="flex items-center gap-2 text-[13.5px] font-extrabold text-amber-600 dark:text-amber-400">
-												<Lightbulb size={17} />
-												<span>Scenario Outcome & Analysis</span>
+										{#key scenarioChoiceIdx}
+											<div
+												in:fly={{ y: 12, duration: 240 }}
+												class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 space-y-1.5"
+											>
+												<div class="flex items-center gap-2 text-[13.5px] font-extrabold text-amber-600 dark:text-amber-400">
+													<Lightbulb size={17} />
+													<span>Scenario Outcome & Analysis</span>
+												</div>
+												<div class="nu-prose text-[13.5px]">
+													{@html renderMarkdown(
+														String(chosen.consequence || chosen.outcome || chosen.feedback || 'Choice recorded.')
+													)}
+												</div>
 											</div>
-											<div class="nu-prose text-[13.5px]">
-												{@html renderMarkdown(
-													String(chosen.consequence || chosen.outcome || chosen.feedback || 'Choice recorded.')
-												)}
-											</div>
-										</div>
+										{/key}
 									{/if}
 								</div>
 							{/if}
@@ -1273,34 +1371,74 @@
 											</div>
 										</div>
 
-										<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 space-y-2.5">
-											{#if currStep.headline}
-												<div class="text-[16px] font-extrabold">{currStep.headline}</div>
-											{/if}
-											<div class="nu-prose text-[14px]">
-												{@html renderMarkdown(String(currStep.content || ''))}
+										<!-- Interactive Phase Stepper Dots -->
+										{#if steps.length <= 10}
+											<div class="flex items-center gap-1.5">
+												{#each steps as _, si}
+													<button
+														type="button"
+														onclick={() => {
+															stepDir = si >= stepIdx ? 1 : -1;
+															stepIdx = si;
+														}}
+														class="nu-tactile flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[10.5px] font-extrabold transition-all {si === stepIdx
+															? 'bg-cyan-600 text-white shadow-sm'
+															: si < stepIdx
+																? 'bg-cyan-600/20 text-cyan-600 dark:text-cyan-400'
+																: 'border border-[var(--nu-outline)] text-[var(--nu-muted)]'}"
+													>
+														{si + 1}
+													</button>
+													{#if si < steps.length - 1}
+														<div
+															class="h-0.5 flex-1 rounded-full transition-colors duration-300 {si < stepIdx
+																? 'bg-cyan-600'
+																: 'bg-[var(--nu-outline)]'}"
+														></div>
+													{/if}
+												{/each}
 											</div>
+										{/if}
 
-											{#if String(currStep.takeaway || '').trim()}
-												<div class="mt-2 flex items-start gap-2.5 rounded-lg border-l-4 border-cyan-600 bg-cyan-600/8 p-3.5">
-													<Lightbulb size={18} class="mt-0.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
-													<div class="min-w-0 flex-1 space-y-1">
-														<div class="text-[12px] font-extrabold text-cyan-600 dark:text-cyan-400">
-															Key Takeaway
-														</div>
-														<div class="nu-prose text-[13px]">
-															{@html renderMarkdown(String(currStep.takeaway))}
+										{#key stepIdx}
+											<div
+												in:fly={{ x: stepDir * 40, duration: 240 }}
+												class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4.5 space-y-2.5 shadow-sm"
+											>
+												{#if currStep.headline}
+													<div class="text-[16px] font-extrabold">{currStep.headline}</div>
+												{/if}
+												<div class="nu-prose text-[14px]">
+													{@html renderMarkdown(String(currStep.content || ''))}
+												</div>
+
+												{#if String(currStep.takeaway || '').trim()}
+													<div
+														in:fly={{ y: 8, duration: 220, delay: 80 }}
+														class="mt-2 flex items-start gap-2.5 rounded-lg border-l-4 border-cyan-600 bg-cyan-600/8 p-3.5"
+													>
+														<Lightbulb size={18} class="mt-0.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+														<div class="min-w-0 flex-1 space-y-1">
+															<div class="text-[12px] font-extrabold text-cyan-600 dark:text-cyan-400">
+																Key Takeaway
+															</div>
+															<div class="nu-prose text-[13px]">
+																{@html renderMarkdown(String(currStep.takeaway))}
+															</div>
 														</div>
 													</div>
-												</div>
-											{/if}
-										</div>
+												{/if}
+											</div>
+										{/key}
 
 										<div class="flex items-center justify-between gap-2">
 											<button
 												type="button"
 												disabled={stepIdx === 0}
-												onclick={() => (stepIdx = Math.max(0, stepIdx - 1))}
+												onclick={() => {
+													stepDir = -1;
+													stepIdx = Math.max(0, stepIdx - 1);
+												}}
 												class="nu-btn-outline nu-tactile h-9 px-3.5 text-[12.5px] disabled:opacity-40"
 											>
 												<ChevronLeft size={14} /> Previous Phase
@@ -1311,6 +1449,7 @@
 													if (isLastStep) {
 														void handleMarkComplete(false);
 													} else {
+														stepDir = 1;
 														stepIdx = Math.min(steps.length - 1, stepIdx + 1);
 													}
 												}}
@@ -1336,10 +1475,11 @@
 										<p class="text-[13.5px] font-semibold">{lessonContentObj.prompt}</p>
 									{/if}
 									<div class="space-y-2">
-										{#each sequencerItems as it, idx}
+										{#each sequencerItems as it, idx (it.id ?? it.label ?? idx)}
 											{@const st = sequencerStatus?.[String(it.id ?? idx)]}
 											<div
-												class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 {st === true
+												animate:flip={{ duration: 240 }}
+												class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-colors {st === true
 													? 'border-emerald-500 bg-emerald-500/10'
 													: st === false
 														? 'border-red-500 bg-red-500/10'
@@ -1940,5 +2080,27 @@
 	:global(.nu-prose th) {
 		background: var(--nu-surface-container);
 		font-weight: 700;
+	}
+
+	/* 3D Flashcard Flip Physics */
+	.nu-flip-scene {
+		perspective: 1100px;
+	}
+	.nu-flip-card {
+		transform-style: preserve-3d;
+		transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+		cursor: pointer;
+	}
+	.nu-flip-card.is-flipped {
+		transform: rotateY(180deg);
+	}
+	.nu-flip-face {
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+	}
+	.nu-flip-back {
+		position: absolute;
+		inset: 0;
+		transform: rotateY(180deg);
 	}
 </style>
