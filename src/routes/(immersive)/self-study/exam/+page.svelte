@@ -48,11 +48,15 @@
 	function getCorrectAnswer(q: any): string {
 		if (!q) return '';
 		const opts = normalizeOptions(q);
-		if (typeof q.correct_index === 'number' && opts[q.correct_index] !== undefined) {
-			return opts[q.correct_index];
-		}
-		if (typeof q.correct_option_index === 'number' && opts[q.correct_option_index] !== undefined) {
-			return opts[q.correct_option_index];
+		for (const key of ['correct_index', 'correct_option_index', 'answer']) {
+			const val = q[key];
+			if (typeof val === 'number' && Number.isInteger(val) && opts[val] !== undefined) {
+				return opts[val];
+			}
+			if (typeof val === 'string' && /^\d+$/.test(val.trim())) {
+				const n = Number(val.trim());
+				if (opts[n] !== undefined) return opts[n];
+			}
 		}
 		const raw = q.correct_answer ?? q.correct_option ?? q.answer;
 		if (raw !== undefined && raw !== null) {
@@ -60,12 +64,6 @@
 			if (/^[A-Za-z]$/.test(s)) {
 				const li = s.toUpperCase().charCodeAt(0) - 65;
 				if (opts[li] !== undefined) return opts[li];
-			}
-			if (opts.some((o) => o.trim().toLowerCase() === s.toLowerCase())) {
-				return s;
-			}
-			if (/^\d+$/.test(s) && opts[Number(s)] !== undefined) {
-				return opts[Number(s)];
 			}
 			return s;
 		}
