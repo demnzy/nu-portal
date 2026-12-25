@@ -2,9 +2,10 @@
 	import { onMount } from 'svelte';
 	import { fly, scale } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { ArrowLeft, CheckCircle2, XCircle, ChevronRight, RotateCcw, Sparkles } from '@lucide/svelte';
+	import { ArrowLeft, CheckCircle2, XCircle, ChevronRight, RotateCcw, Sparkles, Calculator } from '@lucide/svelte';
 	import { get_quiz_questions, get_journal_questions_api, log_study_session_api } from '$lib/api/study';
 	import { renderMarkdown } from '$lib/utils/markdown';
+	import ExamCalculatorModal from '$lib/components/study/ExamCalculatorModal.svelte';
 	import 'katex/dist/katex.min.css';
 
 	let loading = $state(true);
@@ -13,6 +14,7 @@
 	let selected = $state<string | null>(null);
 	let score = $state(0);
 	let finished = $state(false);
+	let calcOpen = $state(false);
 	let startTs = Date.now();
 
 	let currQ = $derived(questions[idx] ?? null);
@@ -30,8 +32,30 @@
 
 	function getCorrectAnswer(q: any): string {
 		if (!q) return '';
-		if (q.correct_answer) return String(q.correct_answer);
-		if (q.answer) return String(q.answer);
+		const opts = normalizeOptions(q);
+		if (typeof q.correct_index === 'number' && opts[q.correct_index] !== undefined) {
+			return opts[q.correct_index];
+		}
+		if (typeof q.correct_option_index === 'number' && opts[q.correct_option_index] !== undefined) {
+			return opts[q.correct_option_index];
+		}
+		const raw = q.correct_answer ?? q.correct_option ?? q.answer;
+		if (raw !== undefined && raw !== null) {
+			const s = String(raw).trim();
+			// Handle letter keys like "A", "B", "C", "D"
+			if (/^[A-Za-z]$/.test(s)) {
+				const li = s.toUpperCase().charCodeAt(0) - 65;
+				if (opts[li] !== undefined) return opts[li];
+			}
+			// Handle exact match or numeric index string when not literally an option
+			if (opts.some((o) => o.trim().toLowerCase() === s.toLowerCase())) {
+				return s;
+			}
+			if (/^\d+$/.test(s) && opts[Number(s)] !== undefined) {
+				return opts[Number(s)];
+			}
+			return s;
+		}
 		if (Array.isArray(q.options)) {
 			const c = q.options.find((o: any) => typeof o === 'object' && o?.is_correct);
 			if (c) return String(c.text ?? '');
@@ -107,9 +131,19 @@
 			<ArrowLeft size={16} /> Back to Study Hub
 		</a>
 		{#if questions.length > 0 && !finished}
-			<span class="text-[12px] font-extrabold text-[var(--nu-primary)]">
-				Question {idx + 1} / {questions.length} · Score {score}
-			</span>
+			<div class="flex items-center gap-2.5">
+				<span class="text-[12px] font-extrabold text-[var(--nu-primary)]">
+					Q {idx + 1}/{questions.length} · Score {score}
+				</span>
+				<button
+					type="button"
+					onclick={() => (calcOpen = true)}
+					aria-label="Open Calculator"
+					class="nu-btn-outline nu-tactile h-8 px-2.5 text-[12px]"
+				>
+					<Calculator size={14} /> Calculator
+				</button>
+			</div>
 		{/if}
 	</header>
 
@@ -225,3 +259,5 @@
 		{/if}
 	</main>
 </div>
+
+<ExamCalculatorModal open={calcOpen} onClose={() => (calcOpen = false)} />

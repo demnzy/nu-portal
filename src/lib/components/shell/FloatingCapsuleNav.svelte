@@ -52,6 +52,7 @@
 		}
 		if (clean.startsWith('/cohorts/') && clean.includes('/exams/')) return false;
 		if (clean.startsWith('/spaces/') && clean.includes('/drills/')) return false;
+		if (clean.startsWith('/self-study/')) return false;
 		return true;
 	}
 

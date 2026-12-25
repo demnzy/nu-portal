@@ -47,8 +47,28 @@
 
 	function getCorrectAnswer(q: any): string {
 		if (!q) return '';
-		if (q.correct_answer) return String(q.correct_answer);
-		if (q.answer) return String(q.answer);
+		const opts = normalizeOptions(q);
+		if (typeof q.correct_index === 'number' && opts[q.correct_index] !== undefined) {
+			return opts[q.correct_index];
+		}
+		if (typeof q.correct_option_index === 'number' && opts[q.correct_option_index] !== undefined) {
+			return opts[q.correct_option_index];
+		}
+		const raw = q.correct_answer ?? q.correct_option ?? q.answer;
+		if (raw !== undefined && raw !== null) {
+			const s = String(raw).trim();
+			if (/^[A-Za-z]$/.test(s)) {
+				const li = s.toUpperCase().charCodeAt(0) - 65;
+				if (opts[li] !== undefined) return opts[li];
+			}
+			if (opts.some((o) => o.trim().toLowerCase() === s.toLowerCase())) {
+				return s;
+			}
+			if (/^\d+$/.test(s) && opts[Number(s)] !== undefined) {
+				return opts[Number(s)];
+			}
+			return s;
+		}
 		if (Array.isArray(q.options)) {
 			const c = q.options.find((o: any) => typeof o === 'object' && o?.is_correct);
 			if (c) return String(c.text ?? '');
@@ -167,7 +187,7 @@
 					aria-label="Open Calculator"
 					class="nu-btn-outline nu-tactile h-8 px-2.5 text-[12px]"
 				>
-					<Calculator size={14} /> <span class="hidden sm:inline">Calc</span>
+					<Calculator size={14} /> Calculator
 				</button>
 				<button
 					type="button"
