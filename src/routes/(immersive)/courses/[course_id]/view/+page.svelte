@@ -1685,18 +1685,24 @@
 
 								<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
 									{#if !activeLesson.is_done}
-										<button
-											type="button"
-											disabled={completing}
-											onclick={() => handleMarkComplete(true)}
-											class="nu-btn-primary nu-tactile h-10 px-5 text-[12.5px] disabled:opacity-60"
-										>
-											{#if completing}
-												Saving...
-											{:else}
-												<CheckCircle2 size={15} /> Mark Complete {nextEntry ? '& Next' : ''}
-											{/if}
-										</button>
+										{#if lessonType === 'assessment'}
+											<span class="text-[12px] font-semibold text-[var(--nu-muted)]">
+												Pass the assessment (70%+) to complete this lesson
+											</span>
+										{:else}
+											<button
+												type="button"
+												disabled={completing}
+												onclick={() => handleMarkComplete(true)}
+												class="nu-btn-primary nu-tactile h-10 px-5 text-[12.5px] disabled:opacity-60"
+											>
+												{#if completing}
+													Saving...
+												{:else}
+													<CheckCircle2 size={15} /> Mark Complete {nextEntry ? '& Next' : ''}
+												{/if}
+											</button>
+										{/if}
 									{:else if nextEntry}
 										<button
 											type="button"
@@ -2217,59 +2223,56 @@
 	</div>
 {/if}
 
-<!-- 1:1 COURSE COMPLETION CONGRATULATIONS MODAL matching NU-Front/src/course_page.py (lines 3066-3162) -->
+<!-- 1:1 COURSE COMPLETION CONGRATULATIONS MODAL matching NU-Front/src/course_page.py -->
 {#if completionModalOpen}
-	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2.5 backdrop-blur-xs sm:p-4">
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs">
 		<div
 			in:scale={{ start: 0.94, duration: 240 }}
-			class="flex max-h-[90dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-[20px] border border-[var(--nu-outline)] bg-[var(--nu-surface)] shadow-2xl"
+			class="flex max-h-[92dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-[20px] border border-[var(--nu-outline)] bg-[var(--nu-surface)] shadow-2xl"
 		>
-			<!-- Celebratory Amber-Orange Hero -->
+			<!-- Compact Celebratory Amber-Orange Hero -->
 			<div
-				class="relative flex flex-col items-center gap-1.5 px-6 py-6 text-center text-white"
+				class="relative flex flex-col items-center gap-1 px-5 py-4 text-center text-white"
 				style="background: linear-gradient(135deg, #D97706, #EA580C, #C2410C);"
 			>
 				<button
 					type="button"
 					onclick={() => (completionModalOpen = false)}
 					aria-label="Close celebration"
-					class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30"
+					class="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30"
 				>
-					<X size={16} />
+					<X size={15} />
 				</button>
-				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 shadow-inner">
-					<Award size={34} />
+				<div class="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 shadow-inner">
+					<Award size={26} />
 				</div>
-				<span class="rounded-full bg-white/20 px-3 py-0.5 text-[9.5px] font-extrabold tracking-wider uppercase">
+				<span class="rounded-full bg-white/20 px-2.5 py-0.5 text-[9.5px] font-extrabold tracking-wider uppercase">
 					🎉 100% COMPLETED · CURRICULUM MASTERED
 				</span>
-				<h2 class="text-[23px] font-black leading-tight">Congratulations!</h2>
-				<p class="max-w-xs text-[13px] text-white/90">
+				<h2 class="text-[20px] font-black leading-tight">Congratulations!</h2>
+				<p class="max-w-xs text-[12.5px] text-white/90">
 					You've completed {courseData?.course_title || courseData?.name || 'the course'}!
 				</p>
 			</div>
 
-			<!-- Body: Certificate + Course Rating -->
-			<div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+			<!-- Body: Certificate + Course Rating (compact so all fits cleanly without cramped scroll) -->
+			<div class="flex-1 space-y-3 overflow-y-auto px-5 py-3.5">
 				{#if courseData?.auto_certificate !== false}
-					<div class="nu-card space-y-2.5 p-4 text-center">
-						<div class="text-[13.5px] font-extrabold">Verified Certificate Ready</div>
-						<p class="text-[12px] text-[var(--nu-muted)]">
-							Download your official Nu Age completion credential.
-						</p>
+					<div class="nu-card space-y-2 p-3.5 text-center">
+						<div class="text-[13px] font-extrabold">Verified Certificate Ready</div>
 						<button
 							type="button"
 							disabled={certLoading}
 							onclick={handleCertificate}
-							class="nu-btn-primary nu-tactile h-10 w-full text-[13px]"
+							class="nu-btn-primary nu-tactile h-9.5 w-full text-[12.5px]"
 						>
-							<Award size={15} /> {certLoading ? 'Generating Certificate...' : 'Download Certificate'}
+							<Award size={14} /> {certLoading ? 'Generating Certificate...' : 'Download Certificate'}
 						</button>
 					</div>
 				{/if}
 
-				<div class="nu-card space-y-2 p-4 text-center">
-					<div class="text-[13px] font-extrabold">
+				<div class="nu-card space-y-1.5 p-3.5 text-center">
+					<div class="text-[12.5px] font-extrabold">
 						{ratingDone ? 'Thank you for your rating!' : 'Rate this course'}
 					</div>
 					<div class="flex items-center justify-center gap-1.5">
@@ -2281,26 +2284,26 @@
 								aria-label="Rate {s} stars"
 								class="nu-tactile p-1 {s <= selectedRating ? 'text-amber-400 scale-110' : 'text-[var(--nu-muted)]'}"
 							>
-								<Star size={24} fill={s <= selectedRating ? 'currentColor' : 'none'} />
+								<Star size={22} fill={s <= selectedRating ? 'currentColor' : 'none'} />
 							</button>
 						{/each}
 					</div>
 				</div>
 			</div>
 
-			<!-- Action Footer -->
-			<div class="flex flex-col gap-2 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] px-5 py-3.5">
-				<a
-					href="/courses/{courseId}/stats"
-					class="nu-btn-primary nu-tactile h-10 w-full text-[13px] no-underline"
-				>
-					View Course Results & Stats
-				</a>
+			<!-- Compact Side-by-Side Footer -->
+			<div class="grid grid-cols-1 gap-2 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] px-5 py-3 sm:grid-cols-2">
 				<a
 					href="/courses"
-					class="nu-btn-outline nu-tactile h-9.5 w-full text-[12.5px] no-underline"
+					class="nu-btn-outline nu-tactile h-9.5 text-[12px] no-underline"
 				>
 					<ArrowLeft size={14} /> Return to Courses
+				</a>
+				<a
+					href="/courses/{courseId}/stats"
+					class="nu-btn-primary nu-tactile h-9.5 text-[12px] no-underline"
+				>
+					View Results & Stats
 				</a>
 			</div>
 		</div>
