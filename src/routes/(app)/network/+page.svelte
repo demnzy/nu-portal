@@ -47,6 +47,7 @@
 	} from '$lib/api/generated/study-partners.generated';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 
 	type TabKey = 'network' | 'requests' | 'discover' | 'partners';
 	type PartnerSubTab = 'duo' | 'recommended' | 'invitations';
@@ -513,16 +514,7 @@
 						class="flex w-16 shrink-0 flex-col items-center gap-1.5 text-center no-underline transition-transform hover:scale-105"
 					>
 						<div class="rounded-full border-2 border-[var(--nu-primary)] p-[2px]">
-							{#if pic}
-								<img src={pic} alt={getFullName(f)} class="h-12 w-12 rounded-full object-cover" />
-							{:else}
-								<div
-									class="flex h-12 w-12 items-center justify-center rounded-full text-[13px] font-bold"
-									style="background:{col.bg}; color:{col.fg};"
-								>
-									{getInitials(f)}
-								</div>
-							{/if}
+							<UserAvatar src={pic} name={getFullName(f)} size={48} />
 						</div>
 						<span class="w-full truncate text-[11px] font-semibold text-[var(--nu-on-surface)]">
 							{f.first_name || getFullName(f)}
@@ -553,16 +545,7 @@
 					{@const uid = String(f.id)}
 					<div class="nu-card relative flex items-center gap-3 px-3.5 py-2.5">
 						<a href="/member/{uid}" class="shrink-0 no-underline">
-							{#if pic}
-								<img src={pic} alt={getFullName(f)} class="h-11 w-11 rounded-full object-cover" />
-							{:else}
-								<div
-									class="flex h-11 w-11 items-center justify-center rounded-full text-[13px] font-bold"
-									style="background:{col.bg}; color:{col.fg};"
-								>
-									{getInitials(f)}
-								</div>
-							{/if}
+							<UserAvatar src={pic} name={getFullName(f)} size={44} />
 						</a>
 
 						<a href="/member/{uid}" class="min-w-0 flex-1 no-underline">
@@ -635,13 +618,7 @@
 							<div class="nu-card flex flex-wrap items-center justify-between gap-3 border-[var(--nu-primary)]/20 px-3.5 py-2.5">
 								<a href="/member/{u.id}" class="flex min-w-0 flex-1 items-center gap-3 no-underline">
 									<div class="rounded-full border-[1.5px] border-[var(--nu-primary)] p-[2px]">
-										{#if pic}
-											<img src={pic} alt={getFullName(u)} class="h-10 w-10 rounded-full object-cover" />
-										{:else}
-											<div class="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-bold" style="background:{col.bg}; color:{col.fg};">
-												{getInitials(u)}
-											</div>
-										{/if}
+										<UserAvatar src={pic} name={getFullName(u)} size={40} />
 									</div>
 									<div class="min-w-0 flex-1">
 										<div class="truncate text-[13.5px] font-bold text-[var(--nu-on-surface)]">{getFullName(u)}</div>
@@ -755,13 +732,7 @@
 								{@const isAdded = Boolean(addedDiscoverIds[uid])}
 								<div class="nu-card flex items-center gap-3 px-3.5 py-2.5">
 									<a href="/member/{uid}" class="shrink-0 no-underline">
-										{#if pic}
-											<img src={pic} alt={getFullName(u)} class="h-11 w-11 rounded-full object-cover" />
-										{:else}
-											<div class="flex h-11 w-11 items-center justify-center rounded-full text-[13px] font-bold" style="background:{col.bg}; color:{col.fg};">
-												{getInitials(u)}
-											</div>
-										{/if}
+										<UserAvatar src={pic} name={getFullName(u)} size={44} />
 									</a>
 									<a href="/member/{uid}" class="min-w-0 flex-1 no-underline">
 										<div class="flex items-center gap-1.5">
@@ -880,13 +851,7 @@
 				<div class="nu-card space-y-4 border-[var(--nu-primary)]/25 p-4">
 					<div class="flex items-center justify-between gap-2">
 						<a href="/member/{partner.id}" class="flex min-w-0 flex-1 items-center gap-3 no-underline">
-							{#if pPic}
-								<img src={pPic} alt={getFullName(partner)} class="h-12 w-12 rounded-full object-cover" />
-							{:else}
-								<div class="flex h-12 w-12 items-center justify-center rounded-full text-[14px] font-bold" style="background:{pCol.bg}; color:{pCol.fg};">
-									{getInitials(partner)}
-								</div>
-							{/if}
+							<UserAvatar src={pPic} name={getFullName(partner)} size={48} />
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center gap-1.5">
 									<span class="truncate text-[14.5px] font-extrabold text-[var(--nu-on-surface)]">{getFullName(partner)}</span>
@@ -1025,13 +990,7 @@
 							{@const col = avatarColors(cand)}
 							<div class="nu-card flex items-center justify-between gap-3 px-3.5 py-2.5">
 								<a href="/member/{cid}" class="flex min-w-0 flex-1 items-center gap-3 no-underline">
-									{#if pic}
-										<img src={pic} alt={getFullName(cand)} class="h-10 w-10 rounded-full object-cover" />
-									{:else}
-										<div class="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-bold" style="background:{col.bg}; color:{col.fg};">
-											{getInitials(cand)}
-										</div>
-									{/if}
+									<UserAvatar src={pic} name={getFullName(cand)} size={40} />
 									<div class="min-w-0 flex-1">
 										<div class="truncate text-[13px] font-bold text-[var(--nu-on-surface)]">{getFullName(cand)}</div>
 										<div class="mt-0.5 flex flex-wrap items-center gap-1.5">

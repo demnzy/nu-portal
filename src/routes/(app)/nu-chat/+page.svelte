@@ -48,6 +48,7 @@
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { renderMarkdown } from '$lib/utils/markdown';
+	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 
 	const AVATAR_BG = ['#EBF4FF', '#E6FFFA', '#F3E8FF', '#FFEDD5', '#DCFCE7', '#FCE7F3'];
 	const AVATAR_FG = ['#2563EB', '#0D9488', '#7C3AED', '#EA580C', '#16A34A', '#DB2777'];
@@ -127,6 +128,74 @@
 		} catch {
 			return '';
 		}
+	}
+
+	function getDateDividerLabel(iso?: string): string {
+		if (!iso) return '';
+		try {
+			const d = new Date(iso);
+			if (Number.isNaN(d.getTime())) return '';
+			const now = new Date();
+			if (d.toDateString() === now.toDateString()) return 'Today';
+			const yest = new Date(now);
+			yest.setDate(now.getDate() - 1);
+			if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+			return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+		} catch {
+			return '';
+		}
+	}
+
+	function formatBubbleClock(iso?: string): string {
+		if (!iso) return '';
+		try {
+			const d = new Date(iso);
+			if (Number.isNaN(d.getTime())) return '';
+			return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+		} catch {
+			return '';
+		}
+	}
+
+	/**
+	 * Strict deduplicating message upsert: prevents duplicate bubbles when both
+	 * optimistic UI, WebSocket echo, and REST POST response arrive out of order.
+	 */
+	function upsertMessage(list: any[], incoming: any, replaceTempId?: string): any[] {
+		const incId = String(incoming?.id ?? '');
+		const incContent = String(incoming?.content ?? '').trim();
+		const incSender = String(incoming?.sender?.id ?? incoming?.sender_id ?? '').trim().toLowerCase();
+
+		// 1. If incoming ID already exists in list, update it in place & drop any stale tempId
+		if (incId && list.some((m) => String(m.id) === incId)) {
+			return list
+				.filter((m) => !(replaceTempId && String(m.id) === replaceTempId && String(m.id) !== incId))
+				.map((m) => (String(m.id) === incId ? { ...m, ...incoming, status: incoming.status ?? 'delivered' } : m));
+		}
+
+		// 2. If replacing a specific tempId that's still present, swap it cleanly
+		if (replaceTempId && list.some((m) => String(m.id) === replaceTempId)) {
+			return list.map((m) =>
+				String(m.id) === replaceTempId ? { ...incoming, status: incoming.status ?? 'delivered' } : m
+			);
+		}
+
+		// 3. Match an in-flight optimistic message from current user with identical content (WS beat REST)
+		if (incSender && incSender === myId) {
+			const pendingIdx = list.findIndex(
+				(m) =>
+					String(m.id ?? '').startsWith('client_') &&
+					m.status === 'pending' &&
+					String(m.content ?? '').trim() === incContent
+			);
+			if (pendingIdx >= 0) {
+				const copy = [...list];
+				copy[pendingIdx] = { ...incoming, status: incoming.status ?? 'delivered' };
+				return copy;
+			}
+		}
+
+		return [...list, { ...incoming, status: incoming.status ?? 'delivered' }];
 	}
 
 	function parseMeta(msg: any): Record<string, any> {
@@ -612,7 +681,7 @@
 		});
 		if (res.ok && res.data) {
 			const saved = res.data.message ?? res.data;
-			messages = messages.map((m) => (m.id === tempId ? { ...saved, status: saved.status ?? 'delivered' } : m));
+			messages = upsertMessage(messages, { ...saved, status: saved.status ?? 'delivered' }, tempId);
 			channels = channels.map((c) =>
 				getChannelId(c) === cid ? { ...c, last_msg: content, time: new Date().toISOString() } : c
 			);
@@ -689,21 +758,71 @@
 
 	async function handleVotePoll(msg: any, optionLabel: string) {
 		if (!activeChannelId || !msg?.id) return;
-		const res = await vote_poll_message_api(undefined, activeChannelId, String(msg.id), optionLabel);
-		if (res.ok && res.data) {
-			const updated = res.data.message ?? res.data;
-			if (updated?.metadata_payload || updated?.metadata) {
-				messages = messages.map((m) => (m.id === msg.id ? { ...m, ...updated } : m));
+		const msgId = String(msg.id);
+		if (msgId.startsWith('client_')) {
+			notificationStore.showToast('Still saving poll… try again in a second.', 'info');
+			return;
+		}
+
+		// 1. Instant 0ms optimistic local vote update (matches NU-Front chat_view.py)
+		messages = messages.map((m) => {
+			if (String(m.id) !== msgId) return m;
+			const meta = { ...parseMeta(m) };
+			const votes: Record<string, any> = { ...(typeof meta.votes === 'object' && meta.votes ? meta.votes : {}) };
+			const isMulti = Boolean(meta.is_multi_select);
+			const existingKey = Object.keys(votes).find((k) => k.toLowerCase() === myId) ?? myId;
+			const prev = votes[existingKey];
+
+			if (isMulti) {
+				const arr = Array.isArray(prev) ? [...prev] : prev ? [prev] : [];
+				const idx = arr.findIndex((x) => String(x).toLowerCase() === optionLabel.toLowerCase());
+				if (idx >= 0) arr.splice(idx, 1);
+				else arr.push(optionLabel);
+				if (arr.length > 0) votes[existingKey] = arr;
+				else delete votes[existingKey];
 			} else {
-				// Refresh messages to pick up updated vote tallies
-				const mRes = await get_channel_messages(undefined, activeChannelId, 60, 0);
-				if (mRes.ok) {
-					const d = mRes.data;
-					messages = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : messages;
+				if (String(prev ?? '').toLowerCase() === optionLabel.toLowerCase()) {
+					delete votes[existingKey];
+				} else {
+					votes[existingKey] = optionLabel;
 				}
 			}
-		} else {
-			notificationStore.showToast('Could not cast vote.', 'error');
+			meta.votes = votes;
+			return { ...m, metadata_payload: meta };
+		});
+
+		// 2. Send over WebSocket if connected
+		let wsSent = false;
+		if (ws && ws.readyState === WebSocket.OPEN) {
+			try {
+				ws.send(
+					JSON.stringify({
+						channel_id: activeChannelId,
+						content: optionLabel,
+						type: 'poll_vote',
+						poll_id: msgId
+					})
+				);
+				wsSent = true;
+			} catch {
+				wsSent = false;
+			}
+		}
+
+		// 3. Authoritative REST sync (always sync or fallback cleanly)
+		const res = await vote_poll_message_api(undefined, activeChannelId, msgId, optionLabel);
+		if (res.ok && res.data) {
+			const d = res.data;
+			const serverVotes = d.votes ?? d.metadata_payload?.votes ?? d.message?.metadata_payload?.votes;
+			if (serverVotes && typeof serverVotes === 'object') {
+				messages = messages.map((m) =>
+					String(m.id) === msgId
+						? { ...m, metadata_payload: { ...parseMeta(m), votes: serverVotes } }
+						: m
+				);
+			}
+		} else if (!wsSent) {
+			notificationStore.showToast(res.data?.detail || 'Could not cast vote.', 'error');
 		}
 	}
 
@@ -856,6 +975,16 @@
 					const data = JSON.parse(ev.data);
 					const cid = String(data.channel_id ?? '');
 					if (!cid) return;
+					if ((data.type === 'poll_vote' || data.type === 'poll_update') && cid === activeChannelId) {
+						const pid = String(data.poll_id ?? data.message_id ?? data.id ?? '');
+						const sv = data.votes ?? data.metadata_payload?.votes;
+						if (pid && sv && typeof sv === 'object') {
+							messages = messages.map((m) =>
+								String(m.id) === pid ? { ...m, metadata_payload: { ...parseMeta(m), votes: sv } } : m
+							);
+						}
+						return;
+					}
 					if (data.type === 'reaction' && data.target_message_id && cid === activeChannelId) {
 						if (data.reactions) {
 							messages = messages.map((m) =>
@@ -867,10 +996,8 @@
 						return;
 					}
 					if (cid === activeChannelId && data.id) {
-						if (!messages.some((m) => String(m.id) === String(data.id))) {
-							messages = [...messages, data];
-							void scrollToBottom();
-						}
+						messages = upsertMessage(messages, data);
+						void scrollToBottom();
 					} else if (data.content) {
 						channels = channels.map((c) =>
 							getChannelId(c) === cid
@@ -926,24 +1053,14 @@
 							<span class="h-2 w-2 rounded-full bg-emerald-500" title="Live connected"></span>
 						{/if}
 					</div>
-					<div class="flex items-center gap-1.5">
-						<button
-							type="button"
-							onclick={() => openNewChat('dm')}
-							title="New Direct Message"
-							class="nu-tactile flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] text-[var(--nu-primary)]"
-						>
-							<MessageSquarePlus size={16} />
-						</button>
-						<button
-							type="button"
-							onclick={() => openNewChat('group')}
-							title="New Group Chat"
-							class="nu-tactile flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-[var(--nu-primary)] text-[var(--nu-on-primary)]"
-						>
-							<Plus size={16} />
-						</button>
-					</div>
+					<button
+						type="button"
+						onclick={() => openNewChat('dm')}
+						title="New Message or Group"
+						class="nu-tactile flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-[var(--nu-primary)] text-[var(--nu-on-primary)]"
+					>
+						<MessageSquarePlus size={16} />
+					</button>
 				</div>
 
 				<div class="relative">
@@ -1012,25 +1129,7 @@
 								? 'bg-[var(--nu-primary)]/12'
 								: 'hover:bg-[var(--nu-surface-variant)]'}"
 						>
-							<div class="relative shrink-0">
-								{#if pic}
-									<img src={pic} alt={ch.name || 'Chat'} class="h-11 w-11 rounded-full object-cover" />
-								{:else}
-									<div
-										class="flex h-11 w-11 items-center justify-center rounded-full text-[13px] font-extrabold"
-										style="background:{col.bg}; color:{col.fg};"
-									>
-										{#if isDirectChannel(ch)}
-											{initialsOf(ch.name || 'U')}
-										{:else}
-											<Users size={18} />
-										{/if}
-									</div>
-								{/if}
-								{#if ch.is_online}
-									<span class="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-[var(--nu-card)] bg-emerald-500"></span>
-								{/if}
-							</div>
+							<UserAvatar src={pic} name={ch.name || 'Chat'} size={44} online={Boolean(ch.is_online)} />
 
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center justify-between gap-2">
@@ -1096,18 +1195,7 @@
 
 							{#if isDm && activeChannel.other_user_id}
 								<a href="/member/{activeChannel.other_user_id}" class="flex min-w-0 items-center gap-2.5 no-underline">
-									<div class="relative shrink-0">
-										{#if chPic}
-											<img src={chPic} alt={activeChannel.name} class="h-10 w-10 rounded-full object-cover" />
-										{:else}
-											<div class="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-extrabold" style="background:{chCol.bg}; color:{chCol.fg};">
-												{initialsOf(activeChannel.name || 'U')}
-											</div>
-										{/if}
-										{#if activeChannel.is_online}
-											<span class="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--nu-card)] bg-emerald-500"></span>
-										{/if}
-									</div>
+									<UserAvatar src={chPic} name={activeChannel.name || 'Direct Message'} size={40} online={Boolean(activeChannel.is_online)} />
 									<div class="min-w-0">
 										<div class="truncate text-[14.5px] font-bold text-[var(--nu-on-surface)]">{activeChannel.name || 'Direct Message'}</div>
 										<div class="text-[11px] text-[var(--nu-muted)]">{activeChannel.is_online ? 'Online' : 'Direct Message'}</div>
@@ -1119,13 +1207,7 @@
 									onclick={() => (membersModalOpen = true)}
 									class="flex min-w-0 items-center gap-2.5 text-left"
 								>
-									{#if chPic}
-										<img src={chPic} alt={activeChannel.name} class="h-10 w-10 shrink-0 rounded-full object-cover" />
-									{:else}
-										<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style="background:{chCol.bg}; color:{chCol.fg};">
-											<Users size={18} />
-										</div>
-									{/if}
+									<UserAvatar src={chPic} name={activeChannel.name || 'Group Chat'} size={40} />
 									<div class="min-w-0">
 										<div class="truncate text-[14.5px] font-bold text-[var(--nu-on-surface)]">{activeChannel.name || 'Group Chat'}</div>
 										<div class="text-[11px] text-[var(--nu-muted)]">
@@ -1233,7 +1315,7 @@
 				</header>
 
 				<!-- Message History -->
-				<div bind:this={msgScrollEl} class="flex-1 space-y-2.5 overflow-y-auto px-3 py-4 sm:px-5">
+				<div bind:this={msgScrollEl} class="flex-1 overflow-y-auto bg-[var(--nu-surface-variant)]/40 px-3 py-3 sm:px-5">
 					{#if loadingMessages}
 						<div class="flex justify-center py-10">
 							<div class="h-6 w-6 animate-spin rounded-full border-2 border-[var(--nu-primary)] border-t-transparent"></div>
@@ -1243,11 +1325,17 @@
 							{roomSearchQuery ? 'No matching messages.' : 'No messages yet. Say hello or type /help for commands!'}
 						</div>
 					{:else}
-						{#each visibleMessages as msg (msg.id ?? `${msg.created_at}-${msg.content}`)}
+						{#each visibleMessages as msg, msgIdx (msg.id ?? `${msg.created_at}-${msgIdx}`)}
+							{@const prevMsg = msgIdx > 0 ? visibleMessages[msgIdx - 1] : null}
+							{@const dateLabel = getDateDividerLabel(msg.created_at)}
+							{@const prevDateLabel = prevMsg ? getDateDividerLabel(prevMsg.created_at) : ''}
+							{@const showDateDivider = Boolean(dateLabel && dateLabel !== prevDateLabel)}
 							{@const msgType = String(msg.type ?? 'text').toLowerCase()}
 							{@const meta = parseMeta(msg)}
 							{@const senderObj = msg.sender ?? {}}
 							{@const senderId = String(senderObj.id ?? msg.sender_id ?? '').trim().toLowerCase()}
+							{@const prevSenderId = prevMsg ? String((prevMsg.sender ?? {}).id ?? prevMsg.sender_id ?? '').trim().toLowerCase() : ''}
+							{@const sameCluster = !showDateDivider && prevMsg && String(prevMsg.type ?? 'text').toLowerCase() !== 'system' && prevSenderId === senderId}
 							{@const senderName = String(senderObj.name ?? msg.sender_name ?? 'User')}
 							{@const senderPic = validImg(senderObj.profile_picture_url ?? senderObj.avatar_url)}
 							{@const isAi = senderId === 'ai_assistant' || msgType === 'ai_response' || senderName.toLowerCase().includes('nu study ai')}
@@ -1257,34 +1345,84 @@
 							{@const reactions = meta.reactions && typeof meta.reactions === 'object' ? Object.entries(meta.reactions).filter(([, v]) => Array.isArray(v) && v.length > 0) : []}
 							{@const replyInfo = meta.reply_to}
 
+							{#if showDateDivider}
+								<div class="my-3 flex justify-center">
+									<span class="rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-3 py-0.5 text-[10.5px] font-bold text-[var(--nu-muted)] shadow-2xs">
+										{dateLabel}
+									</span>
+								</div>
+							{/if}
+
 							{#if msgType === 'system'}
-								<div class="flex justify-center py-1">
+								<div class="my-1.5 flex justify-center">
 									<span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-3 py-1 text-[11px] font-medium text-[var(--nu-muted)]">
 										<Info size={12} /> {msg.content}
 									</span>
 								</div>
 							{:else}
-								<div class="group flex items-end gap-2 {isMe ? 'justify-end' : 'justify-start'}">
+								<div class="group flex items-end gap-2 {sameCluster ? 'mt-1' : 'mt-3'} {isMe ? 'justify-end' : 'justify-start'}">
 									{#if !isMe}
-										<div class="shrink-0">
-											{#if isAi}
-												<div class="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white">
-													<Sparkles size={13} />
-												</div>
-											{:else if senderPic}
-												<img src={senderPic} alt={senderName} class="h-7 w-7 rounded-full object-cover" />
-											{:else}
-												{@const sc = avatarColors(senderName)}
-												<div class="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold" style="background:{sc.bg}; color:{sc.fg};">
-													{initialsOf(senderName)}
-												</div>
+										<div class="w-7 shrink-0">
+											{#if !sameCluster}
+												{#if isAi}
+													<div class="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white">
+														<Sparkles size={13} />
+													</div>
+												{:else}
+													<UserAvatar src={senderPic} name={senderName} size={28} />
+												{/if}
 											{/if}
 										</div>
 									{/if}
 
-									<div class="relative max-w-[82%] sm:max-w-[70%]">
+									<div class="relative max-w-[82%] sm:max-w-[68%]">
+										<!-- Floating Hover Action Pill (zero vertical dead space) -->
+										{#if !isDeleted && msg.id && !String(msg.id).startsWith('client_')}
+											<div
+												class="pointer-events-none absolute -top-3.5 z-10 flex items-center gap-0.5 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-1.5 py-0.5 opacity-0 shadow-md transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 {isMe ? 'right-1' : 'left-1'}"
+											>
+												<button
+													type="button"
+													onclick={() => (activeMsgMenuId = activeMsgMenuId === String(msg.id) ? null : String(msg.id))}
+													title="React"
+													class="rounded-full p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+												>
+													<Smile size={12} />
+												</button>
+												<button
+													type="button"
+													onclick={() => (replyTarget = { message_id: String(msg.id), sender_name: senderName, content: String(msg.content || 'Media') })}
+													title="Reply"
+													class="rounded-full p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+												>
+													<Reply size={12} />
+												</button>
+												<button
+													type="button"
+													onclick={() => {
+														navigator.clipboard?.writeText(String(msg.content ?? ''));
+														notificationStore.showToast('Copied!', 'info');
+													}}
+													title="Copy"
+													class="rounded-full p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+												>
+													<Copy size={12} />
+												</button>
+												{#if isMe}
+													<button
+														type="button"
+														onclick={() => handleDeleteMessage(String(msg.id))}
+														title="Delete"
+														class="rounded-full p-1 text-red-500 hover:bg-red-500/10"
+													>
+														<Trash2 size={12} />
+													</button>
+												{/if}
+											</div>
+										{/if}
+
 										<div
-											class="rounded-2xl px-3.5 py-2.5 text-[13.5px] shadow-xs {isMe
+											class="rounded-2xl px-3 py-1.5 text-[13.5px] shadow-2xs {isMe
 												? 'rounded-br-sm bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 												: 'rounded-bl-sm border border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-on-surface)]'}"
 										>
@@ -1293,7 +1431,7 @@
 													<Sparkles size={12} /> Nu Study AI
 													<span class="rounded bg-purple-500/12 px-1.5 py-0.5 text-[8.5px]">ASSISTANT</span>
 												</div>
-											{:else if !isMe && !isDm}
+											{:else if !isMe && !isDm && !sameCluster}
 												<div class="mb-0.5 text-[11px] font-extrabold text-[var(--nu-primary)]">{senderName}</div>
 											{/if}
 
@@ -1308,7 +1446,7 @@
 												<p class="text-[12.5px] italic opacity-70">This message was deleted</p>
 											{:else if msgType === 'poll'}
 												{@const poll = extractPoll(msg, meta)}
-												<div class="space-y-2 py-0.5">
+												<div class="space-y-2 py-1">
 													<div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider opacity-80">
 														<BarChart2 size={13} /> Poll {poll.isMulti ? '(Multi-choice)' : ''}
 													</div>
@@ -1325,16 +1463,16 @@
 																type="button"
 																onclick={() => handleVotePoll(msg, opt)}
 																class="relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left text-[12.5px] transition-all {isMe
-																	? 'border-white/25 bg-black/15 text-white'
-																	: 'border-[var(--nu-outline)] bg-[var(--nu-surface)] text-[var(--nu-on-surface)]'}"
+																	? 'border-white/25 bg-black/15 text-white hover:bg-black/25'
+																	: 'border-[var(--nu-outline)] bg-[var(--nu-surface)] text-[var(--nu-on-surface)] hover:border-[var(--nu-primary)]'}"
 															>
 																<div
-																	class="pointer-events-none absolute inset-y-0 left-0 {isMe ? 'bg-white/20' : 'bg-[var(--nu-primary)]/15'}"
+																	class="pointer-events-none absolute inset-y-0 left-0 transition-all duration-300 {isMe ? 'bg-white/25' : 'bg-[var(--nu-primary)]/18'}"
 																	style="width:{pct}%"
 																></div>
 																<div class="relative flex items-center justify-between gap-2">
 																	<span class="font-semibold {votedMe ? 'underline' : ''}">{votedMe ? '✓ ' : ''}{opt}</span>
-																	<span class="text-[11px] font-bold opacity-80">{cnt} ({pct}%)</span>
+																	<span class="text-[11px] font-bold opacity-85">{cnt} ({pct}%)</span>
 																</div>
 															</button>
 														{/each}
@@ -1348,27 +1486,27 @@
 														onclick={() => (lightboxUrl = mediaUrl)}
 														class="mb-1.5 block overflow-hidden rounded-xl"
 													>
-														<img src={mediaUrl} alt="Shared media" class="max-h-64 max-w-full rounded-xl object-cover" />
+														<img src={mediaUrl} alt="Shared media" referrerpolicy="no-referrer" class="max-h-64 max-w-full rounded-xl object-cover" />
 													</button>
 												{/if}
 												{#if msg.content && !(mediaUrl && (msg.content.toLowerCase() === 'shared an image' || msg.content === mediaUrl))}
-													<div class="nu-prose prose-sm break-words leading-relaxed {isMe ? '[&_a]:text-white [&_code]:bg-black/20 [&_code]:text-white' : ''}">
+													<div class="nu-prose prose-sm break-words leading-snug [&_p]:my-0 {isMe ? '[&_a]:text-white [&_code]:bg-black/20 [&_code]:text-white' : ''}">
 														{@html renderMarkdown(String(msg.content))}
 													</div>
 												{/if}
 											{/if}
 
-											<div class="mt-1 flex items-center justify-end gap-1 text-[10px] {isMe ? 'text-white/75' : 'text-[var(--nu-muted)]'}">
-												<span>{formatTime(msg.created_at)}</span>
+											<div class="mt-0.5 flex items-center justify-end gap-1 text-[10px] {isMe ? 'text-white/75' : 'text-[var(--nu-muted)]'}">
+												<span>{formatBubbleClock(msg.created_at)}</span>
 												{#if isMe}
 													{#if msg.status === 'pending'}
-														<Clock size={11} />
+														<Clock size={10} />
 													{:else if msg.status === 'sent'}
-														<Check size={12} />
+														<Check size={11} />
 													{:else if msg.status === 'read'}
-														<CheckCheck size={12} class="text-cyan-200" />
+														<CheckCheck size={11} class="text-cyan-200" />
 													{:else}
-														<CheckCheck size={12} />
+														<CheckCheck size={11} />
 													{/if}
 												{/if}
 											</div>
@@ -1394,61 +1532,18 @@
 											</div>
 										{/if}
 
-										<!-- Hover / Tap Quick Actions -->
-										{#if !isDeleted && msg.id && !String(msg.id).startsWith('client_')}
-											<div class="mt-0.5 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 {isMe ? 'justify-end' : 'justify-start'}">
-												<button
-													type="button"
-													onclick={() => (activeMsgMenuId = activeMsgMenuId === String(msg.id) ? null : String(msg.id))}
-													title="React"
-													class="rounded-md p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
-												>
-													<Smile size={13} />
-												</button>
-												<button
-													type="button"
-													onclick={() => (replyTarget = { message_id: String(msg.id), sender_name: senderName, content: String(msg.content || 'Media') })}
-													title="Reply"
-													class="rounded-md p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
-												>
-													<Reply size={13} />
-												</button>
-												<button
-													type="button"
-													onclick={() => {
-														navigator.clipboard?.writeText(String(msg.content ?? ''));
-														notificationStore.showToast('Copied!', 'info');
-													}}
-													title="Copy"
-													class="rounded-md p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
-												>
-													<Copy size={13} />
-												</button>
-												{#if isMe}
+										{#if activeMsgMenuId === String(msg.id)}
+											<div class="mt-1 inline-flex items-center gap-1 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-2 py-1 shadow-md">
+												{#each QUICK_EMOJIS as em}
 													<button
 														type="button"
-														onclick={() => handleDeleteMessage(String(msg.id))}
-														title="Delete"
-														class="rounded-md p-1 text-red-500 hover:bg-red-500/10"
+														onclick={() => handleToggleReaction(String(msg.id), em)}
+														class="rounded-full p-1 text-[15px] transition-transform hover:scale-125"
 													>
-														<Trash2 size={13} />
+														{em}
 													</button>
-												{/if}
+												{/each}
 											</div>
-
-											{#if activeMsgMenuId === String(msg.id)}
-												<div class="mt-1 inline-flex items-center gap-1 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-2 py-1 shadow-md">
-													{#each QUICK_EMOJIS as em}
-														<button
-															type="button"
-															onclick={() => handleToggleReaction(String(msg.id), em)}
-															class="rounded-full p-1 text-[15px] transition-transform hover:scale-125"
-														>
-															{em}
-														</button>
-													{/each}
-												</div>
-											{/if}
 										{/if}
 									</div>
 								</div>
@@ -1505,13 +1600,7 @@
 									onclick={() => insertMention(m)}
 									class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[var(--nu-surface-variant)]"
 								>
-									{#if mPic}
-										<img src={mPic} alt={mName} class="h-6 w-6 rounded-full object-cover" />
-									{:else}
-										<div class="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[10px] font-bold text-[var(--nu-primary)]">
-											{initialsOf(mName)}
-										</div>
-									{/if}
+									<UserAvatar src={mPic} name={mName} size={24} />
 									<span class="font-bold">{mName}</span>
 									{#if m.username}
 										<span class="text-[11px] text-[var(--nu-muted)]">@{m.username}</span>
@@ -1697,13 +1786,7 @@
 								? 'bg-[var(--nu-primary)]/12'
 								: 'hover:bg-[var(--nu-surface-variant)]'}"
 						>
-							{#if uPic}
-								<img src={uPic} alt={uName} class="h-9 w-9 shrink-0 rounded-full object-cover" />
-							{:else}
-								<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold" style="background:{uCol.bg}; color:{uCol.fg};">
-									{initialsOf(uName)}
-								</div>
-							{/if}
+							<UserAvatar src={uPic} name={uName} size={36} />
 							<div class="min-w-0 flex-1">
 								<div class="truncate text-[13px] font-bold">{uName}</div>
 								<div class="truncate text-[11px] text-[var(--nu-muted)]">{u.username ? `@${u.username}` : u.university || ''}</div>
@@ -1807,11 +1890,7 @@
 							onclick={() => (addSelectedIds = sel ? addSelectedIds.filter((i) => i !== uid) : [...addSelectedIds, uid])}
 							class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left {sel ? 'bg-[var(--nu-primary)]/12' : 'hover:bg-[var(--nu-surface-variant)]'}"
 						>
-							{#if uPic}
-								<img src={uPic} alt={uName} class="h-8 w-8 rounded-full object-cover" />
-							{:else}
-								<div class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[10px] font-bold text-[var(--nu-primary)]">{initialsOf(uName)}</div>
-							{/if}
+							<UserAvatar src={uPic} name={uName} size={32} />
 							<span class="flex-1 truncate text-[12.5px] font-bold">{uName}</span>
 							{#if sel}<Check size={14} class="text-[var(--nu-primary)]" />{/if}
 						</button>
@@ -1829,11 +1908,7 @@
 						{@const mName = m.name || m.full_name || `${m.first_name ?? ''} ${m.last_name ?? ''}`.trim() || m.username || 'Member'}
 						{@const mPic = validImg(m.profile_picture_url ?? m.avatar_url)}
 						<a href="/member/{m.id ?? m.user_id}" class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 no-underline hover:bg-[var(--nu-surface-variant)]">
-							{#if mPic}
-								<img src={mPic} alt={mName} class="h-9 w-9 rounded-full object-cover" />
-							{:else}
-								<div class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[11px] font-bold text-[var(--nu-primary)]">{initialsOf(mName)}</div>
-							{/if}
+							<UserAvatar src={mPic} name={mName} size={36} />
 							<div class="min-w-0 flex-1">
 								<div class="truncate text-[13px] font-bold text-[var(--nu-on-surface)]">{mName}</div>
 								{#if m.username}<div class="text-[11px] text-[var(--nu-muted)]">@{m.username}</div>{/if}

@@ -11,13 +11,15 @@
 		BookOpen,
 		LogOut,
 		ExternalLink,
-		Play
+		Play,
+		Video
 	} from '@lucide/svelte';
 	import { nuRequest } from '$lib/api/client';
 	import {
 		get_space_materials,
 		get_space_quizzes,
 		get_space_members,
+		get_scheduled_sessions,
 		leave_course_space
 	} from '$lib/api/generated/course-spaces.generated';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
@@ -26,21 +28,23 @@
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 
 	const spaceId = $derived(page.params.space_id ?? '');
-	type SpaceTab = 'drills' | 'materials' | 'courses' | 'members';
+	type SpaceTab = 'drills' | 'materials' | 'sessions' | 'courses' | 'members';
 	let activeTab = $state<SpaceTab>('drills');
 	let loading = $state(true);
 	let space = $state<any>(null);
 	let quizzes = $state<any[]>([]);
 	let materials = $state<any[]>([]);
+	let sessions = $state<any[]>([]);
 	let members = $state<any[]>([]);
 
 	async function loadSpace() {
 		loading = true;
 		try {
-			const [sRes, qRes, mRes, memRes] = await Promise.allSettled([
+			const [sRes, qRes, mRes, sessRes, memRes] = await Promise.allSettled([
 				nuRequest(`/course-spaces/${encodeURIComponent(spaceId)}`, { method: 'GET' }),
 				get_space_quizzes(undefined, spaceId),
 				get_space_materials(undefined, spaceId),
+				get_scheduled_sessions(undefined, spaceId),
 				get_space_members(undefined, spaceId)
 			]);
 			if (sRes.status === 'fulfilled' && sRes.value.ok && sRes.value.data) {
@@ -54,6 +58,10 @@
 			if (mRes.status === 'fulfilled' && mRes.value.ok) {
 				const d = mRes.value.data;
 				materials = Array.isArray(d) ? d : Array.isArray(d?.materials) ? d.materials : [];
+			}
+			if (sessRes.status === 'fulfilled' && sessRes.value.ok) {
+				const d = sessRes.value.data;
+				sessions = Array.isArray(d) ? d : Array.isArray(d?.sessions) ? d.sessions : [];
 			}
 			if (memRes.status === 'fulfilled' && memRes.value.ok) {
 				const d = memRes.value.data;
@@ -118,6 +126,7 @@
 			{#each [
 				{ id: 'drills', label: 'Drills', icon: HelpCircle, count: quizzes.length },
 				{ id: 'materials', label: 'Materials', icon: FileText, count: materials.length },
+				{ id: 'sessions', label: 'Live Classes', icon: Video, count: sessions.length },
 				{ id: 'courses', label: 'Courses', icon: BookOpen, count: (space.courses ?? []).length },
 				{ id: 'members', label: 'Members', icon: Users, count: members.length }
 			] as t}
@@ -184,6 +193,36 @@
 									class="nu-btn-outline h-8 px-3 text-[11.5px] no-underline"
 								>
 									<ExternalLink size={12} /> Open
+								</a>
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/if}
+		{:else if activeTab === 'sessions'}
+			{#if sessions.length === 0}
+				<div class="nu-card p-8 text-center text-[13px] text-[var(--nu-muted)]">No live classes or office hours scheduled yet.</div>
+			{:else}
+				<div class="space-y-2.5">
+					{#each sessions as s (s.id)}
+						<div class="nu-card flex flex-wrap items-center justify-between gap-3 p-4">
+							<div class="min-w-0 flex-1 space-y-0.5">
+								<div class="truncate text-[14.5px] font-bold">{s.title || 'Live Class'}</div>
+								{#if s.description || s.agenda}
+									<div class="line-clamp-2 text-[12px] text-[var(--nu-muted)]">{s.description || s.agenda}</div>
+								{/if}
+								<div class="text-[11px] font-semibold text-[var(--nu-primary)]">
+									{s.scheduled_at ? new Date(s.scheduled_at).toLocaleString() : s.start_time || 'Scheduled'}
+								</div>
+							</div>
+							{#if s.meeting_link || s.meeting_url || s.url}
+								<a
+									href={s.meeting_link || s.meeting_url || s.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="nu-btn-primary h-9 shrink-0 px-4 text-[12px] no-underline"
+								>
+									<Video size={13} /> Join Class
 								</a>
 							{/if}
 						</div>
