@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Play, RotateCcw, Terminal, Globe, CheckCircle2, XCircle } from '@lucide/svelte';
+	import { runPythonInBrowser } from '$lib/utils/pyodide-runner';
 
 	const LANG_OPTIONS = [
 		{ id: 'python', label: 'Python 3', judge0: 71, starter: 'print("Hello from Nu Age Code Lab!")\n' },
@@ -29,6 +30,7 @@
 	let code = $state('');
 	let stdinVal = $state('');
 	let output = $state("Click 'Run Code' to execute in sandbox...");
+	let plotImages = $state<string[]>([]);
 	let running = $state(false);
 	let passedState = $state<'idle' | 'pass' | 'fail'>('idle');
 	let htmlPreviewDoc = $state('');
@@ -53,6 +55,7 @@
 		if (running) return;
 		running = true;
 		passedState = 'idle';
+		plotImages = [];
 		output = 'Running...';
 
 		try {
@@ -62,7 +65,13 @@
 				return;
 			}
 
-			if (lang === 'javascript') {
+			if (lang === 'python') {
+				const pyRes = await runPythonInBrowser(code, stdinVal, (status) => {
+					output = status;
+				});
+				output = pyRes.output;
+				plotImages = pyRes.images;
+			} else if (lang === 'javascript') {
 				const logs: string[] = [];
 				const sandboxConsole = {
 					log: (...args: unknown[]) => logs.push(args.map((a) => String(a)).join(' ')),
@@ -76,23 +85,19 @@
 					output = `Runtime Error: ${err?.message ?? err}`;
 				}
 			} else {
-				// Remote Judge0 CE execution matching NU-Front/src/utils/code_runner.py
+				// Server-side proxy for compiled languages (C/C++/Java/Go) — zero browser CORS issues
 				const spec = LANG_OPTIONS.find((l) => l.id === lang) ?? LANG_OPTIONS[0];
-				const res = await fetch(
-					'https://ce.judge0.com/submissions?base64_encoded=false&wait=true',
-					{
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							source_code: code,
-							language_id: spec.judge0,
-							stdin: stdinVal
-						}),
-						signal: AbortSignal.timeout(15000)
-					}
-				);
+				const res = await fetch('/api/code-exec', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						source_code: code,
+						language_id: spec.judge0,
+						stdin: stdinVal
+					})
+				});
+				const data = await res.json().catch(() => ({}));
 				if (res.ok) {
-					const data = await res.json();
 					output =
 						data.stdout ||
 						data.stderr ||
@@ -100,7 +105,7 @@
 						data.message ||
 						'(Program exited with no output)';
 				} else {
-					output = `Sandbox returned HTTP ${res.status}. Try again in a moment.`;
+					output = `Sandbox returned error: ${data.error || `HTTP ${res.status}`}. Try again in a moment.`;
 				}
 			}
 
@@ -200,6 +205,19 @@
 			<pre
 				class="nu-mono max-h-44 overflow-auto rounded-xl border border-[var(--nu-outline)] bg-black/80 p-3 text-[12px] text-neutral-200">{output}</pre>
 		</div>
+
+		{#if plotImages.length > 0}
+			<div class="space-y-2">
+				<div class="text-[11px] font-semibold text-[var(--nu-muted)]">Rendered Plot Output:</div>
+				<div class="grid gap-2">
+					{#each plotImages as imgSrc, i}
+						<div class="overflow-hidden rounded-xl border border-[var(--nu-outline)] bg-white p-2">
+							<img src={imgSrc} alt="Matplotlib figure {i + 1}" class="mx-auto max-h-80 object-contain" />
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
 	{/if}
 
 	{#if passedState === 'pass'}
