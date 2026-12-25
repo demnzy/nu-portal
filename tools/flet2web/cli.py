@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 from .ast_api_extractor import extract_api_contracts, write_api_contract_files
 from .ast_theme_extractor import extract_themes_and_icons, write_generated_theme_files
 from .ast_view_extractor import extract_module_blueprint, extract_routes_from_main
+from .validate_api_parity import validate_api_parity
 
 
 def _resolve_roots(args_nu_front: str | None) -> tuple[Path, Path]:
@@ -280,7 +281,7 @@ def cmd_verify(portal_root: Path, nu_front_root: Path) -> int:
 
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="flet2web", description="NU-Front -> nu-portal Continuous AST Sync & Parity Engine")
-    parser.add_argument("command", choices=["extract", "diff", "status", "verify"])
+    parser.add_argument("command", choices=["extract", "diff", "status", "verify", "verify-api"])
     parser.add_argument("--nu-front", default=None, help="Optional path to NU-Front repository")
     args = parser.parse_args(argv)
 
@@ -293,4 +294,6 @@ def main(argv: List[str] | None = None) -> int:
         return cmd_status(portal_root)
     if args.command == "verify":
         return cmd_verify(portal_root, nu_front_root)
+    if args.command == "verify-api":
+        return validate_api_parity(portal_root, nu_front_root)
     return 1

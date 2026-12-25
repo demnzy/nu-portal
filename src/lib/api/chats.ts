@@ -92,3 +92,6 @@ export class NuChatWebSocket {
 		this.ws = null;
 	}
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_chats from './generated/chats.generated';

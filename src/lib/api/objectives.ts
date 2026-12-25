@@ -103,3 +103,6 @@ export async function getCoinWalletLedgerApi(limit = 50, token?: string) {
 	});
 	return res.ok ? res.data : { status: 'success', balance: 0, transactions: [] };
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_objectives from './generated/objectives.generated';

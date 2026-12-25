@@ -33,3 +33,6 @@ export async function markAllNotificationsRead(token?: string): Promise<boolean>
 	});
 	return res.ok;
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_notifications from './generated/notifications.generated';

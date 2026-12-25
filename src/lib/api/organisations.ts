@@ -47,3 +47,6 @@ export async function joinOrg(orgId: string, userId: string) {
 	});
 	return res.ok ? res.data : { error: (res.data as any)?.detail ?? `HTTP ${res.status}` };
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_organisations from './generated/organisations.generated';

@@ -49,3 +49,6 @@ export async function getEnrollment(courseId: string, token?: string) {
 	const res = await nuRequest(`/courses/${encodeURIComponent(courseId)}/enrollment`, { token });
 	return res.ok ? res.data : { error: (res.data as any)?.detail ?? 'Failed to fetch enrollment' };
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_enrollments from './generated/enrollments.generated';

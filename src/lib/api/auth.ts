@@ -225,3 +225,6 @@ export async function setAccountPasswordRequest(newPassword: string, token?: str
 		json: { new_password: newPassword }
 	});
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_auth from './generated/auth.generated';

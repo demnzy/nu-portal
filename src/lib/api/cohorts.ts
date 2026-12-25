@@ -49,3 +49,6 @@ export async function getCohorts(orgId: string, token?: string) {
 	});
 	return res.ok && Array.isArray(res.data) ? res.data : [];
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_cohorts from './generated/cohorts.generated';

@@ -56,3 +56,6 @@ export async function nudgeStudyPartner(partnershipId: string, token?: string) {
 	});
 	return res.ok ? res.data : { error: (res.data as any)?.detail ?? 'Could not send nudge' };
 }
+
+// 1:1 complete NU-Front parity namespace
+export * as raw_study_partners from './generated/study-partners.generated';
