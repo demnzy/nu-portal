@@ -335,13 +335,6 @@
 							>
 								Continue Course
 							</a>
-							<a
-								href="/courses/{course.course_id ?? course.id}/stats"
-								title="Course Stats"
-								class="nu-btn-outline nu-tactile h-8.5 w-8.5 p-0"
-							>
-								<BarChart3 size={14} />
-							</a>
 						</div>
 					</div>
 				{/each}
@@ -403,24 +396,77 @@
 				</p>
 			</div>
 		{:else}
-			<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each playlists as pl (pl.id)}
-					<a
-						href="/playlists/{pl.id}"
-						class="nu-card nu-tactile flex flex-col justify-between gap-2.5 p-4 no-underline"
-					>
-						<div>
-							<BadgePill text="Learning Path" variant="primary" />
-							<h3 class="nu-heading mt-2 line-clamp-2 text-[15px] font-bold text-[var(--nu-on-surface)]">
-								{pl.name || pl.title || 'Learning Path'}
-							</h3>
-							{#if pl.description}
-								<p class="mt-1 line-clamp-2 text-[12px] text-[var(--nu-muted)]">{pl.description}</p>
-							{/if}
+					{@const orgName =
+						pl.Organisation?.name ||
+						pl.organisation?.name ||
+						(typeof pl.organisation === 'string' ? pl.organisation : '') ||
+						pl.author_name ||
+						'Nu Age Academy'}
+					{@const dateStr = pl.created_at ? String(pl.created_at).slice(0, 10) : ''}
+					<a href="/playlists/{pl.id}" class="group block pt-2.5 no-underline">
+						<!-- Stacked 2-layer deck effect matching NU-Front/src/components/playlist_card.py -->
+						<div class="relative">
+							<div
+								class="mx-5 h-2 rounded-t-[14px]"
+								style="background: color-mix(in srgb, var(--nu-primary) 28%, transparent);"
+							></div>
+							<div
+								class="mx-2.5 h-2 rounded-t-[12px]"
+								style="background: color-mix(in srgb, var(--nu-primary) 55%, transparent);"
+							></div>
+							<div class="nu-card nu-tactile overflow-hidden">
+								<!-- 140px Cover -->
+								<div class="relative h-[136px] w-full overflow-hidden">
+									{#if pl.image_url}
+										<img
+											src={pl.image_url}
+											alt={pl.name || pl.title}
+											class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+										/>
+										<div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>
+									{:else}
+										<div
+											class="flex h-full w-full items-center justify-center"
+											style="background: linear-gradient(135deg, var(--nu-primary), var(--nu-secondary));"
+										>
+											<ListVideo size={44} class="text-[var(--nu-on-primary)] opacity-90" />
+										</div>
+									{/if}
+									<div class="absolute right-2.5 bottom-2 flex h-7 w-7 items-center justify-center rounded-lg bg-black/45 text-white backdrop-blur-sm">
+										<ListVideo size={16} />
+									</div>
+								</div>
+
+								<!-- Card Body -->
+								<div class="space-y-2 p-3.5">
+									<div class="flex items-center justify-between gap-2">
+										<BadgePill text="Learning Path" variant="primary" />
+										{#if dateStr}
+											<span class="text-[10.5px] text-[var(--nu-muted)]">{dateStr}</span>
+										{/if}
+									</div>
+									<h3 class="nu-heading line-clamp-2 text-[14.5px] font-bold text-[var(--nu-on-surface)]">
+										{pl.name || pl.title || 'Learning Path'}
+									</h3>
+									{#if pl.description}
+										<p class="line-clamp-2 text-[11.5px] leading-relaxed text-[var(--nu-muted)]">
+											{pl.description}
+										</p>
+									{/if}
+									<div class="flex items-center gap-1.5 text-[11px] text-[var(--nu-muted)]">
+										<GraduationCap size={12} class="shrink-0" />
+										<span class="truncate">{orgName}</span>
+									</div>
+									<div class="pt-1">
+										<span class="nu-btn-primary h-9 w-full text-[12.5px]">
+											View Playlist <ArrowRight size={13} />
+										</span>
+									</div>
+								</div>
+							</div>
 						</div>
-						<span class="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--nu-primary)]">
-							Open Path <ArrowRight size={14} />
-						</span>
 					</a>
 				{/each}
 			</div>

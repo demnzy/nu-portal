@@ -155,8 +155,9 @@ pre,
 	}
 }
 
+.nu-shimmer,
 .nu-shimmer-box {
-	background-color: rgba(128, 128, 128, 0.22);
+	background-color: color-mix(in srgb, var(--nu-on-surface) 14%, transparent);
 	border-radius: 8px;
 	animation: nuShimmerPulse 1.5s ease-in-out infinite;
 }

@@ -3,6 +3,7 @@
 	import { raw_chats } from '$lib/api/chats';
 	import { getUserFriendlyAiError } from '$lib/utils/ai-error-sanitizer';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
+	import { renderMarkdown } from '$lib/utils/markdown';
 
 	interface TutorMsg {
 		role: 'user' | 'assistant';
@@ -45,6 +46,7 @@
 		sending = true;
 
 		try {
+			const historyPayload = messages.slice(-8).map((m) => ({ role: m.role, content: m.content }));
 			const res = await raw_chats.ask_ai_tutor_api(
 				undefined,
 				q,
@@ -52,15 +54,16 @@
 				moduleTitle,
 				lessonTitle,
 				lessonContent.slice(0, 4000),
-				isAssessment,
-				messages.slice(-8)
+				historyPayload,
+				isAssessment
 			);
 			if (res.ok && res.data) {
 				const reply =
+					res.data.response ||
 					res.data.reply ||
 					res.data.answer ||
-					res.data.response ||
 					res.data.content ||
+					res.data.message ||
 					'Here is a breakdown based on your lesson.';
 				messages = [...messages, { role: 'assistant', content: String(reply) }];
 			} else {
@@ -158,15 +161,15 @@
 				{#each messages as msg}
 					<div class="flex {msg.role === 'user' ? 'justify-end' : 'justify-start'}">
 						<div
-							class="max-w-[85%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed whitespace-pre-wrap"
+							class="max-w-[85%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed"
 							style="background: {msg.role === 'user'
 								? 'var(--nu-primary)'
 								: 'var(--nu-surface-container)'}; color: {msg.role === 'user'
 								? 'var(--nu-on-primary)'
 								: 'var(--nu-on-surface)'};"
 						>
-							{msg.content}
 							{#if msg.role === 'assistant'}
+								<div class="nu-prose text-[12.5px]">{@html renderMarkdown(msg.content)}</div>
 								<div class="mt-1.5 flex justify-end">
 									<button
 										type="button"
@@ -176,6 +179,8 @@
 										<Copy size={11} /> Copy
 									</button>
 								</div>
+							{:else}
+								<span class="whitespace-pre-wrap">{msg.content}</span>
 							{/if}
 						</div>
 					</div>

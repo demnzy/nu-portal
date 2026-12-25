@@ -35,7 +35,9 @@
 		ExternalLink,
 		RotateCcw,
 		Check,
-		AlertCircle
+		AlertCircle,
+		Lightbulb,
+		Loader2
 	} from '@lucide/svelte';
 	import 'katex/dist/katex.min.css';
 	import { authSession } from '$lib/services/auth-session.svelte';
@@ -274,6 +276,21 @@
 		}
 	}
 
+	function recalculateLocks(modsList: any[]): any[] {
+		let prevDone = true;
+		return modsList.map((m) => {
+			let modDone = true;
+			const lessons = (m.lessons ?? []).map((l: any) => {
+				const isDone = Boolean(l.is_done);
+				const isUnlocked = isDone || prevDone;
+				prevDone = isDone;
+				if (!isDone) modDone = false;
+				return { ...l, is_done: isDone, is_unlocked: isUnlocked };
+			});
+			return { ...m, is_done: modDone, lessons };
+		});
+	}
+
 	async function loadCurriculum() {
 		loading = true;
 		errorState = null;
@@ -286,15 +303,28 @@
 				return;
 			}
 			courseData = res.data;
-			const mods = Array.isArray(res.data.modules) ? res.data.modules : [];
-			modules = mods;
+			const completedSet = new Set(
+				Array.isArray(res.data.completed_lesson_ids)
+					? res.data.completed_lesson_ids.map((id: any) => String(id))
+					: []
+			);
+			const rawMods = Array.isArray(res.data.modules) ? res.data.modules : [];
+			const hydratedMods = rawMods.map((m: any) => ({
+				...m,
+				lessons: (m.lessons ?? []).map((l: any) => ({
+					...l,
+					is_done: Boolean(l.is_done) || completedSet.has(String(l.id))
+				}))
+			}));
+			const lockedMods = recalculateLocks(hydratedMods);
+			modules = lockedMods;
 
-			// Auto-select first incomplete unlocked lesson, or first lesson
+			// 1:1 with NU-Front course_page.py: resume at first incomplete unlocked lesson
 			let chosenM = 0;
 			let chosenL = 0;
 			let found = false;
-			for (let mi = 0; mi < mods.length && !found; mi++) {
-				const les = mods[mi]?.lessons ?? [];
+			for (let mi = 0; mi < lockedMods.length && !found; mi++) {
+				const les = lockedMods[mi]?.lessons ?? [];
 				for (let li = 0; li < les.length; li++) {
 					if (!les[li].is_done && les[li].is_unlocked !== false) {
 						chosenM = mi;
@@ -306,7 +336,15 @@
 			}
 			activeModuleIdx = chosenM;
 			activeLessonIdx = chosenL;
-			resetInteractiveState(mods[chosenM]?.lessons?.[chosenL]);
+
+			// Expand only the active module by default (matching NU-Front module_expanded_state)
+			const nextCollapsed: Record<number, boolean> = {};
+			lockedMods.forEach((_, idx) => {
+				nextCollapsed[idx] = idx !== chosenM;
+			});
+			collapsedModules = nextCollapsed;
+
+			resetInteractiveState(lockedMods[chosenM]?.lessons?.[chosenL]);
 		} catch (err) {
 			errorState = err;
 			errorStatus = null;
@@ -325,21 +363,17 @@
 		try {
 			const res = await mark_complete(undefined, courseId, activeLesson.id);
 			if (res.ok) {
-				// Update local state & unlock next lesson
-				modules = modules.map((m, mi) => ({
+				// Update local state & recalculate sequential locks 1:1 with NU-Front
+				const updated = modules.map((m, mi) => ({
 					...m,
-					lessons: (m.lessons ?? []).map((l: any, li: number) => {
-						if (mi === activeModuleIdx && li === activeLessonIdx) {
-							return { ...l, is_done: true };
-						}
-						if (nextEntry && mi === nextEntry.mIdx && li === nextEntry.lIdx) {
-							return { ...l, is_unlocked: true };
-						}
-						return l;
-					})
+					lessons: (m.lessons ?? []).map((l: any, li: number) =>
+						mi === activeModuleIdx && li === activeLessonIdx ? { ...l, is_done: true } : l
+					)
 				}));
+				modules = recalculateLocks(updated);
 				notificationStore.showToast('Lesson marked complete!', 'success');
 				if (advance && nextEntry) {
+					collapsedModules = { ...collapsedModules, [nextEntry.mIdx]: false };
 					selectLesson(nextEntry.mIdx, nextEntry.lIdx);
 				}
 			} else {
@@ -605,7 +639,7 @@
 </script>
 
 <svelte:head>
-	<title>{courseData?.name || courseData?.title || 'Course Player'} — Nu Age</title>
+	<title>{courseData?.course_title || courseData?.name || courseData?.title || 'Course Player'} — Nu Age</title>
 </svelte:head>
 
 <div class="flex h-[100dvh] flex-col overflow-hidden bg-[var(--nu-surface)] text-[var(--nu-on-surface)]">
@@ -631,7 +665,7 @@
 
 			<div class="min-w-0 flex-1">
 				<h1 class="truncate text-[13.5px] font-bold leading-tight">
-					{courseData?.name || courseData?.title || 'Course Player'}
+					{courseData?.course_title || courseData?.name || courseData?.title || (loading ? 'Loading course...' : 'Course Player')}
 				</h1>
 				<div class="flex items-center gap-2">
 					<div class="h-1.5 w-20 overflow-hidden rounded-full bg-[var(--nu-surface-container)] sm:w-28">
@@ -714,10 +748,24 @@
 	<!-- Main Workspace Split: Left Sidebar + Center Stage + Right AI Sidebar -->
 	<div class="relative flex min-h-0 flex-1 overflow-hidden">
 		{#if loading}
-			<div class="mx-auto flex w-full max-w-[820px] flex-col gap-3 p-4">
-				<div class="nu-shimmer h-8 w-2/3 rounded-lg"></div>
-				<div class="nu-shimmer aspect-video w-full rounded-xl"></div>
-				<div class="nu-shimmer h-28 w-full rounded-xl"></div>
+			<!-- 1:1 Course Learner Shimmer Skeleton matching NU-Front build_course_learner_skeleton -->
+			<div class="hidden w-[300px] shrink-0 flex-col gap-3 border-r border-[var(--nu-outline)] bg-[var(--nu-card)] p-3.5 lg:flex">
+				<div class="nu-shimmer h-4 w-28 rounded"></div>
+				<div class="nu-shimmer h-14 w-full rounded-xl"></div>
+				<div class="nu-shimmer h-10 w-full rounded-lg"></div>
+				<div class="nu-shimmer h-10 w-full rounded-lg"></div>
+				<div class="nu-shimmer h-14 w-full rounded-xl"></div>
+				<div class="nu-shimmer h-10 w-full rounded-lg"></div>
+			</div>
+			<div class="mx-auto flex w-full max-w-[820px] flex-1 flex-col gap-4 px-4 py-5 sm:px-6">
+				<div class="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--nu-muted)]">
+					<Loader2 size={15} class="animate-spin text-[var(--nu-primary)]" />
+					<span>Loading course curriculum and resuming your progress...</span>
+				</div>
+				<div class="nu-shimmer h-5 w-28 rounded-md"></div>
+				<div class="nu-shimmer h-7 w-2/3 rounded-lg"></div>
+				<div class="nu-shimmer aspect-video max-h-[340px] w-full rounded-xl"></div>
+				<div class="nu-shimmer h-24 w-full rounded-xl"></div>
 			</div>
 		{:else if errorState}
 			<div class="mx-auto w-full max-w-[560px] p-4">
@@ -1114,38 +1162,69 @@
 								</div>
 							{/if}
 
-							<!-- 7. SCENARIO (DECISION BRANCHING) -->
+							<!-- 7. SCENARIO (DECISION BRANCHING — 1:1 with NU-Front render_scenario_ui) -->
 							{#if lessonType === 'scenario'}
 								{@const choices = Array.isArray(lessonContentObj.choices) ? lessonContentObj.choices : []}
-								<div class="nu-card space-y-3 p-4">
+								<div class="nu-card space-y-3.5 p-5">
+									<div class="flex items-center gap-2">
+										<div
+											class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--nu-primary)]"
+											style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent);"
+										>
+											<GitBranch size={17} />
+										</div>
+										<h3 class="text-[16px] font-extrabold">Decision Scenario</h3>
+									</div>
+
 									{#if lessonContentObj.scenario}
 										<div class="nu-prose text-[14px]">
 											{@html renderMarkdown(String(lessonContentObj.scenario))}
 										</div>
 									{/if}
-									<div class="space-y-2">
-										{#each choices as ch, cIdx}
-											{@const isSel = scenarioChoiceIdx === cIdx}
-											<button
-												type="button"
-												onclick={() => (scenarioChoiceIdx = cIdx)}
-												class="w-full rounded-xl border px-3.5 py-2.5 text-left text-[13px] font-semibold transition-colors {isSel
-													? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
-													: 'border-[var(--nu-outline)] hover:border-[var(--nu-primary)]'}"
-											>
-												{ch.label || ch.text || ch.choice || `Option ${cIdx + 1}`}
-											</button>
-										{/each}
+
+									<div class="border-t border-[var(--nu-outline)] pt-3 space-y-2.5">
+										<p class="text-[12.5px] font-bold text-[var(--nu-muted)]">
+											Choose how you would proceed:
+										</p>
+										<div class="space-y-2">
+											{#each choices as ch, cIdx}
+												{@const isSel = scenarioChoiceIdx === cIdx}
+												{@const letter = String.fromCharCode(65 + cIdx)}
+												<button
+													type="button"
+													onclick={() => (scenarioChoiceIdx = cIdx)}
+													class="nu-tactile flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-[13px] font-medium transition-colors {isSel
+														? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+														: 'border-[var(--nu-outline)] bg-[var(--nu-surface)]/50 hover:border-[var(--nu-primary)]/60'}"
+												>
+													<span
+														class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold {isSel
+															? 'bg-white/20 text-[var(--nu-on-primary)]'
+															: 'text-[var(--nu-primary)]'}"
+														style={!isSel
+															? 'background: color-mix(in srgb, var(--nu-primary) 12%, transparent);'
+															: ''}
+													>
+														{letter}
+													</span>
+													<span class="flex-1 leading-relaxed">
+														{ch.label || ch.text || ch.choice || `Option ${cIdx + 1}`}
+													</span>
+												</button>
+											{/each}
+										</div>
 									</div>
+
 									{#if scenarioChoiceIdx !== null && choices[scenarioChoiceIdx]}
 										{@const chosen = choices[scenarioChoiceIdx]}
-										<div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-1.5">
-											<div class="text-[12.5px] font-bold text-amber-600 dark:text-amber-400">
-												Scenario Outcome & Analysis
+										<div class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 space-y-1.5">
+											<div class="flex items-center gap-2 text-[13.5px] font-extrabold text-amber-600 dark:text-amber-400">
+												<Lightbulb size={17} />
+												<span>Scenario Outcome & Analysis</span>
 											</div>
-											<div class="nu-prose text-[13px]">
+											<div class="nu-prose text-[13.5px]">
 												{@html renderMarkdown(
-													String(chosen.outcome || chosen.consequence || chosen.feedback || 'Choice recorded.')
+													String(chosen.consequence || chosen.outcome || chosen.feedback || 'Choice recorded.')
 												)}
 											</div>
 										</div>
@@ -1153,55 +1232,95 @@
 								</div>
 							{/if}
 
-							<!-- 8. STEPPER / WALKTHROUGH -->
+							<!-- 8. STEPPER / WALKTHROUGH (1:1 with NU-Front render_stepper_ui) -->
 							{#if lessonType === 'stepper' || lessonType === 'steps'}
 								{@const steps = (Array.isArray(lessonContentObj.steps) ? lessonContentObj.steps : []).filter(
 									(s: any) => String(s.headline || '').trim() || String(s.content || '').trim()
 								)}
 								{#if steps.length > 0}
 									{@const currStep = steps[stepIdx] ?? steps[0]}
-									<div class="nu-card space-y-3 p-4">
-										{#if lessonContentObj.title}
-											<h3 class="text-[16px] font-bold">{lessonContentObj.title}</h3>
-										{/if}
-										{#if lessonContentObj.intro}
-											<div class="nu-prose text-[13px] text-[var(--nu-muted)]">
-												{@html renderMarkdown(String(lessonContentObj.intro))}
+									{@const isLastStep = stepIdx >= steps.length - 1}
+									<div class="nu-card space-y-3.5 p-5">
+										{#if lessonContentObj.title || lessonContentObj.intro}
+											<div class="space-y-1">
+												{#if lessonContentObj.title}
+													<h3 class="text-[18px] font-extrabold">{lessonContentObj.title}</h3>
+												{/if}
+												{#if lessonContentObj.intro}
+													<div class="nu-prose text-[13.5px] text-[var(--nu-muted)]">
+														{@html renderMarkdown(String(lessonContentObj.intro))}
+													</div>
+												{/if}
 											</div>
 										{/if}
-										<div class="flex items-center justify-between text-[11.5px] font-bold text-[var(--nu-primary)]">
-											<span>Step {stepIdx + 1} of {steps.length}</span>
+
+										<div class="space-y-1.5">
+											<div class="flex items-center justify-between gap-2">
+												<span class="text-[12px] font-extrabold text-cyan-600 dark:text-cyan-400">
+													Phase {stepIdx + 1} of {steps.length}
+												</span>
+												<span class="rounded-md bg-cyan-600/12 px-2.5 py-0.5 text-[11px] font-bold text-cyan-600 dark:text-cyan-400">
+													{currStep.tag || `Step ${stepIdx + 1}`}
+												</span>
+											</div>
+											<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+												<div
+													class="h-full rounded-full bg-cyan-600 transition-all duration-200"
+													style="width: {((stepIdx + 1) / steps.length) * 100}%;"
+												></div>
+											</div>
 										</div>
-										<div class="h-1 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
-											<div
-												class="h-full bg-[var(--nu-primary)] transition-all"
-												style="width: {((stepIdx + 1) / steps.length) * 100}%;"
-											></div>
-										</div>
-										<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 space-y-2">
+
+										<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 space-y-2.5">
 											{#if currStep.headline}
-												<div class="text-[14.5px] font-bold">{currStep.headline}</div>
+												<div class="text-[16px] font-extrabold">{currStep.headline}</div>
 											{/if}
-											<div class="nu-prose text-[13.5px]">
+											<div class="nu-prose text-[14px]">
 												{@html renderMarkdown(String(currStep.content || ''))}
 											</div>
+
+											{#if String(currStep.takeaway || '').trim()}
+												<div class="mt-2 flex items-start gap-2.5 rounded-lg border-l-4 border-cyan-600 bg-cyan-600/8 p-3.5">
+													<Lightbulb size={18} class="mt-0.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+													<div class="min-w-0 flex-1 space-y-1">
+														<div class="text-[12px] font-extrabold text-cyan-600 dark:text-cyan-400">
+															Key Takeaway
+														</div>
+														<div class="nu-prose text-[13px]">
+															{@html renderMarkdown(String(currStep.takeaway))}
+														</div>
+													</div>
+												</div>
+											{/if}
 										</div>
-										<div class="flex items-center justify-between">
+
+										<div class="flex items-center justify-between gap-2">
 											<button
 												type="button"
 												disabled={stepIdx === 0}
 												onclick={() => (stepIdx = Math.max(0, stepIdx - 1))}
-												class="nu-btn-outline h-9 px-3 text-[12px] disabled:opacity-40"
+												class="nu-btn-outline nu-tactile h-9 px-3.5 text-[12.5px] disabled:opacity-40"
 											>
-												<ChevronLeft size={14} /> Prev Step
+												<ChevronLeft size={14} /> Previous Phase
 											</button>
 											<button
 												type="button"
-												disabled={stepIdx >= steps.length - 1}
-												onclick={() => (stepIdx = Math.min(steps.length - 1, stepIdx + 1))}
-												class="nu-btn-primary h-9 px-3 text-[12px] disabled:opacity-40"
+												onclick={() => {
+													if (isLastStep) {
+														void handleMarkComplete(false);
+													} else {
+														stepIdx = Math.min(steps.length - 1, stepIdx + 1);
+													}
+												}}
+												class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-bold text-white transition-colors {isLastStep
+													? 'bg-emerald-600 hover:bg-emerald-700'
+													: 'bg-cyan-600 hover:bg-cyan-700'}"
 											>
-												Next Step <ChevronRight size={14} />
+												{#if isLastStep}
+													<Check size={14} /> Completed
+												{:else}
+													Next Phase <ChevronRight size={14} />
+												{/if}
 											</button>
 										</div>
 									</div>
@@ -1730,7 +1849,7 @@
 			<!-- Right Docked AI Tutor Sidebar (360px on Desktop / Clamped Bottom Sheet on Mobile) -->
 			<AiTutorSidebar
 				open={aiOpen}
-				courseTitle={courseData?.name || courseData?.title || 'Course'}
+				courseTitle={courseData?.course_title || courseData?.name || courseData?.title || 'Course'}
 				moduleTitle={activeModule?.title || activeModule?.name || 'Module'}
 				lessonTitle={activeLesson?.title || activeLesson?.name || 'Lesson'}
 				lessonContent={aiContextText}

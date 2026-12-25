@@ -172,12 +172,14 @@
 						>
 							<Play size={15} /> {progress > 0 ? 'Continue Course' : 'Start Learning'}
 						</a>
-						<a
-							href="/courses/{data.courseId}/stats"
-							class="nu-btn-outline nu-tactile h-10 px-4 text-[12.5px] no-underline"
-						>
-							<BarChart3 size={14} /> View Stats
-						</a>
+						{#if progress >= 100}
+							<a
+								href="/courses/{data.courseId}/stats"
+								class="nu-btn-outline nu-tactile h-10 px-4 text-[12.5px] no-underline"
+							>
+								<BarChart3 size={14} /> View Stats
+							</a>
+						{/if}
 						<button
 							type="button"
 							onclick={() => (confirmLeaveOpen = true)}

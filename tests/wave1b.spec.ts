@@ -43,7 +43,8 @@ const MOCK_COURSES = [
 
 const MOCK_CURRICULUM = {
 	id: 'c-101',
-	name: 'CSC 201 — Data Structures & Algorithms',
+	course_title: 'CSC 201 — Data Structures & Algorithms',
+	completed_lesson_ids: ['l-1'],
 	modules: [
 		{
 			id: 'm-1',
@@ -53,8 +54,6 @@ const MOCK_CURRICULUM = {
 					id: 'l-1',
 					title: 'Big-O Notation & Complexity',
 					type: 'text',
-					is_done: false,
-					is_unlocked: true,
 					content: {
 						text: '## Asymptotic Analysis\n\nBinary search runs in $O(\\log n)$ time.\n\n> [!TIP]\n> Always analyze worst-case growth.'
 					}
@@ -63,8 +62,6 @@ const MOCK_CURRICULUM = {
 					id: 'l-2',
 					title: 'Complexity Flashcards',
 					type: 'cards',
-					is_done: false,
-					is_unlocked: true,
 					content: {
 						cards: [
 							{ front: 'What is the time complexity of HashMap lookup?', back: '$O(1)$ average case.' },
@@ -76,8 +73,6 @@ const MOCK_CURRICULUM = {
 					id: 'l-3',
 					title: 'Module 1 Checkpoint Quiz',
 					type: 'assessment',
-					is_done: false,
-					is_unlocked: true,
 					content: {
 						questions: [
 							{
@@ -94,8 +89,6 @@ const MOCK_CURRICULUM = {
 					id: 'l-4',
 					title: 'JavaScript Sandbox Lab',
 					type: 'code_lab',
-					is_done: false,
-					is_unlocked: true,
 					content: {
 						language: 'javascript',
 						instructions: 'Print `Hello Nu Age` to stdout.',
@@ -185,9 +178,14 @@ async function seedAuthAndMocks(page: Page) {
 		if (url.includes('/spaces')) {
 			return route.fulfill({ json: [] });
 		}
-		if (url.includes('/ai-tutor') || url.includes('/ask-tutor')) {
+		if (url.includes('/study/ai-tutor')) {
+			const body = route.request().postDataJSON();
+			// Verify conversation_history is an array and is_assessment is a boolean (1:1 backend contract)
+			if (!Array.isArray(body?.conversation_history) || typeof body?.is_assessment !== 'boolean') {
+				return route.fulfill({ status: 422, json: { detail: 'Invalid payload schema' } });
+			}
 			return route.fulfill({
-				json: { reply: 'Binary search halves the search space each step, giving O(log n).' }
+				json: { response: 'Binary search halves the search space each step, giving O(log n).' }
 			});
 		}
 		return route.fulfill({ json: {} });
@@ -208,23 +206,27 @@ test.describe('Wave 1B: Courses Catalog, Overview, Lesson Player & Playlists', (
 		await page.getByRole('button', { name: /Code Lab/i }).click();
 		await expect(page.getByRole('button', { name: /Run Code/i })).toBeVisible();
 
-		// 2. Course Overview
+		// 2. Course Overview (progress is 50% -> View Stats MUST NOT be shown!)
 		await page.goto('/courses/c-101');
 		await expect(page.getByRole('heading', { name: /CSC 201/i })).toBeVisible();
+		await expect(page.getByRole('link', { name: /View Stats/i })).toHaveCount(0);
 
-		// 3. Immersive Lesson Player
+		// 3. Immersive Lesson Player — MUST resume at l-2 (since l-1 is in completed_lesson_ids!)
 		await page.goto('/courses/c-101/view');
-		await expect(page.getByRole('heading', { name: 'Big-O Notation & Complexity' })).toBeVisible();
-		await expect(page.getByText('Asymptotic Analysis')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Complexity Flashcards' })).toBeVisible();
+		await expect(page.getByText('25% · 1/4')).toBeVisible();
 
-		// Open AI Tutor docked sidebar
+		// Open AI Tutor docked sidebar and verify /study/ai-tutor schema works
 		await page.getByRole('button', { name: /Need Help\?/i }).click();
 		await expect(page.getByLabel('Nu-AI Tutor Sidebar')).toBeVisible();
+		await page.getByRole('button', { name: 'Explain this simply' }).click();
+		await expect(page.getByText(/Binary search halves/i)).toBeVisible();
 		await page.screenshot({ path: `${ARTIFACT_DIR}/w1b_player_desktop.png` });
 
-		// Close AI Tutor, switch to Assessment lesson & submit
+		// Close AI Tutor, mark l-2 complete to unlock l-3, then submit Assessment
 		await page.getByLabel('Close AI Tutor').click();
-		await page.getByRole('button', { name: /Module 1 Checkpoint Quiz/i }).click();
+		await page.getByRole('button', { name: /Mark Complete/i }).click();
+		await expect(page.getByRole('heading', { name: 'Module 1 Checkpoint Quiz' })).toBeVisible();
 		await page.getByRole('button', { name: 'Stack' }).click();
 		await page.getByRole('button', { name: 'Submit Assessment' }).click();
 		await expect(page.getByText(/Assessment Passed!/i)).toBeVisible();
@@ -243,7 +245,7 @@ test.describe('Wave 1B: Courses Catalog, Overview, Lesson Player & Playlists', (
 		await seedAuthAndMocks(page);
 
 		await page.goto('/courses/c-101/view');
-		await expect(page.getByRole('heading', { name: 'Big-O Notation & Complexity' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Complexity Flashcards' })).toBeVisible();
 
 		const overflow = await page.evaluate(
 			() => document.documentElement.scrollWidth > document.documentElement.clientWidth
