@@ -4,12 +4,11 @@
 	import {
 		GraduationCap,
 		Building2,
+		BookOpenCheck,
 		CheckCircle2,
-		AlertCircle,
 		ArrowLeft,
 		Eye,
-		EyeOff,
-		Sparkles
+		EyeOff
 	} from '@lucide/svelte';
 	import PublicNavbar from '$lib/components/shell/PublicNavbar.svelte';
 	import GoogleAuthButton from '$lib/components/ui/GoogleAuthButton.svelte';
@@ -20,11 +19,12 @@
 		verifyEmailRequest,
 		resendVerificationOtpRequest
 	} from '$lib/api/auth';
+	import { joinOrg } from '$lib/api/organisations';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { themeManager } from '$lib/theme/theme.svelte';
 
-	// Steps matching signup.py: 'persona' -> 'form' -> 'verify' -> 'ready'
-	let step = $state<'persona' | 'form' | 'verify' | 'ready'>('persona');
-	let role = $state<'STUDENT' | 'TEACHER'>('STUDENT');
+	let stage = $state<'persona' | 'form' | 'otp' | 'confirmation'>('persona');
+	let selectedPersona = $state<'student' | 'teacher' | 'admin'>('student');
 
 	let firstName = $state('');
 	let lastName = $state('');
@@ -48,6 +48,16 @@
 		universities = await getUniversities();
 	});
 
+	let heroSubtitle = $derived(
+		stage === 'persona'
+			? 'Personalize your learning journey or institutional workspace from day one.'
+			: stage === 'form'
+				? 'Start learning today with interactive courses and smart study tools.'
+				: stage === 'otp'
+					? 'Secure 2-step verification keeps your account safe.'
+					: 'Your Nu Age account and 24/7 AI Study Tutor are ready.'
+	);
+
 	function startCooldown(sec = 60) {
 		resendCooldown = sec;
 		const timer = setInterval(() => {
@@ -59,16 +69,8 @@
 	async function handleCreateAccount(e?: Event) {
 		e?.preventDefault();
 		errorMessage = '';
-		if (!firstName.trim() || !lastName.trim()) {
-			errorMessage = 'Please enter your first and last name.';
-			return;
-		}
-		if (!username.trim() || username.trim().length < 3) {
-			errorMessage = 'Username must be at least 3 characters.';
-			return;
-		}
-		if (!email.trim() || !email.includes('@')) {
-			errorMessage = 'Please enter a valid email address.';
+		if (!firstName.trim() || !lastName.trim() || !username.trim() || !email.trim()) {
+			errorMessage = 'Please complete all required fields.';
 			return;
 		}
 		if (password.length < 6) {
@@ -80,7 +82,7 @@
 			return;
 		}
 		if (!agreedTerms) {
-			errorMessage = 'Please accept the Nu Age terms to continue.';
+			errorMessage = 'Please accept the terms to continue.';
 			return;
 		}
 
@@ -93,21 +95,24 @@
 				email: email.trim(),
 				password,
 				gender,
-				role: role === 'TEACHER' ? 'ADMIN' : 'STUDENT',
+				role: selectedPersona === 'student' ? 'STUDENT' : 'ADMIN',
 				university: university.trim() || null,
 				organisation:
-					role === 'TEACHER' && orgName.trim()
+					selectedPersona === 'teacher' && orgName.trim()
 						? { name: orgName.trim(), description: `${orgName.trim()} learning hub` }
 						: null
 			});
 
 			if (res.status === 200 || res.status === 201) {
+				if (selectedPersona === 'admin' && orgName.trim() && res.data?.id) {
+					void joinOrg(orgName.trim(), String(res.data.id));
+				}
 				otpCode = '';
-				step = 'verify';
+				stage = 'otp';
 				startCooldown(60);
 				return;
 			}
-			errorMessage = res.data?.detail || 'Could not create account. Please review your details.';
+			errorMessage = res.data?.detail || 'Could not create account.';
 		} finally {
 			isProcessing = false;
 		}
@@ -116,7 +121,7 @@
 	async function handleVerifyOtp(e?: Event) {
 		e?.preventDefault();
 		if (otpCode.trim().length < 4) {
-			errorMessage = 'Please enter the 6-digit verification code sent to your email.';
+			errorMessage = 'Enter the 6-digit confirmation code.';
 			return;
 		}
 		isProcessing = true;
@@ -124,10 +129,10 @@
 		try {
 			const res = await verifyEmailRequest(email.trim(), otpCode.trim());
 			if (res.ok) {
-				step = 'ready';
+				stage = 'confirmation';
 				notificationStore.showToast('Account Verified & Ready!', 'success');
 			} else {
-				errorMessage = res.data?.detail || 'Invalid or expired verification code.';
+				errorMessage = res.data?.detail || 'Invalid or expired code.';
 			}
 		} finally {
 			isProcessing = false;
@@ -139,7 +144,7 @@
 		isProcessing = true;
 		try {
 			await resendVerificationOtpRequest(email.trim());
-			notificationStore.showToast('Verification code resent!', 'info');
+			notificationStore.showToast('Verification code resent.', 'info');
 			startCooldown(60);
 		} finally {
 			isProcessing = false;
@@ -148,207 +153,220 @@
 </script>
 
 <svelte:head>
-	<title>Create Account — Nu Age LMS</title>
+	<title>Sign Up — Nu Age LMS</title>
 </svelte:head>
 
-<div class="flex min-h-dvh flex-col bg-[var(--nu-surface)]">
+<!-- 1:1 port of NU-Front/src/signup.py (compact 960px desktop / 460px mobile card, 310px left hero) -->
+<div
+	class="flex min-h-dvh flex-col"
+	style="background-color: {themeManager.isDark ? '#121212' : '#F8FAFC'};"
+>
 	<PublicNavbar />
 
-	<main class="mx-auto flex w-full max-w-4xl flex-1 items-center justify-center px-4 py-6 sm:px-6">
-		<div class="nu-card w-full p-6 sm:p-8">
-			{#if step === 'persona'}
-				<div class="space-y-5">
-					<div class="space-y-1 text-center">
-						<span
-							class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold"
-							style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent); color: var(--nu-primary);"
-						>
-							<Sparkles size={12} />
-							Nu Age LMS
-						</span>
-						<h1 class="nu-heading pt-1 text-[23px] font-extrabold">Choose Your Nu Age Experience</h1>
-						<p class="text-[13px] text-[var(--nu-muted)]">
-							Select your primary role to tailor your workspace and curriculum.
-						</p>
-					</div>
+	<main class="flex flex-1 items-center justify-center px-3 py-3">
+		<div
+			class="flex w-full max-w-[460px] overflow-hidden rounded-[20px] border min-[920px]:max-w-[960px]"
+			style="background-color: var(--nu-surface); border-color: {themeManager.isDark
+				? 'rgba(255,255,255,0.12)'
+				: 'rgba(0,0,0,0.06)'}; box-shadow: {themeManager.isDark
+				? '0 8px 32px rgba(0,0,0,0.32)'
+				: '0 8px 32px rgba(0,0,0,0.08)'};"
+		>
+			<!-- Left Hero Panel (>= 920px matching signup.py lines 1167-1206) -->
+			<div
+				class="hidden w-[310px] shrink-0 flex-col items-center justify-center gap-2 px-5 py-5 text-center min-[920px]:flex"
+				style="background-color: {themeManager.isDark ? '#18231E' : '#F2FBF4'};"
+			>
+				<span
+					class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--nu-primary)]"
+					style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent);"
+				>
+					<GraduationCap size={12} />
+					Nu Age LMS
+				</span>
 
-					<div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+				<img
+					src="/signup_hero.png"
+					alt="Join Nu Age"
+					width="200"
+					height="130"
+					class="h-[130px] w-[200px] object-contain"
+				/>
+
+				<h2 class="nu-heading text-[18px] font-bold">
+					Join the <span class="text-[var(--nu-secondary)]">Nu</span> Generation
+				</h2>
+				<p class="text-[11px] leading-snug text-[var(--nu-muted)]">{heroSubtitle}</p>
+
+				<div class="mt-1 space-y-1.5 text-left text-[11px] text-[var(--nu-muted)]">
+					<div class="flex items-center gap-1.5">
+						<CheckCircle2 size={13} class="shrink-0 text-[var(--nu-primary)]" />
+						<span>Free access to interactive courses</span>
+					</div>
+					<div class="flex items-center gap-1.5">
+						<CheckCircle2 size={13} class="shrink-0 text-[var(--nu-primary)]" />
+						<span>Smart flashcards & timed CBT drills</span>
+					</div>
+					<div class="flex items-center gap-1.5">
+						<CheckCircle2 size={13} class="shrink-0 text-[var(--nu-primary)]" />
+						<span>Personalized quizzes and certificates</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Right Panel -->
+			<div class="flex flex-1 flex-col justify-center px-5 py-5 min-[920px]:px-7 min-[920px]:py-5">
+				{#if stage === 'persona'}
+					<h1 class="nu-heading text-[20px] font-bold">Choose Your Nu Age Experience</h1>
+					<p class="mt-0.5 mb-3 text-[12px] text-[var(--nu-muted)]">
+						Select your primary role to tailor your workspace and curriculum.
+					</p>
+
+					<div class="space-y-2">
 						<button
 							type="button"
 							data-testid="persona-student"
-							onclick={() => (role = 'STUDENT')}
-							class="nu-tactile flex flex-col gap-2 rounded-2xl border p-5 text-left"
-							style="border-color: {role === 'STUDENT'
+							onclick={() => (selectedPersona = 'student')}
+							class="nu-tactile flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left"
+							style="border-color: {selectedPersona === 'student'
 								? 'var(--nu-primary)'
-								: 'var(--nu-outline)'}; background: {role === 'STUDENT'
+								: 'var(--nu-outline)'}; background: {selectedPersona === 'student'
 								? 'color-mix(in srgb, var(--nu-primary) 9%, transparent)'
 								: 'transparent'};"
 						>
-							<div class="flex items-center justify-between">
-								<div
-									class="flex h-10 w-10 items-center justify-center rounded-xl"
-									style="background: color-mix(in srgb, var(--nu-primary) 15%, transparent); color: var(--nu-primary);"
-								>
-									<GraduationCap size={22} />
+							<GraduationCap size={20} class="shrink-0 text-[var(--nu-primary)]" />
+							<div class="min-w-0 flex-1">
+								<div class="text-[13px] font-bold">Student / Learner</div>
+								<div class="text-[11px] text-[var(--nu-muted)]">
+									Courses, flashcards, CBT drills, and coursemate chat
 								</div>
-								{#if role === 'STUDENT'}
-									<CheckCircle2 size={18} class="text-[var(--nu-primary)]" />
-								{/if}
 							</div>
-							<h3 class="nu-heading text-[16px] font-bold">University Learner / Student</h3>
-							<ul class="space-y-1 text-[12px] text-[var(--nu-muted)]">
-								<li>• Free access to interactive courses & code labs</li>
-								<li>• Smart flashcards & timed CBT drills from handouts</li>
-								<li>• Duo study streaks, cohorts & coursemate chat</li>
-							</ul>
 						</button>
 
 						<button
 							type="button"
 							data-testid="persona-teacher"
-							onclick={() => (role = 'TEACHER')}
-							class="nu-tactile flex flex-col gap-2 rounded-2xl border p-5 text-left"
-							style="border-color: {role === 'TEACHER'
+							onclick={() => (selectedPersona = 'teacher')}
+							class="nu-tactile flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left"
+							style="border-color: {selectedPersona === 'teacher'
 								? 'var(--nu-primary)'
-								: 'var(--nu-outline)'}; background: {role === 'TEACHER'
+								: 'var(--nu-outline)'}; background: {selectedPersona === 'teacher'
 								? 'color-mix(in srgb, var(--nu-primary) 9%, transparent)'
 								: 'transparent'};"
 						>
-							<div class="flex items-center justify-between">
-								<div
-									class="flex h-10 w-10 items-center justify-center rounded-xl"
-									style="background: color-mix(in srgb, var(--nu-primary) 15%, transparent); color: var(--nu-primary);"
-								>
-									<Building2 size={22} />
+							<BookOpenCheck size={20} class="shrink-0 text-[var(--nu-primary)]" />
+							<div class="min-w-0 flex-1">
+								<div class="text-[13px] font-bold">Instructor / Educator</div>
+								<div class="text-[11px] text-[var(--nu-muted)]">
+									Create courses, code labs, and monitored cohort exams
 								</div>
-								{#if role === 'TEACHER'}
-									<CheckCircle2 size={18} class="text-[var(--nu-primary)]" />
-								{/if}
 							</div>
-							<h3 class="nu-heading text-[16px] font-bold">Instructor / Organisation</h3>
-							<p class="text-[12px] leading-relaxed text-[var(--nu-muted)]">
-								Instructor Account: You can create, publish, and manage visual courses, playlists,
-								course spaces, and monitored cohort exams.
-							</p>
 						</button>
-					</div>
 
-					<div class="mx-auto max-w-md space-y-3 pt-1">
 						<button
 							type="button"
-							data-testid="continue-to-registration"
-							onclick={() => (step = 'form')}
-							class="nu-btn-primary nu-tactile h-11 w-full"
+							data-testid="persona-admin"
+							onclick={() => (selectedPersona = 'admin')}
+							class="nu-tactile flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left"
+							style="border-color: {selectedPersona === 'admin'
+								? 'var(--nu-primary)'
+								: 'var(--nu-outline)'}; background: {selectedPersona === 'admin'
+								? 'color-mix(in srgb, var(--nu-primary) 9%, transparent)'
+								: 'transparent'};"
 						>
-							<span>Continue to Registration</span>
+							<Building2 size={20} class="shrink-0 text-[var(--nu-primary)]" />
+							<div class="min-w-0 flex-1">
+								<div class="text-[13px] font-bold">Institution Administrator</div>
+								<div class="text-[11px] text-[var(--nu-muted)]">
+									Manage campus organisations, cohorts, and analytics
+								</div>
+							</div>
 						</button>
-
-						<div class="flex items-center gap-3">
-							<div class="h-px flex-1 bg-[var(--nu-outline)]"></div>
-							<span class="text-[11px] font-bold text-[var(--nu-muted)]">OR</span>
-							<div class="h-px flex-1 bg-[var(--nu-outline)]"></div>
-						</div>
-
-						<GoogleAuthButton
-							text="Sign Up with Google"
-							persona={role === 'TEACHER' ? 'tutor' : 'student'}
-						/>
-
-						<p class="pt-1 text-center text-[12.5px] text-[var(--nu-muted)]">
-							Already have an account?
-							<a href="/login" class="ml-1 font-bold text-[var(--nu-primary)] no-underline hover:underline">
-								Sign In
-							</a>
-						</p>
 					</div>
-				</div>
-			{:else if step === 'form'}
-				<div class="space-y-4">
+
 					<button
 						type="button"
-						onclick={() => (step = 'persona')}
-						class="nu-tactile inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]"
+						data-testid="continue-to-registration"
+						onclick={() => (stage = 'form')}
+						class="nu-btn-primary nu-tactile mt-3.5 h-10 w-full text-[13px]"
 					>
-						<ArrowLeft size={15} />
-						<span>Change Experience Role</span>
+						Continue to Registration
 					</button>
 
-					<div class="space-y-1">
-						<h2 class="nu-heading text-[22px] font-extrabold">Create Account</h2>
-						<p class="text-[13px] text-[var(--nu-muted)]">
-							Sign up to activate your learning workspace
-						</p>
+					<div class="my-2.5 flex items-center gap-3">
+						<div class="h-px flex-1 bg-[var(--nu-outline)]"></div>
+						<span class="text-[11px] font-semibold text-[var(--nu-muted)]">OR</span>
+						<div class="h-px flex-1 bg-[var(--nu-outline)]"></div>
 					</div>
 
-					<!-- Single-column mobile stack (< 920px / min-[920px]:grid-cols-2) per GEMINI.md & signup.py -->
-					<form onsubmit={handleCreateAccount} class="space-y-3.5" novalidate>
-						<div class="grid grid-cols-1 gap-3.5 min-[920px]:grid-cols-2">
-							<div class="space-y-1">
-								<label for="su-first" class="block text-[12px] font-semibold">First Name</label>
-								<input
-									id="su-first"
-									type="text"
-									bind:value={firstName}
-									placeholder="e.g. Amina"
-									class="nu-input"
-								/>
-							</div>
-							<div class="space-y-1">
-								<label for="su-last" class="block text-[12px] font-semibold">Last Name</label>
-								<input
-									id="su-last"
-									type="text"
-									bind:value={lastName}
-									placeholder="e.g. Yusuf"
-									class="nu-input"
-								/>
-							</div>
+					<GoogleAuthButton
+						text="Sign up with Google"
+						persona={selectedPersona === 'student' ? 'student' : 'tutor'}
+					/>
+
+					<p class="mt-3 text-center text-[12px] text-[var(--nu-muted)]">
+						Already have an account?
+						<a href="/login" class="ml-1 font-semibold text-[var(--nu-primary)] no-underline hover:underline">
+							Sign In
+						</a>
+					</p>
+				{:else if stage === 'form'}
+					<div class="mb-2 flex items-center justify-between">
+						<h1 class="nu-heading text-[20px] font-bold">Create Account</h1>
+						<button
+							type="button"
+							onclick={() => (stage = 'persona')}
+							class="nu-tactile inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--nu-muted)]"
+						>
+							<ArrowLeft size={13} /> Role
+						</button>
+					</div>
+
+					<form onsubmit={handleCreateAccount} class="space-y-2.5" novalidate>
+						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
+							<input
+								type="text"
+								bind:value={firstName}
+								placeholder="First Name"
+								class="nu-input h-9.5 text-[13px]"
+							/>
+							<input
+								type="text"
+								bind:value={lastName}
+								placeholder="Last Name"
+								class="nu-input h-9.5 text-[13px]"
+							/>
 						</div>
 
-						<div class="grid grid-cols-1 gap-3.5 min-[920px]:grid-cols-2">
-							<div class="space-y-1">
-								<label for="su-user" class="block text-[12px] font-semibold">Username</label>
-								<input
-									id="su-user"
-									type="text"
-									bind:value={username}
-									placeholder="e.g. amina_scholar"
-									class="nu-input"
-								/>
-							</div>
-							<div class="space-y-1">
-								<label for="su-email" class="block text-[12px] font-semibold">Email Address</label>
-								<input
-									id="su-email"
-									type="email"
-									bind:value={email}
-									placeholder="e.g. amina@university.edu.ng"
-									class="nu-input"
-								/>
-							</div>
+						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
+							<input
+								type="text"
+								bind:value={username}
+								placeholder="Username"
+								class="nu-input h-9.5 text-[13px]"
+							/>
+							<input
+								type="email"
+								bind:value={email}
+								placeholder="Email Address"
+								class="nu-input h-9.5 text-[13px]"
+							/>
 						</div>
 
-						<div class="grid grid-cols-1 gap-3.5 min-[920px]:grid-cols-2">
-							<div class="space-y-1">
-								<label for="su-gender" class="block text-[12px] font-semibold">Gender</label>
-								<select id="su-gender" bind:value={gender} class="nu-input">
-									<option value="male">Male</option>
-									<option value="female">Female</option>
-									<option value="other">Prefer not to say</option>
-								</select>
-							</div>
+						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
+							<select bind:value={gender} class="nu-input h-9.5 text-[13px]">
+								<option value="male">Male</option>
+								<option value="female">Female</option>
+								<option value="other">Other</option>
+							</select>
 
-							{#if role === 'STUDENT'}
-								<div class="space-y-1">
-									<label for="su-uni" class="block text-[12px] font-semibold">
-										University / Institution
-									</label>
+							{#if selectedPersona === 'student'}
+								<div>
 									<input
-										id="su-uni"
 										list="nigerian-universities"
 										bind:value={university}
-										placeholder="Search or type your university..."
-										class="nu-input"
+										placeholder="University (optional)"
+										class="nu-input h-9.5 text-[13px]"
 									/>
 									<datalist id="nigerian-universities">
 										{#each universities as uni}
@@ -357,169 +375,123 @@
 									</datalist>
 								</div>
 							{:else}
-								<div class="space-y-1">
-									<label for="su-org" class="block text-[12px] font-semibold">
-										Academy / Organisation Name
-									</label>
-									<input
-										id="su-org"
-										type="text"
-										bind:value={orgName}
-										placeholder="e.g. Apex Engineering Tutorials"
-										class="nu-input"
-									/>
-								</div>
+								<input
+									type="text"
+									bind:value={orgName}
+									placeholder="Organisation Name"
+									class="nu-input h-9.5 text-[13px]"
+								/>
 							{/if}
 						</div>
 
-						<div class="grid grid-cols-1 gap-3.5 min-[920px]:grid-cols-2">
-							<div class="space-y-1">
-								<label for="su-pw" class="block text-[12px] font-semibold">Password</label>
-								<div class="relative">
-									<input
-										id="su-pw"
-										type={showPassword ? 'text' : 'password'}
-										bind:value={password}
-										placeholder="At least 6 characters"
-										class="nu-input pr-10"
-									/>
-									<button
-										type="button"
-										onclick={() => (showPassword = !showPassword)}
-										aria-label="Toggle password visibility"
-										class="nu-tactile absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--nu-muted)]"
-									>
-										{#if showPassword}
-											<EyeOff size={16} />
-										{:else}
-											<Eye size={16} />
-										{/if}
-									</button>
-								</div>
-							</div>
-							<div class="space-y-1">
-								<label for="su-pw2" class="block text-[12px] font-semibold">Confirm Password</label>
+						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
+							<div class="relative">
 								<input
-									id="su-pw2"
 									type={showPassword ? 'text' : 'password'}
-									bind:value={confirmPassword}
-									placeholder="Re-enter password"
-									class="nu-input"
+									bind:value={password}
+									placeholder="Password (min 6 chars)"
+									class="nu-input h-9.5 pr-9 text-[13px]"
 								/>
+								<button
+									type="button"
+									onclick={() => (showPassword = !showPassword)}
+									aria-label="Toggle password"
+									class="nu-tactile absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--nu-muted)]"
+								>
+									{#if showPassword}
+										<EyeOff size={15} />
+									{:else}
+										<Eye size={15} />
+									{/if}
+								</button>
 							</div>
+							<input
+								type={showPassword ? 'text' : 'password'}
+								bind:value={confirmPassword}
+								placeholder="Confirm Password"
+								class="nu-input h-9.5 text-[13px]"
+							/>
 						</div>
 
-						<label class="inline-flex cursor-pointer items-center gap-2 text-[12px] text-[var(--nu-muted)]">
+						<label class="inline-flex cursor-pointer items-center gap-1.5 text-[11.5px] text-[var(--nu-muted)]">
 							<input
 								type="checkbox"
 								bind:checked={agreedTerms}
 								class="h-3.5 w-3.5 accent-[var(--nu-primary)]"
 							/>
-							<span>I agree to the Nu Age Community Guidelines & Privacy Policy.</span>
+							<span>I agree to the Terms & Privacy Policy</span>
 						</label>
 
 						{#if errorMessage}
-							<div
-								role="alert"
-								data-testid="signup-error"
-								class="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12px] font-medium text-red-500"
-							>
-								<AlertCircle size={15} class="shrink-0" />
-								<span>{errorMessage}</span>
-							</div>
+							<p role="alert" data-testid="signup-error" class="text-[12px] font-medium text-red-500">
+								{errorMessage}
+							</p>
 						{/if}
 
 						<button
 							type="submit"
 							data-testid="signup-submit-btn"
 							disabled={isProcessing}
-							class="nu-btn-primary nu-tactile h-11 w-full"
+							class="nu-btn-primary nu-tactile h-10 w-full text-[13px]"
 						>
-							{#if isProcessing}
-								<span
-									class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--nu-on-primary)] border-t-transparent"
-								></span>
-								<span>Creating Workspace...</span>
-							{:else}
-								<span>Create Account</span>
-							{/if}
+							{isProcessing ? 'Creating Account...' : 'Create Account'}
 						</button>
 					</form>
-				</div>
-			{:else if step === 'verify'}
-				<div class="mx-auto max-w-md space-y-4 py-3">
-					<button
-						type="button"
-						onclick={() => (step = 'form')}
-						class="nu-tactile inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--nu-muted)]"
-					>
-						<ArrowLeft size={15} />
-						<span>Incorrect email? Edit details</span>
-					</button>
-
-					<div class="space-y-1 text-center">
-						<h2 class="nu-heading text-[22px] font-extrabold">Verify Your Email</h2>
-						<p class="text-[13px] text-[var(--nu-muted)]">
-							We sent a 6-digit confirmation code to:
-							<strong class="block text-[var(--nu-on-surface)]">{email}</strong>
+				{:else if stage === 'otp'}
+					<div class="mx-auto w-full max-w-[340px] space-y-3 py-2 text-center">
+						<h2 class="nu-heading text-[20px] font-bold">Verify Your Email</h2>
+						<p class="text-[12px] text-[var(--nu-muted)]">
+							We sent a 6-digit confirmation code to <strong class="text-[var(--nu-primary)]">{email}</strong>
 						</p>
-					</div>
-
-					<form onsubmit={handleVerifyOtp} class="space-y-3.5">
-						<input
-							type="text"
-							inputmode="numeric"
-							maxlength="6"
-							bind:value={otpCode}
-							placeholder="_ _ _ _ _ _"
-							class="nu-input nu-mono text-center text-[20px] tracking-[0.35em]"
-						/>
-						{#if errorMessage}
-							<p class="text-center text-[12px] font-medium text-red-500">{errorMessage}</p>
-						{/if}
-						<button type="submit" disabled={isProcessing} class="nu-btn-primary nu-tactile h-11 w-full">
-							{#if isProcessing}
-								<span
-									class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--nu-on-primary)] border-t-transparent"
-								></span>
-								<span>Activating...</span>
-							{:else}
-								<span>Verify & Activate Account</span>
+						<form onsubmit={handleVerifyOtp} class="space-y-2.5">
+							<input
+								type="text"
+								inputmode="numeric"
+								maxlength="6"
+								bind:value={otpCode}
+								placeholder="_ _ _ _ _ _"
+								class="nu-input nu-mono h-10 text-center text-[18px] tracking-[0.3em]"
+							/>
+							{#if errorMessage}
+								<p class="text-[11.5px] font-medium text-red-500">{errorMessage}</p>
 							{/if}
-						</button>
-					</form>
-
-					<div class="text-center text-[12px]">
+							<button type="submit" disabled={isProcessing} class="nu-btn-primary nu-tactile h-10 w-full">
+								{isProcessing ? 'Verifying...' : 'Verify & Activate Account'}
+							</button>
+						</form>
+						<div class="flex items-center justify-between text-[11.5px]">
+							<button
+								type="button"
+								disabled={resendCooldown > 0 || isProcessing}
+								onclick={handleResend}
+								class="nu-tactile font-semibold text-[var(--nu-primary)] disabled:text-[var(--nu-muted)]"
+							>
+								{resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
+							</button>
+							<button
+								type="button"
+								onclick={() => (stage = 'form')}
+								class="nu-tactile text-[var(--nu-muted)]"
+							>
+								Edit email
+							</button>
+						</div>
+					</div>
+				{:else}
+					<div class="mx-auto w-full max-w-[340px] space-y-3 py-4 text-center">
+						<CheckCircle2 size={44} class="mx-auto text-emerald-500" />
+						<h2 class="nu-heading text-[20px] font-bold">Account Verified & Ready!</h2>
+						<p class="text-[12.5px] text-[var(--nu-muted)]">Welcome to Nu Age, {firstName}!</p>
 						<button
 							type="button"
-							disabled={resendCooldown > 0 || isProcessing}
-							onclick={handleResend}
-							class="nu-tactile font-semibold text-[var(--nu-primary)] disabled:text-[var(--nu-muted)]"
+							onclick={() => goto('/login')}
+							class="nu-btn-primary nu-tactile h-10 w-full"
 						>
-							{resendCooldown > 0
-								? `Resend available in ${resendCooldown}s`
-								: "Didn't receive email? Resend code"}
+							Proceed to Sign In
 						</button>
 					</div>
-				</div>
-			{:else}
-				<div class="mx-auto max-w-md space-y-4 py-6 text-center">
-					<div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
-						<CheckCircle2 size={34} />
-					</div>
-					<h2 class="nu-heading text-[23px] font-extrabold">Account Verified & Ready!</h2>
-					<p class="text-[13px] text-[var(--nu-muted)]">
-						Your Nu Age learning workspace is active. Sign in now to launch your dashboard.
-					</p>
-					<button
-						type="button"
-						onclick={() => goto('/login')}
-						class="nu-btn-primary nu-tactile h-11 w-full"
-					>
-						<span>Proceed to Sign In</span>
-					</button>
-				</div>
-			{/if}
+				{/if}
+			</div>
 		</div>
 	</main>
 </div>

@@ -3,11 +3,12 @@ import { nuRequest } from './client';
 export interface EnrolledCourse {
 	id: string;
 	course_id?: string;
-	title: string;
+	name?: string;
+	title?: string;
 	description?: string;
 	thumbnail_url?: string | null;
 	banner_url?: string | null;
-	category?: string;
+	category?: { id?: string; name?: string } | string | null;
 	progress?: number;
 	progress_percentage?: number;
 	completed_lessons?: number;

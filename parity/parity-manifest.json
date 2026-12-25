@@ -799,7 +799,7 @@
       "wave": "wave_1e",
       "target_web_path": "src/routes/(app)/edit-profile/+page.svelte",
       "line_count": 576,
-      "status": "pending",
+      "status": "converted",
       "blueprint_file": "parity/blueprints/src__edit_profile.py.ir.json",
       "api_dependencies_count": 1,
       "ui_copy_strings_count": 15

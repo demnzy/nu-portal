@@ -14,8 +14,10 @@ export interface NuUser {
 	university?: string | null;
 	avatar_url?: string | null;
 	profile_picture?: string | null;
+	profile_picture_url?: string | null;
 	bio?: string | null;
 	coins_balance?: number;
+	streak?: number;
 	streak_count?: number;
 	current_streak?: number;
 	study_goal_minutes?: number;

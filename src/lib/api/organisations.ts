@@ -38,3 +38,12 @@ export async function getOrgPlans(token?: string) {
 	const res = await nuRequest<any[]>('/organisations/plans', { token });
 	return res.ok && Array.isArray(res.data) ? res.data : [];
 }
+
+export async function joinOrg(orgId: string, userId: string) {
+	const res = await nuRequest(`/organisations/${encodeURIComponent(orgId)}/join`, {
+		method: 'POST',
+		params: { user_id: userId },
+		skipAuth: true
+	});
+	return res.ok ? res.data : { error: (res.data as any)?.detail ?? `HTTP ${res.status}` };
+}

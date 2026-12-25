@@ -1,67 +1,56 @@
 <script lang="ts">
-	import { Download, Smartphone, Monitor, WifiOff, CheckCircle2, X } from '@lucide/svelte';
+	import { Smartphone, WifiOff, X } from '@lucide/svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 </script>
 
 {#if notificationStore.offlineUpsellOpen}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4"
-		style="background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(4px);"
+		class="fixed inset-0 z-50 flex items-center justify-center p-3"
+		style="background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px);"
 		role="dialog"
 		aria-modal="true"
-		aria-label="Nu Age Offline Study App"
+		aria-label="Nu Age Offline App"
 	>
-		<div class="nu-card relative max-h-[calc(100dvh-16px)] w-full max-w-[420px] overflow-y-auto p-5">
+		<div class="nu-card relative w-full max-w-[350px] space-y-3 p-4">
 			<button
 				type="button"
 				onclick={() => notificationStore.closeOfflineUpsell()}
-				aria-label="Close modal"
-				class="nu-tactile absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
+				aria-label="Close"
+				class="nu-tactile absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
 			>
-				<X size={18} />
+				<X size={16} />
 			</button>
 
-			<div
-				class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl"
-				style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
-			>
-				<WifiOff size={24} />
+			<div class="flex items-center gap-2.5">
+				<div
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+					style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
+				>
+					<WifiOff size={18} />
+				</div>
+				<h3 class="nu-heading text-[15px] font-bold">Offline Study Mode</h3>
 			</div>
 
-			<h3 class="nu-heading text-[18px] font-bold">Study 100% Offline with Nu Age Native</h3>
-			<p class="mt-1 text-[12.5px] leading-relaxed text-[var(--nu-muted)]">
-				{notificationStore.offlineUpsellContext}. Full video & course package downloads run on our
-				dedicated Android and Windows Desktop apps—with automatic progress sync when you reconnect.
+			<p class="text-[12px] leading-relaxed text-[var(--nu-muted)]">
+				Download courses for zero-data study on the Nu Age Android or Windows app.
 			</p>
 
-			<div class="mt-4 space-y-2 rounded-xl border border-[var(--nu-outline)] p-3 text-[12px]">
-				<div class="flex items-center gap-2">
-					<CheckCircle2 size={15} class="shrink-0 text-[var(--nu-primary)]" />
-					<span>Zero mobile data required after downloading course lectures</span>
-				</div>
-				<div class="flex items-center gap-2">
-					<CheckCircle2 size={15} class="shrink-0 text-[var(--nu-primary)]" />
-					<span>Active web quiz & CBT answers are still auto-saved against brief drops</span>
-				</div>
-			</div>
-
-			<!-- Responsive mobile-adaptive buttons per GEMINI.md -->
-			<div class="mt-5 flex flex-col gap-2 sm:flex-row">
+			<div class="flex items-center gap-2 pt-1">
 				<a
 					href="https://nu-age.name.ng/#download"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="nu-btn-primary nu-tactile flex-1 text-center no-underline"
+					class="nu-btn-primary nu-tactile h-9 flex-1 px-3 text-[12px] no-underline"
 				>
-					<Smartphone size={16} />
-					<span>Get Android / Windows App</span>
+					<Smartphone size={14} />
+					<span>Get App</span>
 				</a>
 				<button
 					type="button"
 					onclick={() => notificationStore.closeOfflineUpsell()}
-					class="nu-btn-outline nu-tactile sm:w-auto"
+					class="nu-btn-outline nu-tactile h-9 px-3.5 text-[12px]"
 				>
-					<span>Continue on Web</span>
+					Close
 				</button>
 			</div>
 		</div>
