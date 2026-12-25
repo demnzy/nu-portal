@@ -66,6 +66,7 @@
 
 	// Vault State
 	let materials = $state<any[]>([]);
+	let vaultSearch = $state('');
 	let selectedMatIds = $state<Record<string, boolean>>({});
 	let uploadOpen = $state(false);
 	let uploadMode = $state<'file' | 'youtube'>('file');
@@ -111,6 +112,32 @@
 			.filter(([, v]) => v)
 			.map(([k]) => k)
 	);
+
+	let filteredMaterials = $derived.by(() => {
+		const q = vaultSearch.trim().toLowerCase();
+		if (!q) return materials;
+		return materials.filter((m) =>
+			`${m.title ?? ''} ${m.source_type ?? ''}`.toLowerCase().includes(q)
+		);
+	});
+
+	function getMaterialMeta(mat: any): { tag: string; color: string; bg: string } {
+		const stype = String(mat?.source_type || 'note').toLowerCase();
+		const title = String(mat?.title || '').toLowerCase();
+		if (stype.includes('pdf') || title.endsWith('.pdf')) {
+			return { tag: 'PDF', color: '#EF4444', bg: 'rgba(239,68,68,0.12)' };
+		}
+		if (stype.includes('youtube') || stype.includes('url')) {
+			return { tag: 'VIDEO', color: '#0D9488', bg: 'rgba(13,148,136,0.12)' };
+		}
+		if (stype.includes('cbt')) {
+			return { tag: 'CBT PACK', color: '#D97706', bg: 'rgba(217,119,6,0.12)' };
+		}
+		if (stype.includes('pack')) {
+			return { tag: 'PACK', color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)' };
+		}
+		return { tag: 'NOTE', color: '#0284C7', bg: 'rgba(2,132,199,0.12)' };
+	}
 
 	function buildStudyQuery(extra = ''): string {
 		const parts: string[] = [];
@@ -547,7 +574,7 @@
 		<!-- Quick Study Launchers -->
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 			<a
-				href="/self-study/flashcards{buildStudyQuery()}"
+				href="/self-study/flashcards{buildStudyQuery('all=true')}"
 				class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline hover:border-[var(--nu-primary)]"
 			>
 				<div class="flex items-center gap-3">
@@ -615,34 +642,83 @@
 				</button>
 			</div>
 		{:else}
+			<!-- Vault Search & Selection Summary -->
+			<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+				<div class="relative flex-1">
+					<Search size={14} class="pointer-events-none absolute top-3 left-3 text-[var(--nu-muted)]" />
+					<input
+						type="search"
+						bind:value={vaultSearch}
+						placeholder="Search your {materials.length} study materials..."
+						class="nu-input h-9.5 pl-9 text-[12.5px]"
+					/>
+				</div>
+				{#if selectedIdsList.length > 0}
+					<button
+						type="button"
+						onclick={() => (selectedMatIds = {})}
+						class="nu-btn-outline h-9 px-3 text-[12px]"
+					>
+						Clear selection ({selectedIdsList.length})
+					</button>
+				{/if}
+			</div>
+
 			<div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-				{#each materials as mat (mat.id)}
+				{#each filteredMaterials as mat (mat.id)}
 					{@const isSel = Boolean(selectedMatIds[String(mat.id)])}
+					{@const meta = getMaterialMeta(mat)}
+					{@const isGen = String(mat.status || '').toLowerCase() === 'generating' || Boolean(mat.is_generating)}
+					{@const dateStr = mat.created_at ? String(mat.created_at).slice(0, 10) : ''}
 					<div
-						class="nu-card flex flex-col justify-between gap-3 p-4 transition-colors {isSel
-							? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/5'
+						class="nu-card flex flex-col justify-between gap-3 p-3.5 transition-colors {isSel
+							? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/6'
 							: ''}"
 					>
 						<div class="flex items-start gap-2.5">
-							<input
-								type="checkbox"
-								checked={isSel}
-								onchange={() => (selectedMatIds = { ...selectedMatIds, [String(mat.id)]: !isSel })}
-								class="mt-1 h-4 w-4 accent-[var(--nu-primary)]"
-							/>
+							<button
+								type="button"
+								onclick={() => (selectedMatIds = { ...selectedMatIds, [String(mat.id)]: !isSel })}
+								aria-label="Select {mat.title}"
+								class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all"
+								style="background: {isSel ? 'var(--nu-primary)' : meta.bg}; color: {isSel ? 'var(--nu-on-primary)' : meta.color};"
+							>
+								{#if isSel}
+									<Check size={15} />
+								{:else}
+									<FileText size={15} />
+								{/if}
+							</button>
 							<div class="min-w-0 flex-1">
-								<div class="line-clamp-2 text-[14px] font-bold">{mat.title || 'Untitled Material'}</div>
-								<div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--nu-muted)]">
-									<span>{mat.flashcard_count ?? mat.cards_count ?? 0} cards</span>
-									<span>·</span>
-									<span>{mat.quiz_count ?? mat.questions_count ?? 0} questions</span>
+								<div class="flex items-center gap-1.5">
+									<span
+										class="rounded px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider"
+										style="background: {meta.bg}; color: {meta.color};"
+									>
+										{meta.tag}
+									</span>
+									{#if isSel}
+										<span class="rounded bg-[var(--nu-primary)] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[var(--nu-on-primary)]">
+											SELECTED
+										</span>
+									{/if}
+									{#if isGen}
+										<span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-600 dark:text-amber-400">
+											Generating...
+										</span>
+									{:else if dateStr}
+										<span class="text-[10px] text-[var(--nu-muted)]">{dateStr}</span>
+									{/if}
+								</div>
+								<div class="mt-1 line-clamp-2 text-[13.5px] font-bold leading-snug">
+									{mat.title || 'Untitled Material'}
 								</div>
 							</div>
 							<button
 								type="button"
 								onclick={() => handleDeleteMaterial(String(mat.id))}
 								aria-label="Delete material"
-								class="text-[var(--nu-muted)] hover:text-red-500"
+								class="shrink-0 p-1 text-[var(--nu-muted)] hover:text-red-500"
 							>
 								<Trash2 size={14} />
 							</button>
@@ -651,17 +727,30 @@
 						<div class="flex items-center gap-1.5">
 							<button
 								type="button"
-								disabled={generatingId === String(mat.id)}
+								disabled={generatingId === String(mat.id) || isGen}
 								onclick={() => handleGenerateAi(String(mat.id))}
-								class="nu-btn-outline nu-tactile h-8 flex-1 text-[11.5px]"
+								class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11px]"
+								title="Generate AI Flashcards & Quiz"
 							>
-								<Sparkles size={12} /> {generatingId === String(mat.id) ? 'Generating...' : 'AI Generate'}
+								<Sparkles size={12} /> {generatingId === String(mat.id) ? '...' : 'AI'}
 							</button>
 							<a
 								href="/self-study/flashcards?material_ids={encodeURIComponent(String(mat.id))}&all=true"
-								class="nu-btn-primary nu-tactile h-8 px-3 text-[11.5px] no-underline"
+								class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
 							>
-								Drill
+								Cards
+							</a>
+							<a
+								href="/self-study/quiz?material_ids={encodeURIComponent(String(mat.id))}"
+								class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
+							>
+								Quiz
+							</a>
+							<a
+								href="/self-study/exam?material_ids={encodeURIComponent(String(mat.id))}&limit=20&duration=1200"
+								class="nu-btn-primary nu-tactile h-8 flex-1 text-[11px] no-underline"
+							>
+								CBT
 							</a>
 						</div>
 					</div>
