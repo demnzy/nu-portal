@@ -85,7 +85,7 @@
 	});
 
 	let activeChannel = $derived(
-		channels.find((c) => String(c.id) === String(activeChannelId)) ?? null
+		channels.find((c) => String(c.channel_id ?? c.id) === String(activeChannelId)) ?? null
 	);
 
 	let filteredChannels = $derived.by(() => {
@@ -107,6 +107,17 @@
 			})
 			.slice(0, 30);
 	});
+
+	function getChannelId(ch: any): string {
+		return String(ch?.channel_id ?? ch?.id ?? '');
+	}
+
+	function getLastMessagePreview(ch: any): string {
+		const lm = ch?.last_message;
+		if (!lm) return 'Tap to open chat';
+		if (typeof lm === 'string') return lm;
+		return String(lm.content || lm.text || 'Media');
+	}
 
 	function getChannelDisplayName(ch: any): string {
 		if (!ch) return 'Channel';
@@ -169,7 +180,7 @@
 					// Bump channel preview
 					if (chId) {
 						channels = channels.map((c) =>
-							String(c.id) === chId
+							getChannelId(c) === chId
 								? { ...c, last_message: payload.content || 'Media', updated_at: new Date().toISOString() }
 								: c
 						);
@@ -210,10 +221,10 @@
 						: [];
 				channels = list;
 				const qCh = page.url.searchParams.get('channel');
-				if (qCh && list.some((c: any) => String(c.id) === qCh)) {
+				if (qCh && list.some((c: any) => getChannelId(c) === qCh)) {
 					await selectChannel(qCh);
 				} else if (!activeChannelId && list.length > 0 && typeof window !== 'undefined' && window.innerWidth >= 768) {
-					await selectChannel(String(list[0].id));
+					await selectChannel(getChannelId(list[0]));
 				}
 			}
 		} finally {
@@ -263,7 +274,9 @@
 			if (ws && ws.readyState === WebSocket.OPEN) {
 				ws.send(JSON.stringify({ channel_id: activeChannelId, content: text, type: 'text' }));
 			} else {
-				const res = await send_channel_message_api(undefined, activeChannelId, text, 'text', {});
+				const res = await send_channel_message_api(undefined, activeChannelId, text, 'text', {}, {
+					json: { content: text, type: 'text', metadata_payload: {} }
+				});
 				if (res.ok && res.data) {
 					messages = [...messages, res.data];
 					await scrollToBottom();
@@ -293,9 +306,9 @@
 			if (res.ok && (res.data?.url || res.data?.media_url)) {
 				const mediaUrl = res.data.url || res.data.media_url;
 				const msgType = file.type.startsWith('audio/') ? 'audio' : 'image';
-				await send_channel_message_api(undefined, activeChannelId, mediaUrl, msgType, {
-					filename: file.name,
-					mime_type: file.type
+				const metaPayload = { filename: file.name, mime_type: file.type };
+				await send_channel_message_api(undefined, activeChannelId, mediaUrl, msgType, metaPayload, {
+					json: { content: mediaUrl, type: msgType, metadata_payload: metaPayload }
 				});
 				await selectChannel(activeChannelId);
 			} else {
@@ -339,10 +352,11 @@
 		creatingChat = true;
 		try {
 			const res = await start_direct_message(undefined, targetUserId);
-			if (res.ok && res.data?.id) {
+			const newCid = res.data?.channel_id ?? res.data?.id;
+			if (res.ok && newCid) {
 				newChatOpen = false;
 				await loadChannels();
-				await selectChannel(String(res.data.id));
+				await selectChannel(String(newCid));
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Could not start DM.', 'error');
 			}
@@ -361,14 +375,23 @@
 				'custom',
 				undefined,
 				false,
-				selectedGroupMemberIds
+				selectedGroupMemberIds,
+				{
+					json: {
+						name: groupName.trim(),
+						channel_type: 'custom',
+						is_announcement: false,
+						member_ids: selectedGroupMemberIds
+					}
+				}
 			);
-			if (res.ok && res.data?.id) {
+			const newCid = res.data?.channel_id ?? res.data?.id;
+			if (res.ok && newCid) {
 				groupName = '';
 				selectedGroupMemberIds = [];
 				newChatOpen = false;
 				await loadChannels();
-				await selectChannel(String(res.data.id));
+				await selectChannel(String(newCid));
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Could not create group.', 'error');
 			}
@@ -449,12 +472,14 @@
 						No channels yet. Start a DM or group chat!
 					</div>
 				{:else}
-					{#each filteredChannels as ch (ch.id)}
-						{@const isSel = String(ch.id) === String(activeChannelId)}
+					{#each filteredChannels as ch (getChannelId(ch))}
+						{@const cid = getChannelId(ch)}
+						{@const isSel = cid === String(activeChannelId)}
 						{@const title = getChannelDisplayName(ch)}
+						{@const isDirect = ch.channel_type === 'direct' || ch.channel_type === 'dm'}
 						<button
 							type="button"
-							onclick={() => selectChannel(String(ch.id))}
+							onclick={() => selectChannel(cid)}
 							class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors {isSel
 								? 'bg-[var(--nu-primary)]/12'
 								: 'hover:bg-[var(--nu-surface-container)]/50'}"
@@ -464,7 +489,7 @@
 									? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 									: 'bg-[var(--nu-surface-container)] text-[var(--nu-on-surface)]'}"
 							>
-								{#if ch.channel_type === 'dm'}
+								{#if isDirect}
 									<UserIcon size={15} />
 								{:else}
 									<Hash size={15} />
@@ -475,7 +500,7 @@
 									{title}
 								</div>
 								<div class="truncate text-[11px] text-[var(--nu-muted)]">
-									{ch.last_message || 'Tap to open chat'}
+									{getLastMessagePreview(ch)}
 								</div>
 							</div>
 						</button>
@@ -521,11 +546,11 @@
 						>
 							<Users size={13} /> Members
 						</button>
-						{#if activeChannel.channel_type !== 'dm'}
+						{#if activeChannel.channel_type !== 'direct' && activeChannel.channel_type !== 'dm'}
 							<button
 								type="button"
 								onclick={async () => {
-									await leave_group_channel(undefined, activeChannel.id);
+									await leave_group_channel(undefined, getChannelId(activeChannel));
 									activeChannelId = null;
 									await loadChannels();
 								}}
@@ -570,8 +595,20 @@
 						</div>
 					{:else}
 						{#each messages as msg (msg.id ?? Math.random())}
-							{@const isMe = String(msg.sender_id ?? msg.user_id) === String(authSession.user?.id)}
-							{@const senderName = msg.sender_name || msg.sender?.first_name || msg.username || 'Learner'}
+							{@const msgType = String(msg.type ?? msg.msg_type ?? 'text').toLowerCase()}
+							{@const senderId = String(msg.sender?.id ?? msg.sender_id ?? msg.user_id ?? '').trim().toLowerCase()}
+							{@const myId = String(authSession.user?.id ?? '').trim().toLowerCase()}
+							{@const isAi = senderId === 'ai_assistant' || msgType === 'ai_response'}
+							{@const isMe = (senderId === myId || Boolean(msg.is_me)) && !isAi}
+							{@const senderName = msg.sender?.name || msg.sender_name || msg.sender?.first_name || msg.username || (isAi ? 'Nu Owl AI' : 'Learner')}
+							{@const isDeleted = Boolean(msg.is_deleted) || String(msg.content || '').trim() === 'This message was deleted'}
+							{#if msgType === 'system'}
+								<div class="flex justify-center py-1">
+									<span class="rounded-full bg-[var(--nu-primary)]/10 px-3 py-0.5 text-[11px] font-semibold text-[var(--nu-primary)]">
+										{msg.content}
+									</span>
+								</div>
+							{:else}
 							<div class="flex {isMe ? 'justify-end' : 'justify-start'}">
 								<div
 									class="group max-w-[78%] rounded-2xl px-3.5 py-2 text-[13px] leading-relaxed shadow-xs sm:max-w-[420px]"
@@ -587,12 +624,14 @@
 										</div>
 									{/if}
 
-									{#if msg.msg_type === 'image' || msg.type === 'image'}
+									{#if isDeleted}
+										<div class="italic opacity-65">This message was deleted</div>
+									{:else if msgType === 'image'}
 										<img src={msg.content} alt="Chat attachment" class="max-h-56 rounded-lg object-contain" />
-									{:else if msg.msg_type === 'poll' && Array.isArray(msg.metadata_payload?.options)}
+									{:else if msgType === 'poll' && Array.isArray((msg.metadata_payload || msg.metadata)?.options)}
 										<div class="space-y-1.5">
 											<div class="font-bold">{msg.content}</div>
-											{#each msg.metadata_payload.options as opt}
+											{#each (msg.metadata_payload || msg.metadata).options as opt}
 												<button
 													type="button"
 													onclick={() => handleVotePoll(String(msg.id), String(opt))}
@@ -608,7 +647,7 @@
 
 									<div class="mt-1 flex items-center justify-end gap-2 text-[9.5px] opacity-70">
 										<span>{fmtTime(msg.created_at)}</span>
-										{#if isMe && msg.id}
+										{#if isMe && msg.id && !isDeleted}
 											<button
 												type="button"
 												onclick={() => handleDeleteMessage(String(msg.id))}
@@ -621,6 +660,7 @@
 									</div>
 								</div>
 							</div>
+							{/if}
 						{/each}
 					{/if}
 				</div>

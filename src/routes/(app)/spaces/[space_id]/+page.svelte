@@ -43,7 +43,10 @@
 				get_space_materials(undefined, spaceId),
 				get_space_members(undefined, spaceId)
 			]);
-			if (sRes.status === 'fulfilled' && sRes.value.ok) space = sRes.value.data;
+			if (sRes.status === 'fulfilled' && sRes.value.ok && sRes.value.data) {
+				// 1:1 with NU-Front/src/course_space_hub.py:235 (`res.get("space", {})`)
+				space = sRes.value.data.space ?? sRes.value.data;
+			}
 			if (qRes.status === 'fulfilled' && qRes.value.ok) {
 				const d = qRes.value.data;
 				quizzes = Array.isArray(d) ? d : Array.isArray(d?.quizzes) ? d.quizzes : [];

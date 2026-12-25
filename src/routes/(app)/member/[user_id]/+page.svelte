@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { ArrowLeft, Flame, GraduationCap, MessageSquare, UserPlus } from '@lucide/svelte';
-	import { nuRequest } from '$lib/api/client';
+	import { get_member_profile } from '$lib/api/generated/auth.generated';
 	import { send_request } from '$lib/api/generated/networks.generated';
 	import { start_direct_message } from '$lib/api/generated/chats.generated';
 	import { notificationStore } from '$lib/services/notifications.svelte';
@@ -17,8 +17,9 @@
 
 	onMount(async () => {
 		try {
-			const res = await nuRequest(`/users/${encodeURIComponent(userId)}`, { method: 'GET' });
-			if (res.ok && res.data) member = res.data;
+			// 1:1 with NU-Front/src/member_profile.py: GET /users/one?identifier={identifier}
+			const res = await get_member_profile(undefined, userId);
+			if (res.ok && res.data && !res.data.error) member = res.data;
 		} finally {
 			loading = false;
 		}
@@ -27,8 +28,10 @@
 	async function handleMessage() {
 		busy = true;
 		try {
-			const res = await start_direct_message(undefined, userId);
-			if (res.ok && res.data?.id) await goto(`/nu-chat?channel=${res.data.id}`);
+			const targetId = String(member?.id ?? member?.user_id ?? userId);
+			const res = await start_direct_message(undefined, targetId);
+			const cid = res.data?.channel_id ?? res.data?.id;
+			if (res.ok && cid) await goto(`/nu-chat?channel=${cid}`);
 		} finally {
 			busy = false;
 		}

@@ -70,8 +70,9 @@
 		busyId = userId;
 		try {
 			const res = await start_direct_message(undefined, userId);
-			if (res.ok && res.data?.id) {
-				await goto(`/nu-chat?channel=${res.data.id}`);
+			const cid = res.data?.channel_id ?? res.data?.id;
+			if (res.ok && cid) {
+				await goto(`/nu-chat?channel=${cid}`);
 			} else {
 				notificationStore.showToast('Could not open chat.', 'error');
 			}
@@ -244,7 +245,8 @@
 					</div>
 				{:else}
 					{#each incoming as req}
-						{@const u = req.sender || req.requester || req}
+						{@const u = req.user || req.sender || req.requester || req}
+						{@const reqId = String(req.request_id ?? req.id)}
 						{@const full = `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.username || 'Learner'}
 						<div class="nu-card flex items-center justify-between gap-3 p-3.5">
 							<div class="flex min-w-0 items-center gap-2.5">
@@ -255,10 +257,10 @@
 								</div>
 							</div>
 							<div class="flex shrink-0 items-center gap-1.5">
-								<button type="button" onclick={() => handleAccept(String(req.id))} class="nu-btn-primary h-8 px-3 text-[12px]">
+								<button type="button" onclick={() => handleAccept(reqId)} class="nu-btn-primary h-8 px-3 text-[12px]">
 									<Check size={13} /> Accept
 								</button>
-								<button type="button" onclick={() => handleDecline(String(req.id))} class="nu-btn-outline h-8 px-2.5">
+								<button type="button" onclick={() => handleDecline(reqId)} class="nu-btn-outline h-8 px-2.5">
 									<X size={13} />
 								</button>
 							</div>
@@ -273,11 +275,12 @@
 						Sent ({sent.length})
 					</h2>
 					{#each sent as req}
-						{@const u = req.receiver || req.target_user || req}
+						{@const u = req.user || req.receiver || req.target_user || req}
+						{@const reqId = String(req.request_id ?? req.id)}
 						{@const full = `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.username || 'Learner'}
 						<div class="nu-card flex items-center justify-between gap-3 p-3.5">
 							<div class="truncate text-[13.5px] font-bold">{full}</div>
-							<button type="button" onclick={() => handleCancel(String(req.id))} class="nu-btn-outline h-8 px-3 text-[11.5px]">
+							<button type="button" onclick={() => handleCancel(reqId)} class="nu-btn-outline h-8 px-3 text-[11.5px]">
 								Cancel
 							</button>
 						</div>

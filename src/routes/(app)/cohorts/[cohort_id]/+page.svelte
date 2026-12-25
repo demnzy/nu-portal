@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { ArrowLeft, BookOpen, ShieldAlert, Play } from '@lucide/svelte';
-	import { get_cohort_details } from '$lib/api/generated/cohorts.generated';
+	import { get_cohort_details, get_learner_cohorts } from '$lib/api/generated/cohorts.generated';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 
 	const cohortId = $derived(page.params.cohort_id ?? '');
@@ -13,8 +13,22 @@
 
 	onMount(async () => {
 		try {
-			const res = await get_cohort_details(undefined, orgId, cohortId);
-			if (res.ok && res.data) cohort = res.data;
+			if (orgId) {
+				const res = await get_cohort_details(undefined, orgId, cohortId);
+				if (res.ok && res.data) cohort = res.data;
+			}
+			// Fallback to learner's own cohorts list if orgId omitted or org endpoint restricted
+			if (!cohort) {
+				const myRes = await get_learner_cohorts();
+				if (myRes.ok) {
+					const list = Array.isArray(myRes.data)
+						? myRes.data
+						: Array.isArray(myRes.data?.cohorts)
+							? myRes.data.cohorts
+							: [];
+					cohort = list.find((c: any) => String(c.id) === String(cohortId)) ?? null;
+				}
+			}
 		} finally {
 			loading = false;
 		}

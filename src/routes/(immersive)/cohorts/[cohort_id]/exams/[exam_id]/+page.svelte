@@ -27,15 +27,21 @@
 	let exam = $state<any>(null);
 	let questions = $state<any[]>([]);
 	let idx = $state(0);
-	let answers = $state<Record<string, any>>({});
+	let answers = $state<Record<number, number>>({});
 	let remainingSec = $state(1800);
-	let tabSwitches = $state(0);
+	let startTs = Date.now();
+	let violationsCount = $state(0);
+	let violationLog = $state<Array<{ type: string; details: string; timestamp: string }>>([]);
 	let submitting = $state(false);
 	let result = $state<any>(null);
 	let calcOpen = $state(false);
 	let timer: ReturnType<typeof setInterval> | null = null;
+	let lastViolationTs = 0;
 
 	let currQ = $derived(questions[idx] ?? null);
+	let securityMode = $derived(String(exam?.security_mode ?? 'monitored'));
+	let maxViolations = $derived(Number(exam?.max_violations ?? 2));
+	let sessionToken = $derived(exam?.session_token ?? null);
 
 	function fmtTimer(s: number): string {
 		const m = Math.floor(s / 60);
@@ -43,21 +49,43 @@
 		return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 	}
 
+	function buildAnswersPayload() {
+		return questions.map((q, i) => ({
+			question_id: String(q.id),
+			chosen_index: answers[i] !== undefined ? Number(answers[i]) : null
+		}));
+	}
+
 	function handleVisibilityChange() {
-		if (document.hidden && !result) {
-			tabSwitches += 1;
-			notificationStore.showToast(
-				`Proctoring notice: Tab switch #${tabSwitches} recorded.`,
-				'warning'
-			);
+		if (!document.hidden || result || securityMode === 'relaxed') return;
+		const now = Date.now();
+		if (now - lastViolationTs < 3000) return;
+		lastViolationTs = now;
+
+		violationsCount += 1;
+		violationLog = [
+			...violationLog,
+			{
+				type: 'tab_switch',
+				details: `Window visibility lost (strike #${violationsCount})`,
+				timestamp: new Date().toISOString()
+			}
+		];
+		notificationStore.showToast(
+			`Proctoring notice: Strike ${violationsCount}/${maxViolations} recorded.`,
+			'warning'
+		);
+		if (securityMode === 'strict' || violationsCount >= maxViolations) {
+			void handleSubmit();
 		}
 	}
 
-	async function selectAnswer(qKey: string, val: any) {
-		answers = { ...answers, [qKey]: val };
+	async function selectAnswer(qIdx: number, optIdx: number) {
+		answers = { ...answers, [qIdx]: optIdx };
 		void save_cohort_exam_progress(undefined, orgId, cohortId, examId, {
-			answers,
-			tab_switches: tabSwitches
+			answers: buildAnswersPayload(),
+			violations_count: violationsCount,
+			violation_log: violationLog
 		});
 	}
 
@@ -69,15 +97,19 @@
 			timer = null;
 		}
 		try {
+			const elapsed = Math.max(1, Math.round((Date.now() - startTs) / 1000));
 			const res = await submit_cohort_exam(undefined, orgId, cohortId, examId, {
-				answers,
-				tab_switches: tabSwitches
+				answers: buildAnswersPayload(),
+				duration_seconds: elapsed,
+				violations_count: violationsCount,
+				violation_log: violationLog,
+				session_token: sessionToken
 			});
 			if (res.ok) {
 				result = res.data || { submitted: true };
 				notificationStore.showToast('Cohort exam submitted!', 'success');
 			} else {
-				notificationStore.showToast(res.data?.detail || 'Submission failed.', 'error');
+				notificationStore.showToast(res.data?.detail || res.data?.error || 'Submission failed.', 'error');
 			}
 		} finally {
 			submitting = false;
@@ -91,13 +123,26 @@
 			if (res.ok && res.data) {
 				exam = res.data;
 				questions = Array.isArray(res.data.questions) ? res.data.questions : [];
-				remainingSec = Number(res.data.duration_seconds ?? (res.data.duration_minutes ?? 30) * 60);
+				const restored: Record<number, number> = {};
+				questions.forEach((q: any, i: number) => {
+					if (typeof q.chosen_index === 'number') {
+						restored[i] = q.chosen_index;
+					}
+				});
+				answers = restored;
+				remainingSec = Math.max(
+					10,
+					Number(res.data.remaining_seconds ?? res.data.total_duration_seconds ?? (res.data.duration_minutes ?? 30) * 60)
+				);
+				startTs = Date.now();
 				if (questions.length > 0) {
 					timer = setInterval(() => {
 						if (remainingSec > 0) remainingSec -= 1;
 						else void handleSubmit();
 					}, 1000);
 				}
+			} else {
+				notificationStore.showToast(res.data?.detail || res.data?.error || 'Could not start exam.', 'error');
 			}
 		} finally {
 			loading = false;
@@ -113,7 +158,7 @@
 </script>
 
 <svelte:head>
-	<title>{exam?.title || 'Monitored Cohort Exam'} — Nu Age</title>
+	<title>{exam?.exam_title || exam?.title || 'Monitored Cohort Exam'} — Nu Age</title>
 </svelte:head>
 
 <div class="flex min-h-[100dvh] flex-col bg-[var(--nu-surface)]">
@@ -123,17 +168,19 @@
 		</a>
 		{#if !result && questions.length > 0}
 			<div class="flex items-center gap-2">
-				<span class="hidden items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-1 text-[11px] font-bold text-amber-600 sm:inline-flex">
-					<ShieldAlert size={12} /> Monitored ({tabSwitches})
-				</span>
-				<span class="inline-flex items-center gap-1 rounded-full border border-[var(--nu-outline)] px-2.5 py-1 font-mono text-[12px] font-extrabold">
+				{#if securityMode !== 'relaxed'}
+					<span class="hidden items-center gap-1 rounded-full {violationsCount > 0 ? 'bg-red-500/15 text-red-600' : 'bg-amber-500/12 text-amber-600'} px-2.5 py-1 text-[11px] font-bold sm:inline-flex">
+						<ShieldAlert size={12} /> {securityMode === 'strict' ? 'Strict' : `Proctored (${violationsCount}/${maxViolations})`}
+					</span>
+				{/if}
+				<span class="inline-flex items-center gap-1 rounded-full border border-[var(--nu-outline)] px-2.5 py-1 font-mono text-[12px] font-extrabold {remainingSec <= 60 ? 'text-red-500' : ''}">
 					<Clock size={12} /> {fmtTimer(remainingSec)}
 				</span>
 				<button type="button" onclick={() => (calcOpen = true)} class="nu-btn-outline h-8 px-2.5 text-[12px]">
 					<Calculator size={14} /> Calculator
 				</button>
 				<button type="button" disabled={submitting} onclick={handleSubmit} class="nu-btn-primary h-8 px-3 text-[12px]">
-					<Send size={13} /> Submit
+					<Send size={13} /> {submitting ? 'Submitting...' : 'Submit'}
 				</button>
 			</div>
 		{/if}
@@ -143,33 +190,80 @@
 		{#if loading}
 			<div class="nu-shimmer h-56 rounded-2xl"></div>
 		{:else if result}
-			<div class="nu-card mx-auto max-w-md space-y-3 p-6 text-center">
-				<CheckCircle2 size={44} class="mx-auto text-emerald-500" />
-				<h1 class="nu-heading text-[22px] font-extrabold">Exam Submitted!</h1>
-				{#if result.score !== undefined}
-					<p class="text-[15px] font-bold text-[var(--nu-primary)]">
-						Score: {result.score} / {result.total ?? questions.length}
-					</p>
+			{@const showImmed = result.show_immediate_results ?? exam?.show_immediate_results ?? false}
+			{@const hasScore = result.score !== undefined && result.score !== null}
+			{@const breakdown = Array.isArray(result.breakdown) ? result.breakdown : []}
+			<div class="mx-auto max-w-xl space-y-4">
+				<div class="nu-card space-y-3 p-6 text-center">
+					<CheckCircle2 size={44} class="mx-auto text-emerald-500" />
+					<h1 class="nu-heading text-[22px] font-extrabold">Assessment Submitted</h1>
+					{#if showImmed && hasScore}
+						<p class="text-[16px] font-extrabold text-[var(--nu-primary)]">
+							Score: {result.score} / {result.max_score ?? result.total ?? questions.length}
+							{#if result.percentage !== undefined}
+								({Math.round(Number(result.percentage))}%)
+							{/if}
+						</p>
+						{#if result.passed !== undefined}
+							<span class="inline-block rounded-full px-3 py-1 text-[11px] font-extrabold {result.passed ? 'bg-emerald-500/15 text-emerald-600' : 'bg-red-500/15 text-red-500'}">
+								{result.passed ? 'PASSED' : 'DID NOT PASS'}
+							</span>
+						{/if}
+					{:else}
+						<p class="text-[13px] text-[var(--nu-muted)]">
+							{result.note || 'Your answers have been securely recorded and sealed for institutional evaluation.'}
+						</p>
+					{/if}
+					<div class="pt-2">
+						<a href="/cohorts/{cohortId}?org_id={encodeURIComponent(orgId)}" class="nu-btn-primary h-10 px-5 text-[13px] no-underline">
+							Return to Cohort
+						</a>
+					</div>
+				</div>
+
+				{#if showImmed && breakdown.length > 0}
+					<div class="space-y-2.5">
+						{#each breakdown as b, bi}
+							<div class="nu-card space-y-1.5 p-4 border-l-4 {b.is_correct ? 'border-l-emerald-500' : 'border-l-red-500'}">
+								<div class="flex items-center justify-between text-[11px] font-extrabold">
+									<span class={b.is_correct ? 'text-emerald-600' : 'text-red-500'}>
+										Q{bi + 1} · {b.is_correct ? 'Correct' : 'Incorrect'}
+									</span>
+									<span class="text-[var(--nu-muted)]">{b.points_earned ?? 0}/{b.max_points ?? 1} pts</span>
+								</div>
+								<div class="text-[13.5px] font-bold">{b.question_text || ''}</div>
+								{#if b.explanation}
+									<p class="text-[12px] text-[var(--nu-muted)] italic">{b.explanation}</p>
+								{/if}
+							</div>
+						{/each}
+					</div>
 				{/if}
-				<a href="/cohorts/{cohortId}?org_id={encodeURIComponent(orgId)}" class="nu-btn-primary h-10 px-5 text-[13px] no-underline">
-					Return to Cohort
-				</a>
 			</div>
 		{:else if currQ}
-			{@const qKey = String(currQ.id ?? idx)}
 			{@const opts = Array.isArray(currQ.options) ? currQ.options : []}
 			<div class="nu-card space-y-4 p-5">
-				<div class="text-[12px] font-extrabold text-[var(--nu-primary)]">
-					Question {idx + 1} of {questions.length}
+				<div class="flex items-center justify-between">
+					<span class="text-[12px] font-extrabold text-[var(--nu-primary)]">
+						Question {idx + 1} of {questions.length}
+					</span>
+					<span class="text-[11.5px] font-bold text-[var(--nu-muted)]">
+						{Object.keys(answers).length} / {questions.length} answered
+					</span>
 				</div>
-				<div class="text-[15px] font-bold">{currQ.question || currQ.text}</div>
+				{#if currQ.scenario_text}
+					<div class="rounded-xl border-l-4 border-[var(--nu-primary)] bg-[var(--nu-primary)]/5 p-3 text-[12.5px] text-[var(--nu-muted)] italic">
+						{currQ.scenario_text}
+					</div>
+				{/if}
+				<div class="text-[15px] font-bold">{currQ.question_text || currQ.question || currQ.text}</div>
 				<div class="space-y-2">
 					{#each opts as opt, oi}
 						{@const label = typeof opt === 'string' ? opt : String(opt.text ?? opt)}
-						{@const sel = answers[qKey] === oi || answers[qKey] === label}
+						{@const sel = answers[idx] === oi}
 						<button
 							type="button"
-							onclick={() => selectAnswer(qKey, oi)}
+							onclick={() => selectAnswer(idx, oi)}
 							class="nu-tactile flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-[13.5px] {sel
 								? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 font-bold'
 								: 'border-[var(--nu-outline)] bg-[var(--nu-surface)]'}"
@@ -197,6 +291,10 @@
 						Next <ChevronRight size={14} />
 					</button>
 				</div>
+			</div>
+		{:else}
+			<div class="nu-card p-8 text-center text-[13px] text-[var(--nu-muted)]">
+				No exam questions found for this assessment.
 			</div>
 		{/if}
 	</main>
