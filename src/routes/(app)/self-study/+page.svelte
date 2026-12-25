@@ -25,10 +25,15 @@
 		RefreshCw,
 		Flame,
 		FileText,
-		ArrowRight
+		ArrowRight,
+		Crown,
+		Shield,
+		Zap,
+		SlidersHorizontal
 	} from '@lucide/svelte';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 	import BadgePill from '$lib/components/ui/BadgePill.svelte';
+	import CbtSetupModal from '$lib/components/study/CbtSetupModal.svelte';
 	import {
 		get_materials,
 		generate_from_materials,
@@ -38,8 +43,11 @@
 		create_journal_api,
 		delete_journal_api,
 		ask_journal_tutor_api,
-		generate_journal_content_api
+		generate_journal_content_api,
+		get_ai_tutor_quota_api
 	} from '$lib/api/study';
+	import { get_subscription_status } from '$lib/api/generated/subscription.generated';
+	import { get_store_catalog, initialize_payment } from '$lib/api/generated/payments.generated';
 	import {
 		get_active_partnership,
 		get_partner_recommendations,
@@ -63,6 +71,32 @@
 
 	let activeTab = $state<HubTab>('vault');
 	let loading = $state(true);
+
+	// Subscription, Quotas, Studio & CBT Setup State (1:1 with NU-Front/src/self_study.py)
+	let planId = $state('free');
+	let planLabel = $state('Free');
+	let matUsed = $state(0);
+	let matLim = $state<number | null>(5);
+	let genUsed = $state(0);
+	let genLim = $state<number | null>(10);
+	let tutorQuota = $state<{ used: number; limit: number; is_unlimited?: boolean } | null>(null);
+
+	let studioModalOpen = $state(false);
+	let storeCatalog = $state<any[]>([]);
+	let storeLoading = $state(false);
+	let checkingOutId = $state<string | null>(null);
+
+	let genStudioOpen = $state(false);
+	let genTargetIds = $state<string[]>([]);
+	let genTypes = $state<{ flashcards: boolean; quiz: boolean; exam: boolean }>({
+		flashcards: true,
+		quiz: true,
+		exam: false
+	});
+	let genSubmitting = $state(false);
+
+	let cbtSetupOpen = $state(false);
+	let cbtSetupMatIds = $state<string[]>([]);
 
 	// Vault State
 	let materials = $state<any[]>([]);
@@ -151,7 +185,12 @@
 	async function loadVaultAndJournals() {
 		loading = true;
 		try {
-			const [mRes, jRes] = await Promise.allSettled([get_materials(), get_journals_api()]);
+			const [mRes, jRes, subRes, qRes] = await Promise.allSettled([
+				get_materials(),
+				get_journals_api(),
+				get_subscription_status(),
+				get_ai_tutor_quota_api()
+			]);
 			if (mRes.status === 'fulfilled' && mRes.value.ok) {
 				const d = mRes.value.data;
 				materials = Array.isArray(d) ? d : Array.isArray(d?.materials) ? d.materials : [];
@@ -160,9 +199,108 @@
 				const d = jRes.value.data;
 				journals = Array.isArray(d) ? d : Array.isArray(d?.journals) ? d.journals : [];
 			}
+			if (subRes.status === 'fulfilled' && subRes.value.ok && subRes.value.data) {
+				const s = subRes.value.data;
+				planId = String(s.plan_id || 'free').toLowerCase();
+				planLabel = String(s.label || s.plan_label || 'Free');
+				matUsed = Number(s.materials_used ?? materials.length);
+				matLim = s.materials_limit !== undefined ? s.materials_limit : 5;
+				genUsed = Number(s.generations_used ?? 0);
+				genLim = s.generations_limit !== undefined ? s.generations_limit : 10;
+			}
+			if (qRes.status === 'fulfilled' && qRes.value.ok && qRes.value.data) {
+				tutorQuota = qRes.value.data;
+			}
 		} finally {
 			loading = false;
 		}
+	}
+
+	async function openStudioModal() {
+		studioModalOpen = true;
+		if (storeCatalog.length === 0 && !storeLoading) {
+			storeLoading = true;
+			try {
+				const res = await get_store_catalog();
+				if (res.ok && res.data) {
+					const d = res.data;
+					storeCatalog = Array.isArray(d)
+						? d
+						: Array.isArray(d.plans)
+							? [...d.plans, ...(d.boosters ?? [])]
+							: Array.isArray(d.products)
+								? d.products
+								: [];
+				}
+			} finally {
+				storeLoading = false;
+			}
+		}
+	}
+
+	async function handleUpgradeCheckout(product: any) {
+		const pid = String(product.id || product.slug || product.name);
+		checkingOutId = pid;
+		try {
+			const res = await initialize_payment(
+				undefined,
+				product.price_ngn ?? product.amount ?? product.price,
+				product.purpose || product.product_type || 'subscription_upgrade',
+				undefined,
+				typeof window !== 'undefined' ? `${window.location.origin}/self-study` : undefined,
+				{ product_id: product.id, plan_id: product.plan_id || product.slug }
+			);
+			const authUrl = res.data?.authorization_url || res.data?.checkout_url || res.data?.url;
+			if (res.ok && authUrl) {
+				window.open(authUrl, '_blank', 'noopener');
+				notificationStore.showToast('Paystack checkout opened in a new tab.', 'success');
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not start checkout.', 'error');
+			}
+		} finally {
+			checkingOutId = null;
+		}
+	}
+
+	function openGenStudio(preselectIds?: string[]) {
+		genTargetIds =
+			preselectIds && preselectIds.length > 0
+				? [...preselectIds]
+				: selectedIdsList.length > 0
+					? [...selectedIdsList]
+					: materials[0]?.id
+						? [String(materials[0].id)]
+						: [];
+		genStudioOpen = true;
+	}
+
+	async function handleRunGenStudio() {
+		const types: string[] = [];
+		if (genTypes.flashcards) types.push('flashcards');
+		if (genTypes.quiz) types.push('quiz');
+		if (genTypes.exam) types.push('exam');
+		if (genTargetIds.length === 0 || types.length === 0 || genSubmitting) return;
+		genSubmitting = true;
+		try {
+			const res = await generate_from_materials(undefined, genTargetIds, types);
+			if (res.ok) {
+				notificationStore.showToast(
+					`AI generating ${types.join(', ')} for ${genTargetIds.length} material(s)!`,
+					'success'
+				);
+				genStudioOpen = false;
+				await loadVaultAndJournals();
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Generation failed or quota reached.', 'error');
+			}
+		} finally {
+			genSubmitting = false;
+		}
+	}
+
+	function openCbtModal(ids?: string[]) {
+		cbtSetupMatIds = ids && ids.length > 0 ? ids : selectedIdsList;
+		cbtSetupOpen = true;
 	}
 
 	async function loadDuo() {
@@ -442,7 +580,30 @@
 				Upload handouts, drill SM-2 flashcards, simulate timed CBT exams, and study with a Duo partner.
 			</p>
 		</div>
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2">
+			<button
+				type="button"
+				onclick={() => openStudioModal()}
+				class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-extrabold {planId.includes('pro') || planId.includes('scholar')
+					? 'border-purple-400/40 bg-gradient-to-r from-purple-600 to-indigo-600 text-white'
+					: planId.includes('unlimited')
+						? 'border-amber-400/40 bg-gradient-to-r from-amber-500 to-orange-600 text-white'
+						: 'border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-on-surface)]'}"
+			>
+				{#if planId.includes('pro') || planId.includes('scholar') || planId.includes('unlimited')}
+					<Crown size={14} />
+				{:else}
+					<Shield size={14} />
+				{/if}
+				<span>{planLabel} · Quotas</span>
+			</button>
+			<button
+				type="button"
+				onclick={() => openGenStudio()}
+				class="nu-btn-outline nu-tactile h-9 px-3 text-[12px]"
+			>
+				<Sparkles size={14} /> Pick & Generate
+			</button>
 			<button
 				type="button"
 				onclick={() => (uploadOpen = !uploadOpen)}
@@ -459,6 +620,35 @@
 				<RefreshCw size={15} class={loading ? 'animate-spin' : ''} />
 			</button>
 		</div>
+	</div>
+
+	<!-- Compact Live Quota Balance & Upgrade Bar (1:1 with NU-Front Studio & Quotas) -->
+	<div class="nu-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+		<div class="flex flex-wrap items-center gap-4 text-[11.5px]">
+			<div class="flex items-center gap-2">
+				<span class="font-bold text-[var(--nu-muted)]">Materials:</span>
+				<span class="font-extrabold">{matUsed} / {matLim === null ? '∞' : matLim}</span>
+			</div>
+			<div class="flex items-center gap-2">
+				<span class="font-bold text-[var(--nu-muted)]">AI Generations:</span>
+				<span class="font-extrabold text-[var(--nu-primary)]">{genUsed} / {genLim === null ? '∞' : genLim}</span>
+			</div>
+			{#if tutorQuota}
+				<div class="flex items-center gap-2">
+					<span class="font-bold text-[var(--nu-muted)]">AI Tutor Today:</span>
+					<span class="font-extrabold">
+						{tutorQuota.is_unlimited ? 'Unlimited' : `${tutorQuota.used ?? 0} / ${tutorQuota.limit ?? 15}`}
+					</span>
+				</div>
+			{/if}
+		</div>
+		<button
+			type="button"
+			onclick={() => openStudioModal()}
+			class="nu-tactile inline-flex items-center gap-1 text-[12px] font-extrabold text-[var(--nu-primary)] hover:underline"
+		>
+			<Zap size={13} /> {planId === 'free' ? 'Upgrade Plan & Store' : 'Manage Plan & Boosters'}
+		</button>
 	</div>
 
 	<!-- 4-Tab Bar -->
@@ -607,9 +797,10 @@
 				<ArrowRight size={15} class="text-[var(--nu-muted)]" />
 			</a>
 
-			<a
-				href="/self-study/exam{buildStudyQuery('limit=20&duration=1200')}"
-				class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline hover:border-[var(--nu-primary)]"
+			<button
+				type="button"
+				onclick={() => openCbtModal()}
+				class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 text-left hover:border-[var(--nu-primary)]"
 			>
 				<div class="flex items-center gap-3">
 					<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/12 text-amber-500">
@@ -617,11 +808,11 @@
 					</div>
 					<div>
 						<div class="text-[14px] font-extrabold text-[var(--nu-on-surface)]">CBT Exam</div>
-						<div class="text-[11px] text-[var(--nu-muted)]">Timed + calculator</div>
+						<div class="text-[11px] text-[var(--nu-muted)]">Configure topics & timer</div>
 					</div>
 				</div>
-				<ArrowRight size={15} class="text-[var(--nu-muted)]" />
-			</a>
+				<SlidersHorizontal size={15} class="text-[var(--nu-muted)]" />
+			</button>
 		</div>
 
 		{#if loading}
@@ -728,11 +919,11 @@
 							<button
 								type="button"
 								disabled={generatingId === String(mat.id) || isGen}
-								onclick={() => handleGenerateAi(String(mat.id))}
+								onclick={() => openGenStudio([String(mat.id)])}
 								class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11px]"
-								title="Generate AI Flashcards & Quiz"
+								title="Pick & Generate Flashcards, Quiz, or Exam"
 							>
-								<Sparkles size={12} /> {generatingId === String(mat.id) ? '...' : 'AI'}
+								<Sparkles size={12} /> AI
 							</button>
 							<a
 								href="/self-study/flashcards?material_ids={encodeURIComponent(String(mat.id))}&all=true"
@@ -746,12 +937,13 @@
 							>
 								Quiz
 							</a>
-							<a
-								href="/self-study/exam?material_ids={encodeURIComponent(String(mat.id))}&limit=20&duration=1200"
-								class="nu-btn-primary nu-tactile h-8 flex-1 text-[11px] no-underline"
+							<button
+								type="button"
+								onclick={() => openCbtModal([String(mat.id)])}
+								class="nu-btn-primary nu-tactile h-8 flex-1 text-[11px]"
 							>
 								CBT
-							</a>
+							</button>
 						</div>
 					</div>
 				{/each}
@@ -1157,3 +1349,259 @@
 		{/if}
 	{/if}
 </div>
+
+<!-- 1:1 PICK & GENERATE AI STUDIO MODAL (Flashcards, Quiz, Exam) -->
+{#if genStudioOpen}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs">
+		<div class="nu-card flex max-h-[88dvh] w-full max-w-[500px] flex-col overflow-hidden shadow-2xl">
+			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-5 py-3.5">
+				<div>
+					<h2 class="nu-heading text-[16px] font-extrabold">AI Studio — Pick & Generate</h2>
+					<p class="text-[11.5px] text-[var(--nu-muted)]">
+						Quota remaining: <strong>{genLim === null ? 'Unlimited' : `${Math.max(0, genLim - genUsed)} / ${genLim}`}</strong>
+					</p>
+				</div>
+				<button
+					type="button"
+					onclick={() => (genStudioOpen = false)}
+					class="nu-tactile flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nu-muted)]"
+				>
+					<X size={16} />
+				</button>
+			</div>
+
+			<div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+				<!-- 1. Choose Content Types -->
+				<div class="space-y-2">
+					<div class="text-[12px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+						1. Choose What to Generate
+					</div>
+					<div class="grid grid-cols-3 gap-2">
+						{#each [
+							{ key: 'flashcards', label: 'Flashcards', sub: 'Active recall' },
+							{ key: 'quiz', label: 'Quiz', sub: 'MCQs + tips' },
+							{ key: 'exam', label: 'CBT Exam', sub: 'Exam bank' }
+						] as item}
+							{@const active = genTypes[item.key as keyof typeof genTypes]}
+							<button
+								type="button"
+								onclick={() =>
+									(genTypes = { ...genTypes, [item.key]: !active })}
+								class="nu-tactile flex flex-col items-center rounded-xl border-2 p-3 text-center transition-colors {active
+									? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/10'
+									: 'border-[var(--nu-outline)] bg-[var(--nu-surface)]'}"
+							>
+								<span class="text-[13px] font-extrabold">{item.label}</span>
+								<span class="text-[10.5px] text-[var(--nu-muted)]">{item.sub}</span>
+							</button>
+						{/each}
+					</div>
+				</div>
+
+				<!-- 2. Pick Materials from Vault -->
+				<div class="space-y-2">
+					<div class="flex items-center justify-between text-[12px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+						<span>2. Select Materials ({genTargetIds.length})</span>
+						<button
+							type="button"
+							onclick={() =>
+								(genTargetIds =
+									genTargetIds.length === materials.length
+										? []
+										: materials.map((m) => String(m.id)))}
+							class="text-[11px] font-bold normal-case text-[var(--nu-primary)] hover:underline"
+						>
+							{genTargetIds.length === materials.length ? 'Clear all' : 'Select all'}
+						</button>
+					</div>
+					<div class="max-h-52 space-y-1.5 overflow-y-auto rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-2">
+						{#if materials.length === 0}
+							<p class="p-3 text-center text-[12px] text-[var(--nu-muted)]">
+								Upload a handout first to generate study decks.
+							</p>
+						{:else}
+							{#each materials as m (m.id)}
+								{@const mid = String(m.id)}
+								{@const picked = genTargetIds.includes(mid)}
+								<button
+									type="button"
+									onclick={() =>
+										(genTargetIds = picked
+											? genTargetIds.filter((x) => x !== mid)
+											: [...genTargetIds, mid])}
+									class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors {picked
+										? 'bg-[var(--nu-primary)]/12 font-bold text-[var(--nu-primary)]'
+										: 'hover:bg-[var(--nu-surface-container)]'}"
+								>
+									<span
+										class="flex h-4 w-4 shrink-0 items-center justify-center rounded border {picked
+											? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+											: 'border-[var(--nu-muted)]'}"
+									>
+										{#if picked}<Check size={11} />{/if}
+									</span>
+									<span class="truncate">{m.title || 'Untitled Material'}</span>
+								</button>
+							{/each}
+						{/if}
+					</div>
+				</div>
+			</div>
+
+			<div class="flex items-center justify-end gap-2 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] px-5 py-3">
+				<button type="button" onclick={() => (genStudioOpen = false)} class="nu-btn-outline h-9 px-4 text-[12.5px]">
+					Cancel
+				</button>
+				<button
+					type="button"
+					disabled={genSubmitting || genTargetIds.length === 0 || (!genTypes.flashcards && !genTypes.quiz && !genTypes.exam)}
+					onclick={handleRunGenStudio}
+					class="nu-btn-primary nu-tactile h-9 px-5 text-[12.5px]"
+				>
+					<Sparkles size={14} /> {genSubmitting ? 'Starting AI...' : 'Generate Now'}
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- 1:1 STUDIO & QUOTAS + STORE / PLAN UPGRADE MODAL matching NU-Front/src/self_study.py -->
+{#if studioModalOpen}
+	{@const matPct = matLim ? Math.min(100, Math.round((matUsed / matLim) * 100)) : 10}
+	{@const genPct = genLim ? Math.min(100, Math.round((genUsed / genLim) * 100)) : 10}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs">
+		<div class="nu-card flex max-h-[90dvh] w-full max-w-[540px] flex-col overflow-hidden shadow-2xl">
+			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-5 py-3.5">
+				<div>
+					<h2 class="nu-heading text-[16.5px] font-extrabold">Studio & Quotas</h2>
+					<p class="text-[11.5px] text-[var(--nu-muted)]">Plan tier, usage balance & upgrades</p>
+				</div>
+				<button
+					type="button"
+					onclick={() => (studioModalOpen = false)}
+					class="nu-tactile flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nu-muted)]"
+				>
+					<X size={16} />
+				</button>
+			</div>
+
+			<div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+				<!-- Current Subscription Tier Card -->
+				<div
+					class="flex items-center justify-between gap-3 rounded-2xl border p-3.5"
+					style="border-color: color-mix(in srgb, var(--nu-primary) 28%, transparent); background: color-mix(in srgb, var(--nu-primary) 8%, transparent);"
+				>
+					<div>
+						<div class="text-[13.5px] font-extrabold">Subscription Plan</div>
+						<div class="text-[11.5px] text-[var(--nu-muted)]">Your active Nu Age tier</div>
+					</div>
+					<span
+						class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-black uppercase {planId.includes('pro') || planId.includes('scholar')
+							? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white'
+							: planId.includes('unlimited')
+								? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white'
+								: 'border border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-on-surface)]'}"
+					>
+						{#if planId.includes('pro') || planId.includes('scholar') || planId.includes('unlimited')}
+							<Crown size={12} />
+						{:else}
+							<Shield size={12} />
+						{/if}
+						{planLabel}
+					</span>
+				</div>
+
+				<!-- Plan Quotas & Usage Bars -->
+				<div class="space-y-3 rounded-2xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4">
+					<div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+						Plan Quotas & Usage
+					</div>
+
+					<div class="space-y-1">
+						<div class="flex items-center justify-between text-[12px] font-bold">
+							<span>Vault Materials</span>
+							<span>{matUsed} / {matLim === null ? '∞' : matLim}</span>
+						</div>
+						<div class="h-2 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+							<div class="h-full rounded-full bg-teal-500 transition-all" style="width: {matPct}%;"></div>
+						</div>
+					</div>
+
+					<div class="space-y-1">
+						<div class="flex items-center justify-between text-[12px] font-bold">
+							<span>AI Generations</span>
+							<span>{genUsed} / {genLim === null ? '∞' : genLim}</span>
+						</div>
+						<div class="h-2 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+							<div class="h-full rounded-full bg-purple-500 transition-all" style="width: {genPct}%;"></div>
+						</div>
+					</div>
+
+					{#if tutorQuota}
+						<div class="space-y-1">
+							<div class="flex items-center justify-between text-[12px] font-bold">
+								<span>AI Tutor Daily Messages</span>
+								<span>
+									{tutorQuota.is_unlimited ? 'Unlimited' : `${tutorQuota.used ?? 0} / ${tutorQuota.limit ?? 15}`}
+								</span>
+							</div>
+							{#if !tutorQuota.is_unlimited}
+								{@const tPct = Math.min(100, Math.round(((tutorQuota.used ?? 0) / Math.max(1, tutorQuota.limit ?? 15)) * 100))}
+								<div class="h-2 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+									<div class="h-full rounded-full bg-emerald-500 transition-all" style="width: {tPct}%;"></div>
+								</div>
+							{/if}
+						</div>
+					{/if}
+				</div>
+
+				<!-- Nu Age Store & Plan Upgrades -->
+				<div class="space-y-2.5">
+					<div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+						Nu Age Store & Plan Upgrades
+					</div>
+
+					{#if storeLoading}
+						<div class="space-y-2">
+							<div class="nu-shimmer h-16 rounded-xl"></div>
+							<div class="nu-shimmer h-16 rounded-xl"></div>
+						</div>
+					{:else if storeCatalog.length === 0}
+						<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 text-center text-[12.5px] text-[var(--nu-muted)]">
+							No upgrade plans loaded right now. Check back in a moment.
+						</div>
+					{:else}
+						<div class="space-y-2">
+							{#each storeCatalog as prod}
+								{@const pid = String(prod.id || prod.slug || prod.name)}
+								{@const price = prod.price_ngn ?? prod.amount ?? prod.price ?? 0}
+								<div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3.5">
+									<div class="min-w-0 flex-1">
+										<div class="truncate text-[13.5px] font-extrabold">{prod.name || prod.title}</div>
+										{#if prod.description}
+											<p class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">{prod.description}</p>
+										{/if}
+									</div>
+									<button
+										type="button"
+										disabled={checkingOutId === pid}
+										onclick={() => handleUpgradeCheckout(prod)}
+										class="nu-btn-primary nu-tactile h-8.5 shrink-0 px-3.5 text-[12px]"
+									>
+										{checkingOutId === pid ? '...' : price > 0 ? `₦${Number(price).toLocaleString()}` : 'Upgrade'}
+									</button>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<CbtSetupModal
+	open={cbtSetupOpen}
+	materialIds={cbtSetupMatIds}
+	onClose={() => (cbtSetupOpen = false)}
+/>

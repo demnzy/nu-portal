@@ -1,10 +1,43 @@
 <script lang="ts">
-	import { X, Delete } from '@lucide/svelte';
+	import { X, Delete, GripHorizontal } from '@lucide/svelte';
 
 	let { open = false, onClose }: { open: boolean; onClose?: () => void } = $props();
 
 	let expr = $state('');
 	let result = $state('0');
+
+	// Draggable position offset (from bottom-right anchor)
+	let offsetX = $state(0);
+	let offsetY = $state(0);
+	let dragging = $state(false);
+	let startClientX = 0;
+	let startClientY = 0;
+	let startOffsetX = 0;
+	let startOffsetY = 0;
+
+	function onPointerDown(e: PointerEvent) {
+		dragging = true;
+		startClientX = e.clientX;
+		startClientY = e.clientY;
+		startOffsetX = offsetX;
+		startOffsetY = offsetY;
+		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+	}
+
+	function onPointerMove(e: PointerEvent) {
+		if (!dragging) return;
+		offsetX = startOffsetX + (e.clientX - startClientX);
+		offsetY = startOffsetY + (e.clientY - startClientY);
+	}
+
+	function onPointerUp(e: PointerEvent) {
+		dragging = false;
+		try {
+			(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+		} catch {
+			// ignore
+		}
+	}
 
 	function append(token: string) {
 		expr += token;
@@ -59,41 +92,58 @@
 </script>
 
 {#if open}
-	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs">
-		<div class="nu-card w-full max-w-[320px] space-y-3 p-4 shadow-2xl">
-			<div class="flex items-center justify-between">
-				<span class="text-[13px] font-extrabold">Scientific Calculator</span>
+	<!-- Draggable, non-blocking floating calculator (zero backdrop blur, exam stays 100% readable & clickable) -->
+	<div
+		class="fixed right-3 bottom-3 z-50 w-[285px] select-none sm:right-5 sm:bottom-5 sm:w-[305px]"
+		style="transform: translate3d({offsetX}px, {offsetY}px, 0);"
+		role="dialog"
+		aria-label="Scientific Calculator"
+	>
+		<div class="nu-card w-full space-y-2.5 border-[var(--nu-primary)]/40 p-3 shadow-2xl">
+			<!-- Drag Handle Header -->
+			<div
+				onpointerdown={onPointerDown}
+				onpointermove={onPointerMove}
+				onpointerup={onPointerUp}
+				class="flex cursor-grab items-center justify-between rounded-lg bg-[var(--nu-surface-container)]/70 px-2.5 py-1.5 active:cursor-grabbing"
+				style="touch-action: none;"
+			>
+				<div class="flex items-center gap-1.5 text-[12px] font-extrabold">
+					<GripHorizontal size={14} class="text-[var(--nu-muted)]" />
+					<span>Scientific Calculator</span>
+				</div>
 				<button
 					type="button"
+					onpointerdown={(e) => e.stopPropagation()}
 					onclick={() => onClose?.()}
 					aria-label="Close calculator"
-					class="nu-tactile flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
+					class="nu-tactile flex h-6 w-6 items-center justify-center rounded-md text-[var(--nu-muted)] hover:bg-[var(--nu-surface)]"
 				>
-					<X size={15} />
+					<X size={14} />
 				</button>
 			</div>
 
-			<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 text-right">
-				<div class="min-h-[18px] truncate font-mono text-[12px] text-[var(--nu-muted)]">
+			<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2 text-right">
+				<div class="min-h-[16px] truncate font-mono text-[11.5px] text-[var(--nu-muted)]">
 					{expr || '0'}
 				</div>
-				<div class="truncate font-mono text-[22px] font-extrabold">{result}</div>
+				<div class="truncate font-mono text-[20px] font-extrabold">{result}</div>
 			</div>
 
 			<div class="grid grid-cols-2 gap-1.5">
 				<button
 					type="button"
 					onclick={clearAll}
-					class="nu-btn-outline nu-tactile h-8 text-[12px] text-red-500"
+					class="nu-btn-outline nu-tactile h-8 text-[11.5px] text-red-500"
 				>
 					AC
 				</button>
 				<button
 					type="button"
 					onclick={backspace}
-					class="nu-btn-outline nu-tactile h-8 text-[12px]"
+					class="nu-btn-outline nu-tactile h-8 text-[11.5px]"
 				>
-					<Delete size={14} /> Back
+					<Delete size={13} /> Back
 				</button>
 			</div>
 
@@ -102,7 +152,7 @@
 					<button
 						type="button"
 						onclick={() => (k === '=' ? evaluate() : append(k))}
-						class="nu-tactile flex h-10 items-center justify-center rounded-lg border text-[13px] font-bold {k === '='
+						class="nu-tactile flex h-9 items-center justify-center rounded-lg border text-[12.5px] font-bold {k === '='
 							? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 							: 'border-[var(--nu-outline)] bg-[var(--nu-surface)] hover:border-[var(--nu-primary)]/60'}"
 					>
