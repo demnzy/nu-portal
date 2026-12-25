@@ -2,229 +2,382 @@
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { page } from '$app/state';
 	import {
-		Search,
 		Send,
 		Plus,
 		Users,
-		Hash,
-		User as UserIcon,
+		Search,
 		ArrowLeft,
-		Pin,
 		Trash2,
 		LogOut,
-		Wifi,
-		WifiOff,
-		Paperclip,
+		MessageSquarePlus,
 		X,
-		MessageSquare,
-		Check
+		Pin,
+		Reply,
+		Copy,
+		Image as ImageIcon,
+		BarChart2,
+		Sparkles,
+		Code,
+		Zap,
+		HelpCircle,
+		Check,
+		CheckCheck,
+		Clock,
+		MoreVertical,
+		UserPlus,
+		Smile,
+		Info
 	} from '@lucide/svelte';
-	import { authSession } from '$lib/services/auth-session.svelte';
-	import { notificationStore } from '$lib/services/notifications.svelte';
-	import { WS_URL, nuRequest } from '$lib/api/client';
 	import {
 		get_user_channels,
 		get_channel_messages,
 		send_channel_message_api,
-		get_group_members,
-		get_pinned_chat_message,
-		delete_channel_message_api,
-		leave_group_channel,
-		create_group_channel,
 		start_direct_message,
 		get_all_users,
-		vote_poll_message_api
+		get_group_members,
+		add_group_members,
+		leave_group_channel,
+		delete_chat_channel,
+		delete_channel_message_api,
+		vote_poll_message_api,
+		get_pinned_chat_message,
+		ask_ai_tutor_api
 	} from '$lib/api/generated/chats.generated';
-	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
+	import { get_active_partnership, invite_study_partner } from '$lib/api/generated/study-partners.generated';
+	import { nuRequest } from '$lib/api/client';
+	import { authSession } from '$lib/services/auth-session.svelte';
+	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { renderMarkdown } from '$lib/utils/markdown';
 
-	let loadingChannels = $state(true);
-	let channels = $state<any[]>([]);
-	let channelSearch = $state('');
-	let activeChannelId = $state<string | null>(null);
-	let loadingMessages = $state(false);
-	let messages = $state<any[]>([]);
-	let pinnedMessage = $state<any>(null);
-	let activeChannelMembers = $state<any[]>([]);
-	let membersDrawerOpen = $state(false);
-	let messageInput = $state('');
-	let sending = $state(false);
-	let uploadingMedia = $state(false);
-	let msgScrollEl = $state<HTMLDivElement | null>(null);
+	const AVATAR_BG = ['#EBF4FF', '#E6FFFA', '#F3E8FF', '#FFEDD5', '#DCFCE7', '#FCE7F3'];
+	const AVATAR_FG = ['#2563EB', '#0D9488', '#7C3AED', '#EA580C', '#16A34A', '#DB2777'];
+	const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '🎉', '😮'];
 
-	// WebSocket live connection state
-	let wsConnected = $state(false);
-	let ws: WebSocket | null = null;
-	let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-	let backoffMs = 2000;
-	let destroyed = false;
+	interface SlashCmd {
+		name: string;
+		syntax: string;
+		title: string;
+		description: string;
+		badge: string;
+	}
 
-	// New Chat / Group Modal
-	let newChatOpen = $state(false);
-	let newChatTab = $state<'dm' | 'group'>('dm');
-	let directoryUsers = $state<any[]>([]);
-	let dirSearch = $state('');
-	let groupName = $state('');
-	let selectedGroupMemberIds = $state<string[]>([]);
-	let creatingChat = $state(false);
+	const SLASH_COMMANDS: SlashCmd[] = [
+		{ name: 'ai', syntax: '/ai <question>', title: 'Ask Nu Study AI', description: 'Ask an academic question or clear doubts directly in chat', badge: '✨ AI' },
+		{ name: 'poll', syntax: '/poll', title: 'Create In-Chat Poll', description: 'Launch an interactive single or multi-choice poll', badge: '📊 Poll' },
+		{ name: 'code', syntax: '/code', title: 'Insert Code Snippet', description: 'Insert a syntax-highlighted code block', badge: '💻 Code' },
+		{ name: 'duel', syntax: '/duel', title: 'Quickfire Duel', description: 'Challenge your duo partner to a 15-Q duel', badge: '⚔️ Duel' },
+		{ name: 'duo', syntax: '/duo', title: 'Duo Buddy Invite', description: 'Send a Duo Buddy accountability partnership request', badge: '🤝 Duo' },
+		{ name: 'help', syntax: '/help', title: 'Chat Commands Guide', description: 'View available slash commands and formatting tips', badge: '💡 Info' }
+	];
 
-	// Strictly channel-scoped @mention autocomplete (GEMINI.md invariant: NEVER fall back to global cache)
-	let mentionQuery = $derived.by(() => {
-		const m = messageInput.match(/@([A-Za-z0-9_.-]*)$/);
-		return m ? m[1].toLowerCase() : null;
-	});
+	function hashStr(s: string): number {
+		let h = 0;
+		for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+		return Math.abs(h);
+	}
 
-	let mentionSuggestions = $derived.by(() => {
-		if (mentionQuery === null || activeChannelMembers.length === 0) return [];
-		return activeChannelMembers
-			.filter((mem) => {
-				const uname = String(mem.username || '').toLowerCase();
-				const full = `${mem.first_name ?? ''} ${mem.last_name ?? ''}`.toLowerCase();
-				return uname.includes(mentionQuery) || full.includes(mentionQuery);
-			})
-			.slice(0, 6);
-	});
+	function avatarColors(name: string) {
+		const idx = hashStr(name || 'Nu') % AVATAR_BG.length;
+		return { bg: AVATAR_BG[idx], fg: AVATAR_FG[idx] };
+	}
 
-	let activeChannel = $derived(
-		channels.find((c) => String(c.channel_id ?? c.id) === String(activeChannelId)) ?? null
-	);
+	function initialsOf(name: string): string {
+		const parts = String(name || '?').trim().split(/\s+/);
+		return parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}`.toUpperCase() : String(name || '?').slice(0, 2).toUpperCase();
+	}
 
-	let filteredChannels = $derived.by(() => {
-		const q = channelSearch.trim().toLowerCase();
-		if (!q) return channels;
-		return channels.filter((c) => getChannelDisplayName(c).toLowerCase().includes(q));
-	});
-
-	let filteredDirectory = $derived.by(() => {
-		const q = dirSearch.trim().toLowerCase();
-		const myId = String(authSession.user?.id ?? '');
-		return directoryUsers
-			.filter((u) => String(u.id) !== myId)
-			.filter((u) => {
-				if (!q) return true;
-				return `${u.first_name ?? ''} ${u.last_name ?? ''} ${u.username ?? ''}`
-					.toLowerCase()
-					.includes(q);
-			})
-			.slice(0, 30);
-	});
+	function validImg(url: any): string | null {
+		return typeof url === 'string' && (url.startsWith('http') || url.startsWith('data:')) ? url : null;
+	}
 
 	function getChannelId(ch: any): string {
 		return String(ch?.channel_id ?? ch?.id ?? '');
 	}
 
-	function getLastMessagePreview(ch: any): string {
-		const lm = ch?.last_message;
-		if (!lm) return 'Tap to open chat';
+	function getChannelAvatar(ch: any): string | null {
+		return validImg(ch?.avatar_url || ch?.other_user_avatar || ch?.image_url || ch?.icon_url || ch?.photo_url);
+	}
+
+	function isDirectChannel(ch: any): boolean {
+		const t = String(ch?.type ?? ch?.channel_type ?? '').toLowerCase();
+		return t === 'direct' || t === 'dm' || Boolean(ch?.is_dm);
+	}
+
+	function getLastMsgPreview(ch: any): string {
+		const lm = ch?.last_msg ?? ch?.last_message;
+		if (!lm) return 'No messages yet';
 		if (typeof lm === 'string') return lm;
-		return String(lm.content || lm.text || 'Media');
+		if (typeof lm === 'object') return String(lm.content ?? lm.text ?? 'Message');
+		return String(lm);
 	}
 
-	function getChannelDisplayName(ch: any): string {
-		if (!ch) return 'Channel';
-		if (ch.name) return String(ch.name);
-		if (ch.other_user) {
-			const fn = `${ch.other_user.first_name ?? ''} ${ch.other_user.last_name ?? ''}`.trim();
-			return fn || ch.other_user.username || 'Direct Message';
-		}
-		return 'Direct Message';
-	}
-
-	function fmtTime(iso?: string): string {
+	function formatTime(iso?: string): string {
 		if (!iso) return '';
-		const d = new Date(iso);
-		if (Number.isNaN(d.getTime())) return '';
-		return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+		try {
+			const d = new Date(iso);
+			if (Number.isNaN(d.getTime())) return iso;
+			const now = new Date();
+			if (d.toDateString() === now.toDateString()) {
+				return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+			}
+			const yest = new Date(now);
+			yest.setDate(now.getDate() - 1);
+			if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+			return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+		} catch {
+			return '';
+		}
 	}
 
-	function insertMention(mem: any) {
-		const handle = mem.username || mem.first_name || 'user';
-		messageInput = messageInput.replace(/@([A-Za-z0-9_.-]*)$/, `@${handle} `);
+	function parseMeta(msg: any): Record<string, any> {
+		const raw = msg?.metadata_payload ?? msg?.metadata;
+		if (!raw) return {};
+		if (typeof raw === 'object') return raw;
+		try {
+			return JSON.parse(String(raw));
+		} catch {
+			return {};
+		}
 	}
+
+	function getMsgMediaUrl(msg: any, meta: Record<string, any>): string | null {
+		const m = validImg(meta.media_url);
+		if (m) return m;
+		const c = String(msg?.content ?? '').trim();
+		if (c.startsWith('http') && /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(c)) return c;
+		return null;
+	}
+
+	function extractPoll(msg: any, meta: Record<string, any>) {
+		const raw = String(msg?.content ?? '');
+		let question = String(meta.question || raw || 'In-Chat Poll');
+		if (question.trim().toLowerCase() === 'poll' && meta.question) question = String(meta.question);
+
+		let opts: any = meta.options ?? meta.poll_options ?? meta.choices ?? [];
+		if (typeof opts === 'string') {
+			try {
+				opts = JSON.parse(opts);
+			} catch {
+				opts = opts.includes('|||') ? opts.split('|||') : opts.split(',').map((s: string) => s.trim()).filter(Boolean);
+			}
+		}
+		if (opts && !Array.isArray(opts) && typeof opts === 'object') opts = Object.values(opts);
+		if ((!Array.isArray(opts) || opts.length === 0) && raw.includes('|||')) {
+			const parts = raw.split('|||').map((s) => s.trim()).filter(Boolean);
+			if (parts.length >= 2) {
+				question = parts[0];
+				opts = parts.slice(1);
+			}
+		} else if (raw.includes('|||')) {
+			question = raw.split('|||')[0].trim();
+		}
+		const cleanOptions: string[] = (Array.isArray(opts) ? opts : []).map((o: any) =>
+			typeof o === 'object' ? String(o.text ?? o.option ?? o.label ?? o.value ?? '') : String(o)
+		).filter(Boolean);
+
+		let votes: Record<string, any> = meta.votes ?? {};
+		if (typeof votes === 'string') {
+			try {
+				votes = JSON.parse(votes);
+			} catch {
+				votes = {};
+			}
+		}
+		if (!votes || typeof votes !== 'object') votes = {};
+
+		const counts: Record<string, number> = {};
+		for (const v of Object.values(votes)) {
+			const arr = Array.isArray(v) ? v : [v];
+			for (const item of arr) {
+				const key = String(item).trim().toLowerCase();
+				counts[key] = (counts[key] ?? 0) + 1;
+			}
+		}
+		const totalVotes = Object.keys(votes).length;
+		return {
+			question,
+			options: cleanOptions.length ? cleanOptions : ['Option 1', 'Option 2'],
+			votes,
+			counts,
+			totalVotes,
+			isMulti: Boolean(meta.is_multi_select)
+		};
+	}
+
+	// ── State ────────────────────────────────────────────────────────────────
+	let loadingChannels = $state(true);
+	let channels = $state<any[]>([]);
+	let channelFilter = $state<'all' | 'direct' | 'group'>('all');
+	let searchQuery = $state('');
+	let activeChannelId = $state<string | null>(null);
+
+	let loadingMessages = $state(false);
+	let messages = $state<any[]>([]);
+	// STRICT CHANNEL SCOPING FOR @ MENTIONS — NEVER falls back to global users
+	let activeChannelMembers = $state<any[]>([]);
+	let pinnedMsg = $state<any>(null);
+
+	// In-room search
+	let roomSearchOpen = $state(false);
+	let roomSearchQuery = $state('');
+
+	// Composer & Actions
+	let draft = $state('');
+	let sending = $state(false);
+	let uploadingMedia = $state(false);
+	let replyTarget = $state<{ message_id: string; sender_name: string; content: string } | null>(null);
+	let actionsSheetOpen = $state(false);
+	let lightboxUrl = $state<string | null>(null);
+	let headerMenuOpen = $state(false);
+	let activeMsgMenuId = $state<string | null>(null);
+	let msgScrollEl = $state<HTMLDivElement | null>(null);
+	let fileInputEl = $state<HTMLInputElement | null>(null);
+
+	// Modals: New Chat (DM / Group), Poll Creator, Group Info & Members, Leave Confirm
+	let newChatModalOpen = $state(false);
+	let newChatMode = $state<'dm' | 'group'>('dm');
+	let allUsers = $state<any[]>([]);
+	let loadingUsers = $state(false);
+	let userSearch = $state('');
+	let newGroupName = $state('');
+	let selectedGroupMemberIds = $state<string[]>([]);
+	let creatingChat = $state(false);
+
+	let pollModalOpen = $state(false);
+	let pollQuestion = $state('');
+	let pollOptions = $state<string[]>(['', '']);
+	let pollMultiSelect = $state(false);
+	let creatingPoll = $state(false);
+
+	let membersModalOpen = $state(false);
+	let addMembersMode = $state(false);
+	let addMemberSearch = $state('');
+	let addSelectedIds = $state<string[]>([]);
+	let addingMembers = $state(false);
+
+	let confirmLeaveOpen = $state(false);
+	let leavingChannel = $state(false);
+
+	// Live WebSocket
+	let ws: WebSocket | null = null;
+	let wsConnected = $state(false);
+
+	let myId = $derived(String(authSession.user?.id ?? '').trim().toLowerCase());
+	let activeChannel = $derived(channels.find((c) => getChannelId(c) === activeChannelId) ?? null);
+
+	let filteredChannels = $derived.by(() => {
+		let list = channels;
+		if (channelFilter === 'direct') list = list.filter((c) => isDirectChannel(c));
+		else if (channelFilter === 'group') list = list.filter((c) => !isDirectChannel(c));
+		const q = searchQuery.trim().toLowerCase();
+		if (q) list = list.filter((c) => String(c.name ?? '').toLowerCase().includes(q));
+		return list;
+	});
+
+	let visibleMessages = $derived.by(() => {
+		const q = roomSearchQuery.trim().toLowerCase();
+		if (!roomSearchOpen || !q) return messages;
+		return messages.filter((m) => String(m.content ?? '').toLowerCase().includes(q));
+	});
+
+	// Slash command autocomplete (when draft starts with '/')
+	let slashSuggestions = $derived.by(() => {
+		const trimmed = draft.trimStart();
+		if (!trimmed.startsWith('/') || trimmed.includes(' ')) return [];
+		const q = trimmed.slice(1).toLowerCase();
+		if (!q) return SLASH_COMMANDS;
+		return SLASH_COMMANDS.filter(
+			(c) => c.name.includes(q) || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)
+		);
+	});
+
+	// Strict channel-scoped @mention autocomplete
+	let mentionMatch = $derived.by(() => {
+		if (slashSuggestions.length > 0) return null;
+		const m = draft.match(/(?:^|\s)@([a-zA-Z0-9._-]*)$/);
+		return m ? m[1].toLowerCase() : null;
+	});
+
+	let mentionSuggestions = $derived.by(() => {
+		if (mentionMatch === null) return [];
+		return activeChannelMembers
+			.filter((m) => {
+				const u = String(m.username ?? '').toLowerCase();
+				const n = String(m.name ?? m.full_name ?? `${m.first_name ?? ''} ${m.last_name ?? ''}`).toLowerCase();
+				return !mentionMatch || u.includes(mentionMatch) || n.includes(mentionMatch);
+			})
+			.slice(0, 6);
+	});
+
+	let filteredDirectoryUsers = $derived.by(() => {
+		const q = userSearch.trim().toLowerCase();
+		const list = allUsers.filter((u) => String(u.id ?? u.user_id ?? '').toLowerCase() !== myId);
+		if (!q) return list.slice(0, 40);
+		return list
+			.filter((u) => {
+				const n = String(u.name ?? u.full_name ?? `${u.first_name ?? ''} ${u.last_name ?? ''}`).toLowerCase();
+				const un = String(u.username ?? '').toLowerCase();
+				const em = String(u.email ?? '').toLowerCase();
+				return n.includes(q) || un.includes(q) || em.includes(q);
+			})
+			.slice(0, 40);
+	});
+
+	let filteredAddableUsers = $derived.by(() => {
+		const existing = new Set(activeChannelMembers.map((m) => String(m.id ?? m.user_id ?? '').toLowerCase()));
+		const q = addMemberSearch.trim().toLowerCase();
+		return allUsers
+			.filter((u) => {
+				const uid = String(u.id ?? u.user_id ?? '').toLowerCase();
+				if (!uid || existing.has(uid)) return false;
+				if (!q) return true;
+				const n = String(u.name ?? u.full_name ?? `${u.first_name ?? ''} ${u.last_name ?? ''}`).toLowerCase();
+				return n.includes(q) || String(u.username ?? '').toLowerCase().includes(q);
+			})
+			.slice(0, 30);
+	});
 
 	async function scrollToBottom() {
 		await tick();
-		if (msgScrollEl) {
-			msgScrollEl.scrollTop = msgScrollEl.scrollHeight;
-		}
+		if (msgScrollEl) msgScrollEl.scrollTop = msgScrollEl.scrollHeight;
 	}
 
-	function connectWebSocket() {
-		const tok = authSession.accessToken;
-		if (!tok || destroyed || typeof window === 'undefined') return;
-		if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-
+	async function ensureUsersLoaded() {
+		if (allUsers.length > 0 || loadingUsers) return;
+		loadingUsers = true;
 		try {
-			const socket = new WebSocket(`${WS_URL}/chat/ws?token=${encodeURIComponent(tok)}`);
-			ws = socket;
-
-			socket.onopen = () => {
-				wsConnected = true;
-				backoffMs = 2000;
-			};
-
-			socket.onmessage = (ev) => {
-				try {
-					const payload = JSON.parse(ev.data);
-					const chId = String(payload.channel_id ?? '');
-					if (payload.type === 'message_deleted' && payload.message_id) {
-						messages = messages.filter((m) => String(m.id) !== String(payload.message_id));
-						return;
-					}
-					if (chId && chId === String(activeChannelId)) {
-						const exists = payload.id && messages.some((m) => String(m.id) === String(payload.id));
-						if (!exists) {
-							messages = [...messages, payload];
-							void scrollToBottom();
-						}
-					}
-					// Bump channel preview
-					if (chId) {
-						channels = channels.map((c) =>
-							getChannelId(c) === chId
-								? { ...c, last_message: payload.content || 'Media', updated_at: new Date().toISOString() }
-								: c
-						);
-					}
-				} catch {
-					// ignore malformed frames
-				}
-			};
-
-			socket.onclose = () => {
-				wsConnected = false;
-				ws = null;
-				if (!destroyed) {
-					reconnectTimer = setTimeout(() => {
-						backoffMs = Math.min(20000, Math.round(backoffMs * 1.5));
-						connectWebSocket();
-					}, backoffMs);
-				}
-			};
-
-			socket.onerror = () => {
-				wsConnected = false;
-			};
-		} catch {
-			wsConnected = false;
+			const res = await get_all_users();
+			if (res.ok) {
+				const d = res.data;
+				allUsers = Array.isArray(d) ? d : Array.isArray(d?.users) ? d.users : [];
+			}
+		} finally {
+			loadingUsers = false;
 		}
 	}
 
-	async function loadChannels() {
+	async function loadChannels(selectId?: string | null) {
 		loadingChannels = true;
 		try {
 			const res = await get_user_channels();
 			if (res.ok) {
-				const list = Array.isArray(res.data)
-					? res.data
-					: Array.isArray(res.data?.channels)
-						? res.data.channels
-						: [];
-				channels = list;
-				const qCh = page.url.searchParams.get('channel');
-				if (qCh && list.some((c: any) => getChannelId(c) === qCh)) {
-					await selectChannel(qCh);
-				} else if (!activeChannelId && list.length > 0 && typeof window !== 'undefined' && window.innerWidth >= 768) {
-					await selectChannel(getChannelId(list[0]));
+				const d = res.data;
+				const raw = Array.isArray(d) ? d : Array.isArray(d?.channels) ? d.channels : [];
+				channels = raw.map((ch: any) => ({ ...ch, channel_id: getChannelId(ch) }));
+
+				const target = selectId ?? page.url.searchParams.get('channel');
+				const dmUid = page.url.searchParams.get('dm');
+				if (target && channels.some((c) => getChannelId(c) === target)) {
+					await selectChannel(target);
+				} else if (dmUid) {
+					await handleStartDm(dmUid);
+				} else if (
+					!activeChannelId &&
+					channels.length > 0 &&
+					typeof window !== 'undefined' &&
+					window.innerWidth >= 768
+				) {
+					await selectChannel(getChannelId(channels[0]));
 				}
 			}
 		} finally {
@@ -233,132 +386,375 @@
 	}
 
 	async function selectChannel(cid: string) {
+		if (!cid) return;
 		activeChannelId = cid;
 		loadingMessages = true;
-		pinnedMessage = null;
+		messages = [];
 		activeChannelMembers = [];
-		membersDrawerOpen = false;
+		pinnedMsg = null;
+		replyTarget = null;
+		roomSearchOpen = false;
+		roomSearchQuery = '';
+		headerMenuOpen = false;
+		// Clear local unread badge immediately
+		channels = channels.map((c) => (getChannelId(c) === cid ? { ...c, unread: 0, has_unread_mention: false } : c));
+
 		try {
-			const [mRes, pinRes, memRes] = await Promise.allSettled([
-				get_channel_messages(undefined, cid, 50, 0),
-				get_pinned_chat_message(undefined, cid),
-				get_group_members(undefined, cid)
+			const [mRes, memRes, pinRes] = await Promise.all([
+				get_channel_messages(undefined, cid, 60, 0),
+				get_group_members(undefined, cid),
+				get_pinned_chat_message(undefined, cid)
 			]);
-			if (mRes.status === 'fulfilled' && mRes.value.ok) {
-				const raw = Array.isArray(mRes.value.data)
-					? mRes.value.data
-					: Array.isArray(mRes.value.data?.messages)
-						? mRes.value.data.messages
-						: [];
-				messages = raw;
+			if (mRes.ok) {
+				const d = mRes.data;
+				messages = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : [];
 			}
-			if (pinRes.status === 'fulfilled' && pinRes.value.ok && pinRes.value.data?.content) {
-				pinnedMessage = pinRes.value.data;
+			if (memRes.ok) {
+				const md = memRes.data;
+				activeChannelMembers = Array.isArray(md) ? md : Array.isArray(md?.members) ? md.members : [];
 			}
-			if (memRes.status === 'fulfilled' && memRes.value.ok) {
-				const m = memRes.value.data;
-				activeChannelMembers = Array.isArray(m) ? m : Array.isArray(m?.members) ? m.members : [];
+			if (pinRes.ok && pinRes.data && (pinRes.data.content || pinRes.data.id || pinRes.data.message)) {
+				pinnedMsg = pinRes.data.message ?? pinRes.data;
 			}
-			await scrollToBottom();
 		} finally {
 			loadingMessages = false;
+			await scrollToBottom();
+		}
+	}
+
+	function insertMention(member: any) {
+		const handle = member.username || String(member.name || member.first_name || 'user').replace(/\s+/g, '');
+		draft = draft.replace(/(^|\s)@[a-zA-Z0-9._-]*$/, `$1@${handle} `);
+	}
+
+	function applySlashCommand(cmd: SlashCmd) {
+		if (cmd.name === 'poll') {
+			draft = '';
+			pollModalOpen = true;
+		} else if (cmd.name === 'code') {
+			draft = '```python\n# Write your code here\n```';
+		} else if (cmd.name === 'ai') {
+			draft = '/ai ';
+		} else if (cmd.name === 'help') {
+			draft = '';
+			void executeSlashCommand('/help');
+		} else if (cmd.name === 'duo') {
+			draft = '';
+			void executeSlashCommand('/duo');
+		} else if (cmd.name === 'duel') {
+			draft = '';
+			void executeSlashCommand('/duel');
+		}
+	}
+
+	async function executeSlashCommand(rawText: string): Promise<boolean> {
+		const trimmed = rawText.trim();
+		if (!trimmed.startsWith('/')) return false;
+		const spaceIdx = trimmed.indexOf(' ');
+		const cmd = (spaceIdx === -1 ? trimmed.slice(1) : trimmed.slice(1, spaceIdx)).toLowerCase();
+		const arg = spaceIdx === -1 ? '' : trimmed.slice(spaceIdx + 1).trim();
+
+		if (cmd === 'poll') {
+			pollModalOpen = true;
+			return true;
+		}
+
+		if (cmd === 'code') {
+			draft = arg ? `\`\`\`\n${arg}\n\`\`\`` : '```python\n# Write your code here\n```';
+			return true;
+		}
+
+		if (cmd === 'help') {
+			messages = [
+				...messages,
+				{
+					id: `sys_help_${Date.now()}`,
+					type: 'system',
+					content: 'Commands: /ai <question> · /poll · /code · /duo · /duel · /help — Formatting: **bold**, *italic*, `code`, @mention',
+					created_at: new Date().toISOString()
+				}
+			];
+			await scrollToBottom();
+			return true;
+		}
+
+		if (cmd === 'ai') {
+			if (!arg) {
+				notificationStore.showToast('Usage: /ai <your question>', 'info');
+				return true;
+			}
+			if (!activeChannelId) return true;
+			// Post user's prompt first
+			await postMessageRaw(`/ai ${arg}`, 'text');
+			sending = true;
+			try {
+				const aiRes = await ask_ai_tutor_api(
+					undefined,
+					arg,
+					activeChannel?.name || 'Nu Chat',
+					'Chat Discussion',
+					'Peer Q&A',
+					'',
+					[],
+					false,
+					null
+				);
+				if (aiRes.ok && aiRes.data) {
+					const answer = aiRes.data.answer || aiRes.data.response || aiRes.data.reply || 'No response from Nu Study AI.';
+					messages = [
+						...messages,
+						{
+							id: `ai_${Date.now()}`,
+							type: 'ai_response',
+							content: answer,
+							sender: { id: 'ai_assistant', name: 'Nu Study AI' },
+							created_at: new Date().toISOString()
+						}
+					];
+					await scrollToBottom();
+				} else {
+					notificationStore.showToast(aiRes.data?.detail || aiRes.data?.error || 'Nu Study AI unavailable.', 'error');
+				}
+			} finally {
+				sending = false;
+			}
+			return true;
+		}
+
+		if (cmd === 'duo' || cmd === 'duel') {
+			let targetUid: string | null = null;
+			let targetName = 'Peer';
+			if (isDirectChannel(activeChannel) && activeChannel?.other_user_id) {
+				targetUid = String(activeChannel.other_user_id);
+				targetName = activeChannel.name || 'Peer';
+			} else if (arg) {
+				const clean = arg.replace(/^@/, '').toLowerCase();
+				const found = activeChannelMembers.find((m) => {
+					const u = String(m.username ?? '').toLowerCase();
+					const n = String(m.name ?? m.full_name ?? m.first_name ?? '').toLowerCase();
+					return u === clean || n.includes(clean);
+				});
+				if (found) {
+					targetUid = String(found.id ?? found.user_id);
+					targetName = found.name || found.username || 'Peer';
+				}
+			}
+
+			if (!targetUid) {
+				notificationStore.showToast(`In groups, specify a member: /${cmd} @username`, 'info');
+				return true;
+			}
+
+			if (cmd === 'duo') {
+				const res = await invite_study_partner(undefined, targetUid);
+				if (res.ok && !res.data?.error) {
+					notificationStore.showToast(`Duo Buddy invite sent to ${targetName}!`, 'success');
+				} else {
+					notificationStore.showToast(res.data?.error || res.data?.detail || 'Could not send duo invite.', 'error');
+				}
+				return true;
+			}
+
+			// /duel: check active partnership first
+			const pRes = await get_active_partnership();
+			const plist = Array.isArray(pRes.data?.partnerships)
+				? pRes.data.partnerships
+				: pRes.data?.partnership
+					? [pRes.data.partnership]
+					: [];
+			const matched = plist.find((p: any) => String(p?.partner?.id ?? '').toLowerCase() === targetUid!.toLowerCase());
+			if (matched) {
+				notificationStore.showToast(`You are Study Duos with ${targetName}! Launch duels in Self-Study → Duo Partners.`, 'success');
+			} else {
+				const invRes = await invite_study_partner(undefined, targetUid);
+				if (invRes.ok && !invRes.data?.error) {
+					notificationStore.showToast(`Sent Duo Buddy request to ${targetName} so you can duel!`, 'success');
+				} else {
+					notificationStore.showToast(invRes.data?.error || 'Could not initiate duel.', 'info');
+				}
+			}
+			return true;
+		}
+
+		notificationStore.showToast(`Unknown command /${cmd}. Type /help to see commands.`, 'warning');
+		return true;
+	}
+
+	async function postMessageRaw(content: string, msgType = 'text', metadataPayload: Record<string, any> | null = null) {
+		if (!activeChannelId) return;
+		const cid = activeChannelId;
+		const meta: Record<string, any> = { ...(metadataPayload ?? {}) };
+		if (replyTarget) {
+			meta.reply_to = replyTarget;
+		}
+		const finalMeta = Object.keys(meta).length > 0 ? meta : null;
+		const tempId = `client_${Date.now()}`;
+		const optimistic = {
+			id: tempId,
+			content,
+			type: msgType,
+			status: 'pending',
+			sender: {
+				id: authSession.user?.id,
+				name: authSession.user?.first_name || 'You',
+				profile_picture_url: authSession.user?.profile_picture_url
+			},
+			metadata_payload: finalMeta,
+			created_at: new Date().toISOString()
+		};
+		messages = [...messages, optimistic];
+		replyTarget = null;
+		await scrollToBottom();
+
+		// Send via REST (authoritative persistence)
+		const res = await send_channel_message_api(undefined, cid, content, msgType, finalMeta, {
+			json: { content, type: msgType, metadata_payload: finalMeta }
+		});
+		if (res.ok && res.data) {
+			const saved = res.data.message ?? res.data;
+			messages = messages.map((m) => (m.id === tempId ? { ...saved, status: saved.status ?? 'delivered' } : m));
+			channels = channels.map((c) =>
+				getChannelId(c) === cid ? { ...c, last_msg: content, time: new Date().toISOString() } : c
+			);
+		} else {
+			messages = messages.map((m) => (m.id === tempId ? { ...m, status: 'failed' } : m));
+			notificationStore.showToast(res.data?.detail || 'Message failed to send.', 'error');
 		}
 	}
 
 	async function handleSend() {
-		const text = messageInput.trim();
+		const text = draft.trim();
 		if (!text || !activeChannelId || sending) return;
-		messageInput = '';
+		if (text.startsWith('/')) {
+			draft = '';
+			await executeSlashCommand(text);
+			return;
+		}
 		sending = true;
+		draft = '';
 		try {
-			if (ws && ws.readyState === WebSocket.OPEN) {
-				ws.send(JSON.stringify({ channel_id: activeChannelId, content: text, type: 'text' }));
-			} else {
-				const res = await send_channel_message_api(undefined, activeChannelId, text, 'text', {}, {
-					json: { content: text, type: 'text', metadata_payload: {} }
-				});
-				if (res.ok && res.data) {
-					messages = [...messages, res.data];
-					await scrollToBottom();
-				} else {
-					notificationStore.showToast('Failed to send message.', 'error');
-				}
-			}
+			await postMessageRaw(text, 'text');
 		} finally {
 			sending = false;
 		}
 	}
 
-	async function handleMediaUpload(e: Event) {
+	async function handleImagePicked(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
+		input.value = '';
 		if (!file || !activeChannelId) return;
 		uploadingMedia = true;
+		actionsSheetOpen = false;
 		try {
 			const fd = new FormData();
-			fd.append('channel_id', activeChannelId);
 			fd.append('file', file, file.name);
-			const res = await nuRequest('/chat/upload_media', {
-				method: 'POST',
-				formData: fd,
-				timeoutMs: 60000
-			});
-			if (res.ok && (res.data?.url || res.data?.media_url)) {
-				const mediaUrl = res.data.url || res.data.media_url;
-				const msgType = file.type.startsWith('audio/') ? 'audio' : 'image';
-				const metaPayload = { filename: file.name, mime_type: file.type };
-				await send_channel_message_api(undefined, activeChannelId, mediaUrl, msgType, metaPayload, {
-					json: { content: mediaUrl, type: msgType, metadata_payload: metaPayload }
-				});
-				await selectChannel(activeChannelId);
+			fd.append('channel_id', activeChannelId);
+			const res = await nuRequest<any>('/chat/upload_media', { method: 'POST', formData: fd, timeoutMs: 45000 });
+			const url = res.data?.url || res.data?.media_url;
+			if (res.ok && url) {
+				await postMessageRaw('Shared an image', 'image', { media_url: url, media_type: 'image' });
+				notificationStore.showToast('Image sent!', 'success');
 			} else {
-				notificationStore.showToast(res.data?.detail || 'Media upload failed.', 'error');
+				notificationStore.showToast(res.data?.detail || res.data?.error || 'Image upload failed.', 'error');
 			}
 		} finally {
 			uploadingMedia = false;
-			input.value = '';
+		}
+	}
+
+	async function handleCreatePoll() {
+		const q = pollQuestion.trim();
+		const opts = pollOptions.map((o) => o.trim()).filter(Boolean);
+		if (!q || opts.length < 2 || !activeChannelId || creatingPoll) {
+			notificationStore.showToast('Enter a question and at least 2 options.', 'warning');
+			return;
+		}
+		creatingPoll = true;
+		try {
+			await postMessageRaw(q, 'poll', {
+				question: q,
+				options: opts,
+				is_multi_select: pollMultiSelect,
+				votes: {}
+			});
+			pollModalOpen = false;
+			pollQuestion = '';
+			pollOptions = ['', ''];
+			pollMultiSelect = false;
+		} finally {
+			creatingPoll = false;
+		}
+	}
+
+	async function handleVotePoll(msg: any, optionLabel: string) {
+		if (!activeChannelId || !msg?.id) return;
+		const res = await vote_poll_message_api(undefined, activeChannelId, String(msg.id), optionLabel);
+		if (res.ok && res.data) {
+			const updated = res.data.message ?? res.data;
+			if (updated?.metadata_payload || updated?.metadata) {
+				messages = messages.map((m) => (m.id === msg.id ? { ...m, ...updated } : m));
+			} else {
+				// Refresh messages to pick up updated vote tallies
+				const mRes = await get_channel_messages(undefined, activeChannelId, 60, 0);
+				if (mRes.ok) {
+					const d = mRes.data;
+					messages = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : messages;
+				}
+			}
+		} else {
+			notificationStore.showToast('Could not cast vote.', 'error');
+		}
+	}
+
+	function handleToggleReaction(msgId: string, emoji: string) {
+		activeMsgMenuId = null;
+		messages = messages.map((m) => {
+			if (String(m.id) !== msgId) return m;
+			const meta = { ...parseMeta(m) };
+			const reactions = { ...(meta.reactions ?? {}) };
+			const voters = Array.isArray(reactions[emoji]) ? [...reactions[emoji]].map((u: any) => String(u).toLowerCase()) : [];
+			const idx = voters.indexOf(myId);
+			if (idx >= 0) voters.splice(idx, 1);
+			else voters.push(myId);
+			if (voters.length > 0) reactions[emoji] = voters;
+			else delete reactions[emoji];
+			meta.reactions = reactions;
+			return { ...m, metadata_payload: meta };
+		});
+		if (ws && ws.readyState === WebSocket.OPEN && activeChannelId) {
+			try {
+				ws.send(JSON.stringify({ channel_id: activeChannelId, content: emoji, type: 'reaction', target_message_id: msgId }));
+			} catch {
+				// best-effort WS sync
+			}
 		}
 	}
 
 	async function handleDeleteMessage(msgId: string) {
+		activeMsgMenuId = null;
 		if (!activeChannelId) return;
 		const res = await delete_channel_message_api(undefined, activeChannelId, msgId);
 		if (res.ok) {
-			messages = messages.filter((m) => String(m.id) !== String(msgId));
+			messages = messages.map((m) => (String(m.id) === msgId ? { ...m, is_deleted: true, content: '' } : m));
+			notificationStore.showToast('Message deleted.', 'info');
+		} else {
+			notificationStore.showToast(res.data?.detail || 'Could not delete message.', 'error');
 		}
 	}
 
-	async function handleVotePoll(msgId: string, opt: string) {
-		if (!activeChannelId) return;
-		const res = await vote_poll_message_api(undefined, activeChannelId, msgId, opt);
-		if (res.ok) await selectChannel(activeChannelId);
-	}
-
-	async function openNewChatModal() {
-		newChatOpen = true;
-		if (directoryUsers.length === 0) {
-			const res = await get_all_users();
-			if (res.ok) {
-				directoryUsers = Array.isArray(res.data)
-					? res.data
-					: Array.isArray(res.data?.users)
-						? res.data.users
-						: [];
-			}
-		}
-	}
-
-	async function handleStartDm(targetUserId: string) {
+	async function handleStartDm(targetUid: string) {
+		if (!targetUid || creatingChat) return;
 		creatingChat = true;
 		try {
-			const res = await start_direct_message(undefined, targetUserId);
-			const newCid = res.data?.channel_id ?? res.data?.id;
-			if (res.ok && newCid) {
-				newChatOpen = false;
-				await loadChannels();
-				await selectChannel(String(newCid));
+			const res = await start_direct_message(undefined, targetUid);
+			if (res.ok && res.data) {
+				const cid = String(res.data.channel_id ?? res.data.id ?? '');
+				newChatModalOpen = false;
+				await loadChannels(cid || null);
+				if (cid) await selectChannel(cid);
 			} else {
-				notificationStore.showToast(res.data?.detail || 'Could not start DM.', 'error');
+				notificationStore.showToast(res.data?.detail || 'Could not start direct message.', 'error');
 			}
 		} finally {
 			creatingChat = false;
@@ -366,49 +762,147 @@
 	}
 
 	async function handleCreateGroup() {
-		if (!groupName.trim() || creatingChat) return;
+		const name = newGroupName.trim();
+		if (!name || creatingChat) {
+			notificationStore.showToast('Enter a group name.', 'warning');
+			return;
+		}
 		creatingChat = true;
 		try {
-			const res = await create_group_channel(
-				undefined,
-				groupName.trim(),
-				'custom',
-				undefined,
-				false,
-				selectedGroupMemberIds,
-				{
-					json: {
-						name: groupName.trim(),
-						channel_type: 'custom',
-						is_announcement: false,
-						member_ids: selectedGroupMemberIds
-					}
+			// Exact 1:1 payload from NU-Front/src/requests/chats.py:140
+			const res = await nuRequest<any>('/chat/channels', {
+				method: 'POST',
+				json: {
+					name,
+					type: 'custom_group',
+					org_id: null,
+					is_announcement_only: false,
+					member_ids: selectedGroupMemberIds
 				}
-			);
-			const newCid = res.data?.channel_id ?? res.data?.id;
-			if (res.ok && newCid) {
-				groupName = '';
+			});
+			if (res.ok && res.data) {
+				const cid = String(res.data.channel_id ?? res.data.id ?? '');
+				newGroupName = '';
 				selectedGroupMemberIds = [];
-				newChatOpen = false;
-				await loadChannels();
-				await selectChannel(String(newCid));
+				newChatModalOpen = false;
+				notificationStore.showToast(`Group "${name}" created!`, 'success');
+				await loadChannels(cid || null);
+				if (cid) await selectChannel(cid);
 			} else {
-				notificationStore.showToast(res.data?.detail || 'Could not create group.', 'error');
+				notificationStore.showToast(res.data?.detail || 'Failed to create group.', 'error');
 			}
 		} finally {
 			creatingChat = false;
 		}
 	}
 
+	async function handleAddMembers() {
+		if (!activeChannelId || addSelectedIds.length === 0 || addingMembers) return;
+		addingMembers = true;
+		try {
+			const res = await add_group_members(undefined, activeChannelId, addSelectedIds);
+			if (res.ok) {
+				notificationStore.showToast(`Added ${addSelectedIds.length} member(s)!`, 'success');
+				addSelectedIds = [];
+				addMembersMode = false;
+				const memRes = await get_group_members(undefined, activeChannelId);
+				if (memRes.ok) {
+					const md = memRes.data;
+					activeChannelMembers = Array.isArray(md) ? md : Array.isArray(md?.members) ? md.members : activeChannelMembers;
+				}
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not add members.', 'error');
+			}
+		} finally {
+			addingMembers = false;
+		}
+	}
+
+	async function handleLeaveOrDeleteChannel() {
+		if (!activeChannelId || !activeChannel || leavingChannel) return;
+		leavingChannel = true;
+		const cid = activeChannelId;
+		const isDm = isDirectChannel(activeChannel);
+		try {
+			const res = isDm
+				? await delete_chat_channel(undefined, cid)
+				: await leave_group_channel(undefined, cid);
+			if (res.ok && !res.data?.error) {
+				channels = channels.filter((c) => getChannelId(c) !== cid);
+				activeChannelId = null;
+				messages = [];
+				confirmLeaveOpen = false;
+				membersModalOpen = false;
+				notificationStore.showToast(isDm ? 'Conversation deleted.' : 'You left the group.', 'info');
+			} else {
+				const msg = res.data?.detail || res.data?.error || (isDm ? 'Could not delete chat.' : 'Cannot leave this group.');
+				notificationStore.showToast(msg, 'error');
+				confirmLeaveOpen = false;
+			}
+		} finally {
+			leavingChannel = false;
+		}
+	}
+
+	function connectWs() {
+		const token = authSession.accessToken;
+		if (!token || typeof WebSocket === 'undefined') return;
+		try {
+			ws = new WebSocket(`wss://api.nu-age.name.ng/chat/ws?token=${encodeURIComponent(token)}`);
+			ws.onopen = () => (wsConnected = true);
+			ws.onclose = () => (wsConnected = false);
+			ws.onmessage = (ev) => {
+				try {
+					const data = JSON.parse(ev.data);
+					const cid = String(data.channel_id ?? '');
+					if (!cid) return;
+					if (data.type === 'reaction' && data.target_message_id && cid === activeChannelId) {
+						if (data.reactions) {
+							messages = messages.map((m) =>
+								String(m.id) === String(data.target_message_id)
+									? { ...m, metadata_payload: { ...parseMeta(m), reactions: data.reactions } }
+									: m
+							);
+						}
+						return;
+					}
+					if (cid === activeChannelId && data.id) {
+						if (!messages.some((m) => String(m.id) === String(data.id))) {
+							messages = [...messages, data];
+							void scrollToBottom();
+						}
+					} else if (data.content) {
+						channels = channels.map((c) =>
+							getChannelId(c) === cid
+								? { ...c, last_msg: data.content, time: data.created_at || new Date().toISOString(), unread: (c.unread ?? 0) + 1 }
+								: c
+						);
+					}
+				} catch {
+					// ignore non-JSON frames
+				}
+			};
+		} catch {
+			// WS optional fallback
+		}
+	}
+
+	function openNewChat(mode: 'dm' | 'group') {
+		newChatMode = mode;
+		newChatModalOpen = true;
+		void ensureUsersLoaded();
+	}
+
 	onMount(() => {
 		void loadChannels();
-		connectWebSocket();
+		connectWs();
 	});
 
 	onDestroy(() => {
-		destroyed = true;
-		if (reconnectTimer) clearTimeout(reconnectTimer);
-		ws?.close();
+		if (ws) {
+			ws.close();
+			ws = null;
+		}
 	});
 </script>
 
@@ -416,91 +910,148 @@
 	<title>Nu Chat — Nu Age</title>
 </svelte:head>
 
-<div class="mx-auto flex h-[calc(100dvh-88px)] w-full max-w-6xl overflow-hidden md:p-4">
-	<div class="flex min-h-0 flex-1 overflow-hidden border-[var(--nu-outline)] bg-[var(--nu-card)] md:rounded-2xl md:border md:shadow-sm">
-		<!-- Left Channel Sidebar -->
+<div class="mx-auto flex h-[calc(100dvh-82px)] w-full max-w-6xl overflow-hidden md:p-4">
+	<div class="flex h-full w-full overflow-hidden border-[var(--nu-outline)] bg-[var(--nu-card)] md:rounded-2xl md:border md:shadow-sm">
+		<!-- ═══════════════ LEFT SIDEBAR: CHANNEL LIST ═══════════════ -->
 		<aside
-			class="{activeChannelId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col border-r border-[var(--nu-outline)] md:w-[300px]"
+			class="flex h-full w-full flex-col border-r border-[var(--nu-outline)] md:w-80 lg:w-[340px] {activeChannelId
+				? 'hidden md:flex'
+				: 'flex'}"
 		>
-			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-3.5 py-3">
-				<div class="flex items-center gap-2">
-					<h1 class="nu-heading text-[17px] font-extrabold">Nu Chat</h1>
-					<span
-						title={wsConnected ? 'Live WebSocket connected' : 'Reconnecting...'}
-						class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold {wsConnected
-							? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-							: 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}"
-					>
+			<div class="space-y-2.5 border-b border-[var(--nu-outline)] p-3.5">
+				<div class="flex items-center justify-between">
+					<div class="flex items-center gap-2">
+						<h1 class="nu-heading text-[18px] font-extrabold">Nu Chat</h1>
 						{#if wsConnected}
-							<Wifi size={10} /> Live
-						{:else}
-							<WifiOff size={10} /> Sync
+							<span class="h-2 w-2 rounded-full bg-emerald-500" title="Live connected"></span>
 						{/if}
-					</span>
+					</div>
+					<div class="flex items-center gap-1.5">
+						<button
+							type="button"
+							onclick={() => openNewChat('dm')}
+							title="New Direct Message"
+							class="nu-tactile flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] text-[var(--nu-primary)]"
+						>
+							<MessageSquarePlus size={16} />
+						</button>
+						<button
+							type="button"
+							onclick={() => openNewChat('group')}
+							title="New Group Chat"
+							class="nu-tactile flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-[var(--nu-primary)] text-[var(--nu-on-primary)]"
+						>
+							<Plus size={16} />
+						</button>
+					</div>
 				</div>
-				<button
-					type="button"
-					onclick={openNewChatModal}
-					aria-label="New chat or group"
-					class="nu-btn-primary nu-tactile h-8 w-8 rounded-lg p-0"
-				>
-					<Plus size={15} />
-				</button>
-			</div>
 
-			<div class="border-b border-[var(--nu-outline)] p-2.5">
 				<div class="relative">
-					<Search size={13} class="pointer-events-none absolute top-2.5 left-3 text-[var(--nu-muted)]" />
+					<Search size={14} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--nu-muted)]" />
 					<input
-						type="search"
-						bind:value={channelSearch}
-						placeholder="Search channels & DMs..."
-						class="nu-input h-8.5 pl-8 text-[12px]"
+						type="text"
+						bind:value={searchQuery}
+						placeholder="Search conversations…"
+						class="nu-input h-9 w-full rounded-xl pl-8.5 pr-3 text-[12.5px]"
 					/>
 				</div>
+
+				<div class="flex items-center gap-1.5">
+					{#each [
+						{ key: 'all', label: 'All' },
+						{ key: 'direct', label: 'Direct' },
+						{ key: 'group', label: 'Groups' }
+					] as f}
+						<button
+							type="button"
+							onclick={() => (channelFilter = f.key as any)}
+							class="rounded-full px-3 py-1 text-[11px] font-bold transition-all {channelFilter === f.key
+								? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+								: 'bg-[var(--nu-surface-variant)] text-[var(--nu-muted)]'}"
+						>
+							{f.label}
+						</button>
+					{/each}
+				</div>
 			</div>
 
-			<div class="flex-1 overflow-y-auto divide-y divide-[var(--nu-outline)]/60">
+			<div class="flex-1 overflow-y-auto p-2 space-y-0.5">
 				{#if loadingChannels}
-					<div class="space-y-2 p-3">
-						<div class="nu-shimmer h-12 rounded-xl"></div>
-						<div class="nu-shimmer h-12 rounded-xl"></div>
-						<div class="nu-shimmer h-12 rounded-xl"></div>
-					</div>
+					{#each Array(6) as _}
+						<div class="flex items-center gap-3 p-2.5">
+							<div class="nu-shimmer h-11 w-11 shrink-0 rounded-full"></div>
+							<div class="flex-1 space-y-1.5">
+								<div class="nu-shimmer h-3.5 w-32 rounded"></div>
+								<div class="nu-shimmer h-2.5 w-44 rounded"></div>
+							</div>
+						</div>
+					{/each}
 				{:else if filteredChannels.length === 0}
-					<div class="p-6 text-center text-[12.5px] text-[var(--nu-muted)]">
-						No channels yet. Start a DM or group chat!
+					<div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+						<div class="text-[13.5px] font-bold">{searchQuery ? 'No chats found' : 'No chats yet'}</div>
+						<p class="text-[12px] text-[var(--nu-muted)]">
+							{searchQuery ? `No conversations match "${searchQuery}".` : 'Start a direct message or group chat with your classmates.'}
+						</p>
+						<button type="button" onclick={() => openNewChat('dm')} class="nu-btn-primary mt-1 h-9 rounded-full px-4 text-[12px]">
+							<MessageSquarePlus size={14} /> Start a Chat
+						</button>
 					</div>
 				{:else}
 					{#each filteredChannels as ch (getChannelId(ch))}
 						{@const cid = getChannelId(ch)}
-						{@const isSel = cid === String(activeChannelId)}
-						{@const title = getChannelDisplayName(ch)}
-						{@const isDirect = ch.channel_type === 'direct' || ch.channel_type === 'dm'}
+						{@const active = activeChannelId === cid}
+						{@const pic = getChannelAvatar(ch)}
+						{@const col = avatarColors(ch.name || 'Chat')}
+						{@const unread = Number(ch.unread ?? 0)}
+						{@const hasMention = Boolean(ch.has_unread_mention)}
+						{@const isHl = unread > 0 || hasMention}
 						<button
 							type="button"
 							onclick={() => selectChannel(cid)}
-							class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors {isSel
+							class="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors {active
 								? 'bg-[var(--nu-primary)]/12'
-								: 'hover:bg-[var(--nu-surface-container)]/50'}"
+								: 'hover:bg-[var(--nu-surface-variant)]'}"
 						>
-							<div
-								class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold {isSel
-									? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
-									: 'bg-[var(--nu-surface-container)] text-[var(--nu-on-surface)]'}"
-							>
-								{#if isDirect}
-									<UserIcon size={15} />
+							<div class="relative shrink-0">
+								{#if pic}
+									<img src={pic} alt={ch.name || 'Chat'} class="h-11 w-11 rounded-full object-cover" />
 								{:else}
-									<Hash size={15} />
+									<div
+										class="flex h-11 w-11 items-center justify-center rounded-full text-[13px] font-extrabold"
+										style="background:{col.bg}; color:{col.fg};"
+									>
+										{#if isDirectChannel(ch)}
+											{initialsOf(ch.name || 'U')}
+										{:else}
+											<Users size={18} />
+										{/if}
+									</div>
+								{/if}
+								{#if ch.is_online}
+									<span class="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-[var(--nu-card)] bg-emerald-500"></span>
 								{/if}
 							</div>
+
 							<div class="min-w-0 flex-1">
-								<div class="truncate text-[13px] font-bold {isSel ? 'text-[var(--nu-primary)]' : ''}">
-									{title}
+								<div class="flex items-center justify-between gap-2">
+									<span class="truncate text-[13.5px] {isHl ? 'font-extrabold' : 'font-semibold'} text-[var(--nu-on-surface)]">
+										{ch.name || 'Conversation'}
+									</span>
+									<span class="shrink-0 text-[10.5px] {isHl ? 'font-bold text-[var(--nu-primary)]' : 'text-[var(--nu-muted)]'}">
+										{formatTime(ch.time || ch.last_message_at || ch.updated_at)}
+									</span>
 								</div>
-								<div class="truncate text-[11px] text-[var(--nu-muted)]">
-									{getLastMessagePreview(ch)}
+								<div class="mt-0.5 flex items-center justify-between gap-2">
+									<span class="truncate text-[12px] text-[var(--nu-muted)]">
+										{getLastMsgPreview(ch)}
+									</span>
+									{#if hasMention}
+										<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)] text-[11px] font-extrabold text-white">@</span>
+									{:else if unread > 0}
+										<span class="shrink-0 rounded-full bg-[var(--nu-primary)] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+											{unread > 99 ? '99+' : unread}
+										</span>
+									{/if}
 								</div>
 							</div>
 						</button>
@@ -509,320 +1060,857 @@
 			</div>
 		</aside>
 
-		<!-- Right Active Chat Stage -->
-		<section class="{activeChannelId ? 'flex' : 'hidden md:flex'} min-w-0 flex-1 flex-col bg-[var(--nu-surface)]">
+		<!-- ═══════════════ RIGHT PANEL: ACTIVE CHAT ROOM ═══════════════ -->
+		<section class="flex h-full flex-1 flex-col bg-[var(--nu-surface)] {activeChannelId ? 'flex' : 'hidden md:flex'}">
 			{#if !activeChannel}
-				<div class="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-					<MessageSquare size={36} class="text-[var(--nu-muted)] opacity-45" />
-					<div class="text-[15px] font-extrabold">Select a conversation</div>
-					<p class="max-w-xs text-[12px] text-[var(--nu-muted)]">
-						Chat live with classmates in course channels, study groups, or 1-on-1 DMs.
+				<div class="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+					<div class="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nu-primary)]/10 text-[var(--nu-primary)]">
+						<MessageSquarePlus size={30} />
+					</div>
+					<h2 class="nu-heading text-[18px] font-extrabold">Nu Chat</h2>
+					<p class="max-w-xs text-[12.5px] text-[var(--nu-muted)]">
+						Select a conversation or start a new DM or group chat. Use <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">/ai</code>, <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">/poll</code>, or <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">@mention</code> in any room.
 					</p>
+					<div class="flex gap-2">
+						<button type="button" onclick={() => openNewChat('dm')} class="nu-btn-outline h-9 px-4 text-[12px]">New DM</button>
+						<button type="button" onclick={() => openNewChat('group')} class="nu-btn-primary h-9 px-4 text-[12px]">New Group</button>
+					</div>
 				</div>
 			{:else}
+				{@const chPic = getChannelAvatar(activeChannel)}
+				{@const chCol = avatarColors(activeChannel.name || 'Chat')}
+				{@const isDm = isDirectChannel(activeChannel)}
+
 				<!-- Room Header -->
-				<div class="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[var(--nu-outline)] bg-[var(--nu-card)] px-3.5">
-					<div class="flex min-w-0 items-center gap-2">
-						<button
-							type="button"
-							onclick={() => (activeChannelId = null)}
-							aria-label="Back to channels"
-							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--nu-muted)] md:hidden"
-						>
-							<ArrowLeft size={17} />
-						</button>
-						<div class="min-w-0">
-							<div class="truncate text-[14px] font-extrabold">{getChannelDisplayName(activeChannel)}</div>
-							<div class="text-[10.5px] text-[var(--nu-muted)]">
-								{activeChannelMembers.length} {activeChannelMembers.length === 1 ? 'member' : 'members'}
-							</div>
-						</div>
-					</div>
-					<div class="flex shrink-0 items-center gap-1.5">
-						<button
-							type="button"
-							onclick={() => (membersDrawerOpen = !membersDrawerOpen)}
-							class="nu-btn-outline h-8 px-2.5 text-[11.5px]"
-						>
-							<Users size={13} /> Members
-						</button>
-						{#if activeChannel.channel_type !== 'direct' && activeChannel.channel_type !== 'dm'}
+				<header class="border-b border-[var(--nu-outline)] bg-[var(--nu-card)]">
+					<div class="flex h-[58px] items-center justify-between gap-2 px-3">
+						<div class="flex min-w-0 flex-1 items-center gap-2.5">
 							<button
 								type="button"
-								onclick={async () => {
-									await leave_group_channel(undefined, getChannelId(activeChannel));
-									activeChannelId = null;
-									await loadChannels();
-								}}
-								aria-label="Leave channel"
-								class="nu-btn-outline h-8 px-2 text-red-500"
+								onclick={() => (activeChannelId = null)}
+								aria-label="Back to chats"
+								class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--nu-surface-variant)] md:hidden"
 							>
-								<LogOut size={13} />
+								<ArrowLeft size={17} />
 							</button>
-						{/if}
-					</div>
-				</div>
 
-				<!-- Pinned Banner -->
-				{#if pinnedMessage}
-					<div class="flex items-center gap-2 border-b border-[var(--nu-outline)] bg-[var(--nu-primary)]/8 px-4 py-1.5 text-[11.5px]">
-						<Pin size={12} class="shrink-0 text-[var(--nu-primary)]" />
-						<span class="truncate font-semibold">{pinnedMessage.content}</span>
-					</div>
-				{/if}
-
-				<!-- Members Drawer Strip -->
-				{#if membersDrawerOpen}
-					<div class="flex flex-wrap gap-1.5 border-b border-[var(--nu-outline)] bg-[var(--nu-card)] px-4 py-2.5">
-						{#each activeChannelMembers as m}
-							<span class="inline-flex items-center gap-1 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2.5 py-0.5 text-[11px] font-semibold">
-								{m.first_name || m.username || 'Member'}
-							</span>
-						{/each}
-					</div>
-				{/if}
-
-				<!-- Messages Feed -->
-				<div bind:this={msgScrollEl} class="flex-1 space-y-2.5 overflow-y-auto p-3.5">
-					{#if loadingMessages}
-						<div class="space-y-2">
-							<div class="nu-shimmer h-12 w-2/3 rounded-2xl"></div>
-							<div class="nu-shimmer ml-auto h-12 w-1/2 rounded-2xl"></div>
+							{#if isDm && activeChannel.other_user_id}
+								<a href="/member/{activeChannel.other_user_id}" class="flex min-w-0 items-center gap-2.5 no-underline">
+									<div class="relative shrink-0">
+										{#if chPic}
+											<img src={chPic} alt={activeChannel.name} class="h-10 w-10 rounded-full object-cover" />
+										{:else}
+											<div class="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-extrabold" style="background:{chCol.bg}; color:{chCol.fg};">
+												{initialsOf(activeChannel.name || 'U')}
+											</div>
+										{/if}
+										{#if activeChannel.is_online}
+											<span class="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--nu-card)] bg-emerald-500"></span>
+										{/if}
+									</div>
+									<div class="min-w-0">
+										<div class="truncate text-[14.5px] font-bold text-[var(--nu-on-surface)]">{activeChannel.name || 'Direct Message'}</div>
+										<div class="text-[11px] text-[var(--nu-muted)]">{activeChannel.is_online ? 'Online' : 'Direct Message'}</div>
+									</div>
+								</a>
+							{:else}
+								<button
+									type="button"
+									onclick={() => (membersModalOpen = true)}
+									class="flex min-w-0 items-center gap-2.5 text-left"
+								>
+									{#if chPic}
+										<img src={chPic} alt={activeChannel.name} class="h-10 w-10 shrink-0 rounded-full object-cover" />
+									{:else}
+										<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style="background:{chCol.bg}; color:{chCol.fg};">
+											<Users size={18} />
+										</div>
+									{/if}
+									<div class="min-w-0">
+										<div class="truncate text-[14.5px] font-bold text-[var(--nu-on-surface)]">{activeChannel.name || 'Group Chat'}</div>
+										<div class="text-[11px] text-[var(--nu-muted)]">
+											{activeChannelMembers.length > 0 ? `${activeChannelMembers.length} members · Tap for info` : 'Group Channel'}
+										</div>
+									</div>
+								</button>
+							{/if}
 						</div>
-					{:else if messages.length === 0}
-						<div class="py-10 text-center text-[12.5px] text-[var(--nu-muted)]">
-							No messages yet. Say hello!
+
+						<div class="relative flex shrink-0 items-center gap-1">
+							<button
+								type="button"
+								onclick={() => {
+									roomSearchOpen = !roomSearchOpen;
+									if (!roomSearchOpen) roomSearchQuery = '';
+								}}
+								title="Search in conversation"
+								class="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+							>
+								<Search size={16} />
+							</button>
+							{#if !isDm}
+								<button
+									type="button"
+									onclick={() => {
+										membersModalOpen = true;
+										addMembersMode = false;
+									}}
+									title="Group Members"
+									class="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+								>
+									<Users size={16} />
+								</button>
+							{/if}
+							<button
+								type="button"
+								onclick={() => (headerMenuOpen = !headerMenuOpen)}
+								aria-label="Chat options"
+								class="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+							>
+								<MoreVertical size={16} />
+							</button>
+
+							{#if headerMenuOpen}
+								<div class="absolute right-0 top-10 z-30 w-44 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-1 shadow-xl">
+									{#if !isDm}
+										<button
+											type="button"
+											onclick={() => {
+												headerMenuOpen = false;
+												membersModalOpen = true;
+												addMembersMode = true;
+												void ensureUsersLoaded();
+											}}
+											class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12px] font-semibold hover:bg-[var(--nu-surface-variant)]"
+										>
+											<UserPlus size={14} /> Add Members
+										</button>
+									{/if}
+									<button
+										type="button"
+										onclick={() => {
+											headerMenuOpen = false;
+											confirmLeaveOpen = true;
+										}}
+										class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12px] font-semibold text-red-500 hover:bg-red-500/10"
+									>
+										{#if isDm}<Trash2 size={14} /> Delete Chat{:else}<LogOut size={14} /> Leave Group{/if}
+									</button>
+								</div>
+							{/if}
+						</div>
+					</div>
+
+					{#if roomSearchOpen}
+						<div class="flex items-center gap-2 border-t border-[var(--nu-outline)] px-3 py-2">
+							<Search size={14} class="text-[var(--nu-muted)]" />
+							<input
+								type="text"
+								bind:value={roomSearchQuery}
+								placeholder="Search messages in this room…"
+								class="flex-1 bg-transparent text-[12.5px] outline-none"
+							/>
+							{#if roomSearchQuery}
+								<span class="text-[11px] font-bold text-[var(--nu-muted)]">{visibleMessages.length} found</span>
+							{/if}
+							<button type="button" onclick={() => { roomSearchOpen = false; roomSearchQuery = ''; }} class="text-[var(--nu-muted)]">
+								<X size={14} />
+							</button>
+						</div>
+					{/if}
+
+					{#if pinnedMsg}
+						<div class="flex items-center justify-between gap-2 border-t border-[var(--nu-outline)] bg-[var(--nu-primary)]/8 px-3 py-1.5 text-[11.5px]">
+							<div class="flex min-w-0 items-center gap-1.5 truncate font-semibold text-[var(--nu-primary)]">
+								<Pin size={12} class="shrink-0" />
+								<span class="truncate">Pinned: {pinnedMsg.content || 'Notice'}</span>
+							</div>
+							<button type="button" onclick={() => (pinnedMsg = null)} class="text-[var(--nu-muted)]">
+								<X size={12} />
+							</button>
+						</div>
+					{/if}
+				</header>
+
+				<!-- Message History -->
+				<div bind:this={msgScrollEl} class="flex-1 space-y-2.5 overflow-y-auto px-3 py-4 sm:px-5">
+					{#if loadingMessages}
+						<div class="flex justify-center py-10">
+							<div class="h-6 w-6 animate-spin rounded-full border-2 border-[var(--nu-primary)] border-t-transparent"></div>
+						</div>
+					{:else if visibleMessages.length === 0}
+						<div class="py-12 text-center text-[12.5px] text-[var(--nu-muted)]">
+							{roomSearchQuery ? 'No matching messages.' : 'No messages yet. Say hello or type /help for commands!'}
 						</div>
 					{:else}
-						{#each messages as msg (msg.id ?? Math.random())}
-							{@const msgType = String(msg.type ?? msg.msg_type ?? 'text').toLowerCase()}
-							{@const senderId = String(msg.sender?.id ?? msg.sender_id ?? msg.user_id ?? '').trim().toLowerCase()}
-							{@const myId = String(authSession.user?.id ?? '').trim().toLowerCase()}
-							{@const isAi = senderId === 'ai_assistant' || msgType === 'ai_response'}
-							{@const isMe = (senderId === myId || Boolean(msg.is_me)) && !isAi}
-							{@const senderName = msg.sender?.name || msg.sender_name || msg.sender?.first_name || msg.username || (isAi ? 'Nu Owl AI' : 'Learner')}
-							{@const isDeleted = Boolean(msg.is_deleted) || String(msg.content || '').trim() === 'This message was deleted'}
+						{#each visibleMessages as msg (msg.id ?? `${msg.created_at}-${msg.content}`)}
+							{@const msgType = String(msg.type ?? 'text').toLowerCase()}
+							{@const meta = parseMeta(msg)}
+							{@const senderObj = msg.sender ?? {}}
+							{@const senderId = String(senderObj.id ?? msg.sender_id ?? '').trim().toLowerCase()}
+							{@const senderName = String(senderObj.name ?? msg.sender_name ?? 'User')}
+							{@const senderPic = validImg(senderObj.profile_picture_url ?? senderObj.avatar_url)}
+							{@const isAi = senderId === 'ai_assistant' || msgType === 'ai_response' || senderName.toLowerCase().includes('nu study ai')}
+							{@const isMe = !isAi && (senderId === myId || Boolean(msg.is_me))}
+							{@const isDeleted = Boolean(msg.is_deleted)}
+							{@const mediaUrl = !isDeleted ? getMsgMediaUrl(msg, meta) : null}
+							{@const reactions = meta.reactions && typeof meta.reactions === 'object' ? Object.entries(meta.reactions).filter(([, v]) => Array.isArray(v) && v.length > 0) : []}
+							{@const replyInfo = meta.reply_to}
+
 							{#if msgType === 'system'}
 								<div class="flex justify-center py-1">
-									<span class="rounded-full bg-[var(--nu-primary)]/10 px-3 py-0.5 text-[11px] font-semibold text-[var(--nu-primary)]">
-										{msg.content}
+									<span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-3 py-1 text-[11px] font-medium text-[var(--nu-muted)]">
+										<Info size={12} /> {msg.content}
 									</span>
 								</div>
 							{:else}
-							<div class="flex {isMe ? 'justify-end' : 'justify-start'}">
-								<div
-									class="group max-w-[78%] rounded-2xl px-3.5 py-2 text-[13px] leading-relaxed shadow-xs sm:max-w-[420px]"
-									style="background: {isMe
-										? 'var(--nu-primary)'
-										: 'var(--nu-card)'}; color: {isMe
-										? 'var(--nu-on-primary)'
-										: 'var(--nu-on-surface)'}; border: {isMe ? 'none' : '1px solid var(--nu-outline)'};"
-								>
+								<div class="group flex items-end gap-2 {isMe ? 'justify-end' : 'justify-start'}">
 									{#if !isMe}
-										<div class="mb-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]">
-											{senderName}
+										<div class="shrink-0">
+											{#if isAi}
+												<div class="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white">
+													<Sparkles size={13} />
+												</div>
+											{:else if senderPic}
+												<img src={senderPic} alt={senderName} class="h-7 w-7 rounded-full object-cover" />
+											{:else}
+												{@const sc = avatarColors(senderName)}
+												<div class="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold" style="background:{sc.bg}; color:{sc.fg};">
+													{initialsOf(senderName)}
+												</div>
+											{/if}
 										</div>
 									{/if}
 
-									{#if isDeleted}
-										<div class="italic opacity-65">This message was deleted</div>
-									{:else if msgType === 'image'}
-										<img src={msg.content} alt="Chat attachment" class="max-h-56 rounded-lg object-contain" />
-									{:else if msgType === 'poll' && Array.isArray((msg.metadata_payload || msg.metadata)?.options)}
-										<div class="space-y-1.5">
-											<div class="font-bold">{msg.content}</div>
-											{#each (msg.metadata_payload || msg.metadata).options as opt}
+									<div class="relative max-w-[82%] sm:max-w-[70%]">
+										<div
+											class="rounded-2xl px-3.5 py-2.5 text-[13.5px] shadow-xs {isMe
+												? 'rounded-br-sm bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+												: 'rounded-bl-sm border border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-on-surface)]'}"
+										>
+											{#if isAi}
+												<div class="mb-1 flex items-center gap-1.5 text-[11px] font-extrabold text-purple-600">
+													<Sparkles size={12} /> Nu Study AI
+													<span class="rounded bg-purple-500/12 px-1.5 py-0.5 text-[8.5px]">ASSISTANT</span>
+												</div>
+											{:else if !isMe && !isDm}
+												<div class="mb-0.5 text-[11px] font-extrabold text-[var(--nu-primary)]">{senderName}</div>
+											{/if}
+
+											{#if replyInfo && !isDeleted}
+												<div class="mb-1.5 rounded-lg border-l-3 px-2.5 py-1 text-[11.5px] {isMe ? 'border-white/70 bg-black/15 text-white/90' : 'border-[var(--nu-primary)] bg-[var(--nu-surface-variant)] text-[var(--nu-muted)]'}">
+													<div class="font-bold">{replyInfo.sender_name || 'Reply'}</div>
+													<div class="truncate">{replyInfo.content || ''}</div>
+												</div>
+											{/if}
+
+											{#if isDeleted}
+												<p class="text-[12.5px] italic opacity-70">This message was deleted</p>
+											{:else if msgType === 'poll'}
+												{@const poll = extractPoll(msg, meta)}
+												<div class="space-y-2 py-0.5">
+													<div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider opacity-80">
+														<BarChart2 size={13} /> Poll {poll.isMulti ? '(Multi-choice)' : ''}
+													</div>
+													<div class="text-[14px] font-bold">{poll.question}</div>
+													<div class="space-y-1.5">
+														{#each poll.options as opt}
+															{@const cnt = poll.counts[opt.toLowerCase()] ?? 0}
+															{@const pct = poll.totalVotes > 0 ? Math.round((cnt / poll.totalVotes) * 100) : 0}
+															{@const myVoteRaw = Object.entries(poll.votes).find(([k]) => k.toLowerCase() === myId)?.[1]}
+															{@const votedMe = Array.isArray(myVoteRaw)
+																? myVoteRaw.some((x: any) => String(x).toLowerCase() === opt.toLowerCase())
+																: String(myVoteRaw ?? '').toLowerCase() === opt.toLowerCase()}
+															<button
+																type="button"
+																onclick={() => handleVotePoll(msg, opt)}
+																class="relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left text-[12.5px] transition-all {isMe
+																	? 'border-white/25 bg-black/15 text-white'
+																	: 'border-[var(--nu-outline)] bg-[var(--nu-surface)] text-[var(--nu-on-surface)]'}"
+															>
+																<div
+																	class="pointer-events-none absolute inset-y-0 left-0 {isMe ? 'bg-white/20' : 'bg-[var(--nu-primary)]/15'}"
+																	style="width:{pct}%"
+																></div>
+																<div class="relative flex items-center justify-between gap-2">
+																	<span class="font-semibold {votedMe ? 'underline' : ''}">{votedMe ? '✓ ' : ''}{opt}</span>
+																	<span class="text-[11px] font-bold opacity-80">{cnt} ({pct}%)</span>
+																</div>
+															</button>
+														{/each}
+													</div>
+													<div class="text-[10.5px] opacity-75">{poll.totalVotes} vote{poll.totalVotes === 1 ? '' : 's'}</div>
+												</div>
+											{:else}
+												{#if mediaUrl}
+													<button
+														type="button"
+														onclick={() => (lightboxUrl = mediaUrl)}
+														class="mb-1.5 block overflow-hidden rounded-xl"
+													>
+														<img src={mediaUrl} alt="Shared media" class="max-h-64 max-w-full rounded-xl object-cover" />
+													</button>
+												{/if}
+												{#if msg.content && !(mediaUrl && (msg.content.toLowerCase() === 'shared an image' || msg.content === mediaUrl))}
+													<div class="nu-prose prose-sm break-words leading-relaxed {isMe ? '[&_a]:text-white [&_code]:bg-black/20 [&_code]:text-white' : ''}">
+														{@html renderMarkdown(String(msg.content))}
+													</div>
+												{/if}
+											{/if}
+
+											<div class="mt-1 flex items-center justify-end gap-1 text-[10px] {isMe ? 'text-white/75' : 'text-[var(--nu-muted)]'}">
+												<span>{formatTime(msg.created_at)}</span>
+												{#if isMe}
+													{#if msg.status === 'pending'}
+														<Clock size={11} />
+													{:else if msg.status === 'sent'}
+														<Check size={12} />
+													{:else if msg.status === 'read'}
+														<CheckCheck size={12} class="text-cyan-200" />
+													{:else}
+														<CheckCheck size={12} />
+													{/if}
+												{/if}
+											</div>
+										</div>
+
+										<!-- Reaction Pills -->
+										{#if reactions.length > 0 && !isDeleted}
+											<div class="mt-1 flex flex-wrap gap-1 {isMe ? 'justify-end' : 'justify-start'}">
+												{#each reactions as [emoji, voters]}
+													{@const vList = voters as any[]}
+													{@const iReacted = vList.some((u) => String(u).toLowerCase() === myId)}
+													<button
+														type="button"
+														onclick={() => handleToggleReaction(String(msg.id), emoji)}
+														class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold {iReacted
+															? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
+															: 'border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-on-surface)]'}"
+													>
+														<span>{emoji}</span>
+														<span>{vList.length}</span>
+													</button>
+												{/each}
+											</div>
+										{/if}
+
+										<!-- Hover / Tap Quick Actions -->
+										{#if !isDeleted && msg.id && !String(msg.id).startsWith('client_')}
+											<div class="mt-0.5 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 {isMe ? 'justify-end' : 'justify-start'}">
 												<button
 													type="button"
-													onclick={() => handleVotePoll(String(msg.id), String(opt))}
-													class="block w-full rounded-lg border border-current/25 px-2.5 py-1 text-left text-[12px] font-semibold"
+													onclick={() => (activeMsgMenuId = activeMsgMenuId === String(msg.id) ? null : String(msg.id))}
+													title="React"
+													class="rounded-md p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
 												>
-													{opt}
+													<Smile size={13} />
 												</button>
-											{/each}
-										</div>
-									{:else}
-										<div class="whitespace-pre-wrap break-words">{msg.content}</div>
-									{/if}
+												<button
+													type="button"
+													onclick={() => (replyTarget = { message_id: String(msg.id), sender_name: senderName, content: String(msg.content || 'Media') })}
+													title="Reply"
+													class="rounded-md p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+												>
+													<Reply size={13} />
+												</button>
+												<button
+													type="button"
+													onclick={() => {
+														navigator.clipboard?.writeText(String(msg.content ?? ''));
+														notificationStore.showToast('Copied!', 'info');
+													}}
+													title="Copy"
+													class="rounded-md p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-variant)]"
+												>
+													<Copy size={13} />
+												</button>
+												{#if isMe}
+													<button
+														type="button"
+														onclick={() => handleDeleteMessage(String(msg.id))}
+														title="Delete"
+														class="rounded-md p-1 text-red-500 hover:bg-red-500/10"
+													>
+														<Trash2 size={13} />
+													</button>
+												{/if}
+											</div>
 
-									<div class="mt-1 flex items-center justify-end gap-2 text-[9.5px] opacity-70">
-										<span>{fmtTime(msg.created_at)}</span>
-										{#if isMe && msg.id && !isDeleted}
-											<button
-												type="button"
-												onclick={() => handleDeleteMessage(String(msg.id))}
-												aria-label="Delete message"
-												class="opacity-0 transition-opacity group-hover:opacity-100"
-											>
-												<Trash2 size={11} />
-											</button>
+											{#if activeMsgMenuId === String(msg.id)}
+												<div class="mt-1 inline-flex items-center gap-1 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-2 py-1 shadow-md">
+													{#each QUICK_EMOJIS as em}
+														<button
+															type="button"
+															onclick={() => handleToggleReaction(String(msg.id), em)}
+															class="rounded-full p-1 text-[15px] transition-transform hover:scale-125"
+														>
+															{em}
+														</button>
+													{/each}
+												</div>
+											{/if}
 										{/if}
 									</div>
 								</div>
-							</div>
 							{/if}
 						{/each}
 					{/if}
 				</div>
 
-				<!-- Channel-Scoped @Mention Suggestions -->
-				{#if mentionSuggestions.length > 0}
-					<div class="flex flex-wrap gap-1.5 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] px-3.5 py-2">
-						{#each mentionSuggestions as mem}
-							<button
-								type="button"
-								onclick={() => insertMention(mem)}
-								class="nu-tactile rounded-full border border-[var(--nu-primary)]/40 bg-[var(--nu-primary)]/10 px-2.5 py-0.5 text-[11.5px] font-bold text-[var(--nu-primary)]"
-							>
-								@{mem.username || mem.first_name}
-							</button>
-						{/each}
-					</div>
-				{/if}
+				<!-- Composer Footer with Slash Commands, @Mentions & Reply Bar -->
+				<div class="relative border-t border-[var(--nu-outline)] bg-[var(--nu-card)] p-2.5">
+					<!-- Slash Command Autocomplete Tray -->
+					{#if slashSuggestions.length > 0}
+						<div class="absolute right-3 bottom-full left-3 z-20 mb-1.5 max-h-64 overflow-y-auto rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-1.5 shadow-xl">
+							<div class="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+								Slash Commands
+							</div>
+							{#each slashSuggestions as cmd}
+								<button
+									type="button"
+									onclick={() => applySlashCommand(cmd)}
+									class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--nu-surface-variant)]"
+								>
+									<div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]">
+										{#if cmd.name === 'ai'}<Sparkles size={14} />
+										{:else if cmd.name === 'poll'}<BarChart2 size={14} />
+										{:else if cmd.name === 'code'}<Code size={14} />
+										{:else if cmd.name === 'duel'}<Zap size={14} />
+										{:else if cmd.name === 'duo'}<Users size={14} />
+										{:else}<HelpCircle size={14} />{/if}
+									</div>
+									<div class="min-w-0 flex-1">
+										<div class="flex items-center gap-2">
+											<span class="text-[12.5px] font-bold">{cmd.syntax}</span>
+											<span class="rounded bg-[var(--nu-primary)]/10 px-1.5 py-0.5 text-[9.5px] font-bold text-[var(--nu-primary)]">{cmd.badge}</span>
+										</div>
+										<div class="truncate text-[11px] text-[var(--nu-muted)]">{cmd.description}</div>
+									</div>
+								</button>
+							{/each}
+						</div>
+					{/if}
 
-				<!-- Message Composer -->
-				<form
-					onsubmit={(e) => {
-						e.preventDefault();
-						void handleSend();
-					}}
-					class="flex items-center gap-2 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] p-2.5"
-				>
-					<label
-						class="nu-tactile flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--nu-outline)] text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]"
-						title="Attach image or audio"
-					>
-						<Paperclip size={15} />
+					<!-- Strict Channel-Scoped @Mention Tray -->
+					{#if mentionSuggestions.length > 0}
+						<div class="absolute right-3 bottom-full left-3 z-20 mb-1.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-1.5 shadow-xl">
+							<div class="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+								Mention Member
+							</div>
+							{#each mentionSuggestions as m}
+								{@const mName = m.name || m.full_name || `${m.first_name ?? ''} ${m.last_name ?? ''}`.trim() || m.username || 'Member'}
+								{@const mPic = validImg(m.profile_picture_url ?? m.avatar_url)}
+								<button
+									type="button"
+									onclick={() => insertMention(m)}
+									class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[var(--nu-surface-variant)]"
+								>
+									{#if mPic}
+										<img src={mPic} alt={mName} class="h-6 w-6 rounded-full object-cover" />
+									{:else}
+										<div class="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[10px] font-bold text-[var(--nu-primary)]">
+											{initialsOf(mName)}
+										</div>
+									{/if}
+									<span class="font-bold">{mName}</span>
+									{#if m.username}
+										<span class="text-[11px] text-[var(--nu-muted)]">@{m.username}</span>
+									{/if}
+								</button>
+							{/each}
+						</div>
+					{/if}
+
+					<!-- Reply Preview Bar -->
+					{#if replyTarget}
+						<div class="mb-2 flex items-center justify-between gap-2 rounded-xl border-l-3 border-[var(--nu-primary)] bg-[var(--nu-surface-variant)] px-3 py-1.5 text-[12px]">
+							<div class="min-w-0">
+								<div class="font-bold text-[var(--nu-primary)]">Replying to {replyTarget.sender_name}</div>
+								<div class="truncate text-[var(--nu-muted)]">{replyTarget.content}</div>
+							</div>
+							<button type="button" onclick={() => (replyTarget = null)} class="text-[var(--nu-muted)]">
+								<X size={14} />
+							</button>
+						</div>
+					{/if}
+
+					<div class="flex items-center gap-2">
 						<input
+							bind:this={fileInputEl}
 							type="file"
-							accept="image/*,audio/*"
-							disabled={uploadingMedia}
-							onchange={handleMediaUpload}
+							accept="image/*"
+							onchange={handleImagePicked}
 							class="hidden"
 						/>
-					</label>
-					<input
-						type="text"
-						bind:value={messageInput}
-						placeholder="Message... (type @ to mention a member)"
-						class="nu-input h-9 flex-1 text-[13px]"
-					/>
-					<button
-						type="submit"
-						disabled={sending || !messageInput.trim()}
-						aria-label="Send message"
-						class="nu-btn-primary nu-tactile h-9 px-3.5"
-					>
-						<Send size={14} />
-					</button>
-				</form>
+						<button
+							type="button"
+							onclick={() => (actionsSheetOpen = !actionsSheetOpen)}
+							title="Chat Actions (Image, Poll, AI, Duel)"
+							class="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full text-[var(--nu-primary)] hover:bg-[var(--nu-primary)]/10"
+						>
+							<Plus size={20} />
+						</button>
+
+						<input
+							type="text"
+							bind:value={draft}
+							onkeydown={(e) => {
+								if (e.key === 'Enter' && !e.shiftKey) {
+									e.preventDefault();
+									void handleSend();
+								}
+							}}
+							placeholder={uploadingMedia ? 'Uploading image…' : 'Message, @mention, or type / for commands…'}
+							disabled={uploadingMedia}
+							class="nu-input h-10 flex-1 rounded-full px-4 text-[13px]"
+						/>
+
+						<button
+							type="button"
+							disabled={sending || uploadingMedia || !draft.trim()}
+							onclick={handleSend}
+							aria-label="Send message"
+							class="nu-btn-primary h-10 w-10 shrink-0 rounded-full p-0 disabled:opacity-40"
+						>
+							<Send size={16} />
+						</button>
+					</div>
+
+					{#if actionsSheetOpen}
+						<div class="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-2 sm:grid-cols-4">
+							<button
+								type="button"
+								onclick={() => fileInputEl?.click()}
+								class="flex items-center gap-2 rounded-lg p-2 text-left text-[12px] font-bold hover:bg-[var(--nu-surface-variant)]"
+							>
+								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/12 text-blue-500"><ImageIcon size={15} /></span>
+								Share Image
+							</button>
+							<button
+								type="button"
+								onclick={() => { actionsSheetOpen = false; pollModalOpen = true; }}
+								class="flex items-center gap-2 rounded-lg p-2 text-left text-[12px] font-bold hover:bg-[var(--nu-surface-variant)]"
+							>
+								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600"><BarChart2 size={15} /></span>
+								Create Poll
+							</button>
+							<button
+								type="button"
+								onclick={() => { actionsSheetOpen = false; draft = '/ai '; }}
+								class="flex items-center gap-2 rounded-lg p-2 text-left text-[12px] font-bold hover:bg-[var(--nu-surface-variant)]"
+							>
+								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/12 text-purple-500"><Sparkles size={15} /></span>
+								Ask Nu AI
+							</button>
+							<button
+								type="button"
+								onclick={() => { actionsSheetOpen = false; void executeSlashCommand('/duel'); }}
+								class="flex items-center gap-2 rounded-lg p-2 text-left text-[12px] font-bold hover:bg-[var(--nu-surface-variant)]"
+							>
+								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/12 text-orange-500"><Zap size={15} /></span>
+								Quickfire Duel
+							</button>
+						</div>
+					{/if}
+				</div>
 			{/if}
 		</section>
 	</div>
 </div>
 
-<!-- New DM / Group Modal -->
-{#if newChatOpen}
-	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs">
-		<div class="nu-card flex max-h-[85dvh] w-full max-w-[440px] flex-col overflow-hidden shadow-2xl">
+<!-- ═══════════════ NEW CHAT (DM / GROUP) MODAL ═══════════════ -->
+{#if newChatModalOpen}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+		<div class="nu-card flex max-h-[85dvh] w-full max-w-md flex-col overflow-hidden shadow-2xl">
 			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-4 py-3">
-				<div class="flex items-center gap-1.5">
+				<div class="flex items-center gap-2">
 					<button
 						type="button"
-						onclick={() => (newChatTab = 'dm')}
-						class="rounded-lg px-3 py-1 text-[12px] font-bold {newChatTab === 'dm'
-							? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
-							: 'text-[var(--nu-muted)]'}"
+						onclick={() => (newChatMode = 'dm')}
+						class="rounded-full px-3 py-1 text-[12px] font-bold {newChatMode === 'dm'
+							? 'bg-[var(--nu-primary)] text-white'
+							: 'bg-[var(--nu-surface-variant)] text-[var(--nu-muted)]'}"
 					>
 						Direct Message
 					</button>
 					<button
 						type="button"
-						onclick={() => (newChatTab = 'group')}
-						class="rounded-lg px-3 py-1 text-[12px] font-bold {newChatTab === 'group'
-							? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
-							: 'text-[var(--nu-muted)]'}"
+						onclick={() => (newChatMode = 'group')}
+						class="rounded-full px-3 py-1 text-[12px] font-bold {newChatMode === 'group'
+							? 'bg-[var(--nu-primary)] text-white'
+							: 'bg-[var(--nu-surface-variant)] text-[var(--nu-muted)]'}"
 					>
 						New Group
 					</button>
 				</div>
-				<button type="button" onclick={() => (newChatOpen = false)} class="text-[var(--nu-muted)]">
-					<X size={16} />
+				<button type="button" onclick={() => (newChatModalOpen = false)} class="text-[var(--nu-muted)]">
+					<X size={18} />
 				</button>
 			</div>
 
-			<div class="flex-1 space-y-3 overflow-y-auto p-4">
-				{#if newChatTab === 'group'}
+			<div class="space-y-3 p-4">
+				{#if newChatMode === 'group'}
 					<input
 						type="text"
-						bind:value={groupName}
-						placeholder="Study group name..."
-						class="nu-input h-9 text-[13px]"
+						bind:value={newGroupName}
+						placeholder="Group name (e.g. CSC 301 Study Group)"
+						class="nu-input h-10 w-full px-3 text-[13px]"
 					/>
 				{/if}
 
-				<input
-					type="search"
-					bind:value={dirSearch}
-					placeholder="Search classmates by name or @username..."
-					class="nu-input h-9 text-[12.5px]"
-				/>
-
-				<div class="max-h-60 space-y-1.5 overflow-y-auto">
-					{#each filteredDirectory as u (u.id)}
-						{@const uid = String(u.id)}
-						{@const full = `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.username || 'Learner'}
-						{@const picked = selectedGroupMemberIds.includes(uid)}
-						<div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2">
-							<div class="flex min-w-0 items-center gap-2">
-								<UserAvatar name={full} src={u.profile_picture_url} size={30} />
-								<div class="min-w-0">
-									<div class="truncate text-[12.5px] font-bold">{full}</div>
-									{#if u.username}
-										<div class="truncate text-[10.5px] text-[var(--nu-muted)]">@{u.username}</div>
-									{/if}
-								</div>
-							</div>
-							{#if newChatTab === 'dm'}
-								<button
-									type="button"
-									disabled={creatingChat}
-									onclick={() => handleStartDm(uid)}
-									class="nu-btn-primary h-7.5 px-3 text-[11.5px]"
-								>
-									Message
-								</button>
-							{:else}
-								<button
-									type="button"
-									onclick={() =>
-										(selectedGroupMemberIds = picked
-											? selectedGroupMemberIds.filter((x) => x !== uid)
-											: [...selectedGroupMemberIds, uid])}
-									class="nu-tactile flex h-7 w-7 items-center justify-center rounded-lg border {picked
-										? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
-										: 'border-[var(--nu-outline)]'}"
-								>
-									{#if picked}<Check size={13} />{:else}<Plus size={13} />{/if}
-								</button>
-							{/if}
-						</div>
-					{/each}
+				<div class="relative">
+					<Search size={14} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--nu-muted)]" />
+					<input
+						type="text"
+						bind:value={userSearch}
+						placeholder="Search students or tutors…"
+						class="nu-input h-9.5 w-full pl-8.5 pr-3 text-[12.5px]"
+					/>
 				</div>
 			</div>
 
-			{#if newChatTab === 'group'}
-				<div class="flex justify-end border-t border-[var(--nu-outline)] px-4 py-3">
+			<div class="flex-1 space-y-1 overflow-y-auto px-4 pb-4">
+				{#if loadingUsers}
+					<div class="py-8 text-center text-[12px] text-[var(--nu-muted)]">Loading directory…</div>
+				{:else if filteredDirectoryUsers.length === 0}
+					<div class="py-8 text-center text-[12px] text-[var(--nu-muted)]">No matching users found.</div>
+				{:else}
+					{#each filteredDirectoryUsers as u (u.id ?? u.user_id)}
+						{@const uid = String(u.id ?? u.user_id)}
+						{@const uName = u.name || u.full_name || `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.username || 'User'}
+						{@const uPic = validImg(u.profile_picture_url ?? u.avatar_url)}
+						{@const uCol = avatarColors(uName)}
+						{@const isSel = selectedGroupMemberIds.includes(uid)}
+						<button
+							type="button"
+							disabled={creatingChat}
+							onclick={() => {
+								if (newChatMode === 'dm') {
+									void handleStartDm(uid);
+								} else {
+									selectedGroupMemberIds = isSel
+										? selectedGroupMemberIds.filter((id) => id !== uid)
+										: [...selectedGroupMemberIds, uid];
+								}
+							}}
+							class="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors {isSel
+								? 'bg-[var(--nu-primary)]/12'
+								: 'hover:bg-[var(--nu-surface-variant)]'}"
+						>
+							{#if uPic}
+								<img src={uPic} alt={uName} class="h-9 w-9 shrink-0 rounded-full object-cover" />
+							{:else}
+								<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold" style="background:{uCol.bg}; color:{uCol.fg};">
+									{initialsOf(uName)}
+								</div>
+							{/if}
+							<div class="min-w-0 flex-1">
+								<div class="truncate text-[13px] font-bold">{uName}</div>
+								<div class="truncate text-[11px] text-[var(--nu-muted)]">{u.username ? `@${u.username}` : u.university || ''}</div>
+							</div>
+							{#if newChatMode === 'group' && isSel}
+								<span class="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--nu-primary)] text-white"><Check size={12} /></span>
+							{/if}
+						</button>
+					{/each}
+				{/if}
+			</div>
+
+			{#if newChatMode === 'group'}
+				<div class="flex items-center justify-between border-t border-[var(--nu-outline)] px-4 py-3">
+					<span class="text-[12px] font-semibold text-[var(--nu-muted)]">{selectedGroupMemberIds.length} selected</span>
 					<button
 						type="button"
-						disabled={creatingChat || !groupName.trim()}
+						disabled={creatingChat || !newGroupName.trim()}
 						onclick={handleCreateGroup}
-						class="nu-btn-primary h-9 px-4 text-[12.5px]"
+						class="nu-btn-primary h-9 px-4 text-[12.5px] disabled:opacity-40"
 					>
-						Create Group ({selectedGroupMemberIds.length})
+						{creatingChat ? 'Creating…' : 'Create Group'}
 					</button>
 				</div>
 			{/if}
 		</div>
+	</div>
+{/if}
+
+<!-- ═══════════════ CREATE POLL MODAL ═══════════════ -->
+{#if pollModalOpen}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+		<div class="nu-card w-full max-w-md space-y-3 p-5 shadow-2xl">
+			<div class="flex items-center justify-between">
+				<h3 class="nu-heading text-[16px] font-extrabold">Create In-Chat Poll</h3>
+				<button type="button" onclick={() => (pollModalOpen = false)} class="text-[var(--nu-muted)]"><X size={18} /></button>
+			</div>
+			<input type="text" bind:value={pollQuestion} placeholder="Ask a question…" class="nu-input h-10 w-full px-3 text-[13px]" />
+			<div class="space-y-2">
+				{#each pollOptions as _, idx}
+					<div class="flex items-center gap-2">
+						<input
+							type="text"
+							bind:value={pollOptions[idx]}
+							placeholder="Option {idx + 1}"
+							class="nu-input h-9 flex-1 px-3 text-[12.5px]"
+						/>
+						{#if pollOptions.length > 2}
+							<button type="button" onclick={() => (pollOptions = pollOptions.filter((__, i) => i !== idx))} class="text-red-500">
+								<X size={15} />
+							</button>
+						{/if}
+					</div>
+				{/each}
+				{#if pollOptions.length < 6}
+					<button
+						type="button"
+						onclick={() => (pollOptions = [...pollOptions, ''])}
+						class="text-[12px] font-bold text-[var(--nu-primary)] hover:underline"
+					>
+						+ Add Option
+					</button>
+				{/if}
+			</div>
+			<label class="flex items-center gap-2 text-[12px] font-semibold">
+				<input type="checkbox" bind:checked={pollMultiSelect} /> Allow multiple answers
+			</label>
+			<div class="flex justify-end gap-2 pt-1">
+				<button type="button" onclick={() => (pollModalOpen = false)} class="nu-btn-outline h-9 px-3.5 text-[12px]">Cancel</button>
+				<button type="button" disabled={creatingPoll} onclick={handleCreatePoll} class="nu-btn-primary h-9 px-4 text-[12px]">
+					{creatingPoll ? 'Posting…' : 'Post Poll'}
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- ═══════════════ GROUP MEMBERS & INFO MODAL ═══════════════ -->
+{#if membersModalOpen && activeChannel}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+		<div class="nu-card flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden shadow-2xl">
+			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-4 py-3">
+				<h3 class="nu-heading text-[15.5px] font-extrabold">
+					{addMembersMode ? 'Add Group Members' : `${activeChannel.name} (${activeChannelMembers.length})`}
+				</h3>
+				<button type="button" onclick={() => (membersModalOpen = false)} class="text-[var(--nu-muted)]"><X size={18} /></button>
+			</div>
+
+			{#if addMembersMode}
+				<div class="p-3">
+					<input type="text" bind:value={addMemberSearch} placeholder="Search users to add…" class="nu-input h-9 w-full px-3 text-[12.5px]" />
+				</div>
+				<div class="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+					{#each filteredAddableUsers as u (u.id ?? u.user_id)}
+						{@const uid = String(u.id ?? u.user_id)}
+						{@const uName = u.name || u.full_name || u.username || 'User'}
+						{@const uPic = validImg(u.profile_picture_url ?? u.avatar_url)}
+						{@const sel = addSelectedIds.includes(uid)}
+						<button
+							type="button"
+							onclick={() => (addSelectedIds = sel ? addSelectedIds.filter((i) => i !== uid) : [...addSelectedIds, uid])}
+							class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left {sel ? 'bg-[var(--nu-primary)]/12' : 'hover:bg-[var(--nu-surface-variant)]'}"
+						>
+							{#if uPic}
+								<img src={uPic} alt={uName} class="h-8 w-8 rounded-full object-cover" />
+							{:else}
+								<div class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[10px] font-bold text-[var(--nu-primary)]">{initialsOf(uName)}</div>
+							{/if}
+							<span class="flex-1 truncate text-[12.5px] font-bold">{uName}</span>
+							{#if sel}<Check size={14} class="text-[var(--nu-primary)]" />{/if}
+						</button>
+					{/each}
+				</div>
+				<div class="flex justify-between border-t border-[var(--nu-outline)] px-4 py-3">
+					<button type="button" onclick={() => (addMembersMode = false)} class="nu-btn-outline h-9 px-3 text-[12px]">Back</button>
+					<button type="button" disabled={addingMembers || addSelectedIds.length === 0} onclick={handleAddMembers} class="nu-btn-primary h-9 px-4 text-[12px]">
+						{addingMembers ? 'Adding…' : `Add (${addSelectedIds.length})`}
+					</button>
+				</div>
+			{:else}
+				<div class="flex-1 space-y-1.5 overflow-y-auto p-4">
+					{#each activeChannelMembers as m (m.id ?? m.user_id)}
+						{@const mName = m.name || m.full_name || `${m.first_name ?? ''} ${m.last_name ?? ''}`.trim() || m.username || 'Member'}
+						{@const mPic = validImg(m.profile_picture_url ?? m.avatar_url)}
+						<a href="/member/{m.id ?? m.user_id}" class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 no-underline hover:bg-[var(--nu-surface-variant)]">
+							{#if mPic}
+								<img src={mPic} alt={mName} class="h-9 w-9 rounded-full object-cover" />
+							{:else}
+								<div class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[11px] font-bold text-[var(--nu-primary)]">{initialsOf(mName)}</div>
+							{/if}
+							<div class="min-w-0 flex-1">
+								<div class="truncate text-[13px] font-bold text-[var(--nu-on-surface)]">{mName}</div>
+								{#if m.username}<div class="text-[11px] text-[var(--nu-muted)]">@{m.username}</div>{/if}
+							</div>
+							{#if m.role === 'admin' || m.is_admin}
+								<span class="rounded bg-[var(--nu-primary)]/12 px-2 py-0.5 text-[10px] font-bold text-[var(--nu-primary)]">Admin</span>
+							{/if}
+						</a>
+					{/each}
+				</div>
+				<div class="flex items-center justify-between border-t border-[var(--nu-outline)] px-4 py-3">
+					<button
+						type="button"
+						onclick={() => {
+							addMembersMode = true;
+							void ensureUsersLoaded();
+						}}
+						class="nu-btn-outline h-9 px-3 text-[12px]"
+					>
+						<UserPlus size={14} /> Add Members
+					</button>
+					<button
+						type="button"
+						onclick={() => (confirmLeaveOpen = true)}
+						class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-red-600/12 px-3.5 text-[12px] font-bold text-red-600 hover:bg-red-600/20"
+					>
+						<LogOut size={14} /> Leave Group
+					</button>
+				</div>
+			{/if}
+		</div>
+	</div>
+{/if}
+
+<!-- ═══════════════ LEAVE / DELETE CONFIRM MODAL ═══════════════ -->
+{#if confirmLeaveOpen && activeChannel}
+	{@const isDm = isDirectChannel(activeChannel)}
+	<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+		<div class="nu-card w-full max-w-sm space-y-3 p-5 shadow-2xl">
+			<h3 class="nu-heading text-[16px] font-extrabold text-red-600">
+				{isDm ? 'Delete Conversation?' : `Leave "${activeChannel.name}"?`}
+			</h3>
+			<p class="text-[12.5px] text-[var(--nu-muted)]">
+				{isDm
+					? 'This will permanently delete this direct message thread.'
+					: 'You will be removed from this group chat and stop receiving messages from it.'}
+			</p>
+			<div class="flex justify-end gap-2 pt-1">
+				<button type="button" onclick={() => (confirmLeaveOpen = false)} class="nu-btn-outline h-9 px-3.5 text-[12px]">Cancel</button>
+				<button
+					type="button"
+					disabled={leavingChannel}
+					onclick={handleLeaveOrDeleteChannel}
+					class="h-9 rounded-xl bg-red-600 px-4 text-[12px] font-bold text-white disabled:opacity-50"
+				>
+					{leavingChannel ? 'Working…' : isDm ? 'Delete Chat' : 'Leave Group'}
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- ═══════════════ IMAGE LIGHTBOX ═══════════════ -->
+{#if lightboxUrl}
+	<div
+		class="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4"
+		role="dialog"
+		aria-modal="true"
+	>
+		<button
+			type="button"
+			onclick={() => (lightboxUrl = null)}
+			aria-label="Close image"
+			class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+		>
+			<X size={20} />
+		</button>
+		<img src={lightboxUrl} alt="Full size preview" class="max-h-[90dvh] max-w-[92vw] rounded-xl object-contain" />
 	</div>
 {/if}
