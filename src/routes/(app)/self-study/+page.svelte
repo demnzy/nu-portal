@@ -1635,28 +1635,60 @@
 							No upgrade plans loaded right now. Check back in a moment.
 						</div>
 					{:else}
-						<div class="space-y-2">
-							{#each storeCatalog as prod}
-								{@const pid = String(prod.id || prod.slug || prod.name)}
-								{@const price = prod.price_ngn ?? prod.amount ?? prod.price ?? 0}
-								<div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3.5">
-									<div class="min-w-0 flex-1">
-										<div class="truncate text-[13.5px] font-extrabold">{prod.name || prod.title}</div>
-										{#if prod.description}
-											<p class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">{prod.description}</p>
-										{/if}
+						{@const upgradeableProducts = storeCatalog.filter((prod) => {
+							const slug = String(prod.slug || prod.plan_id || prod.id || '').toLowerCase();
+							const nm = String(prod.name || prod.title || '').toLowerCase();
+							const price = Number(prod.price_ngn ?? prod.amount ?? prod.price ?? 0);
+							// Never show Free Tier as an upgrade option
+							if (slug === 'free' || nm.includes('free tier') || (price <= 0 && !prod.is_booster)) {
+								return false;
+							}
+							return true;
+						})}
+						{#if upgradeableProducts.length === 0}
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 text-center text-[12.5px] text-[var(--nu-muted)]">
+								You're on a top tier! Check back for new booster packs.
+							</div>
+						{:else}
+							<div class="space-y-2">
+								{#each upgradeableProducts as prod}
+									{@const pid = String(prod.id || prod.slug || prod.name)}
+									{@const slug = String(prod.slug || prod.plan_id || prod.id || '').toLowerCase()}
+									{@const nm = String(prod.name || prod.title || '').toLowerCase()}
+									{@const price = Number(prod.price_ngn ?? prod.amount ?? prod.price ?? 0)}
+									{@const isCurrentPlan =
+										(slug && slug === planId) ||
+										(planLabel && nm === planLabel.toLowerCase())}
+									<div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3.5">
+										<div class="min-w-0 flex-1">
+											<div class="flex items-center gap-2">
+												<span class="truncate text-[13.5px] font-extrabold">{prod.name || prod.title}</span>
+												{#if isCurrentPlan}
+													<span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
+														Active Plan
+													</span>
+												{/if}
+											</div>
+											{#if prod.description}
+												<p class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">{prod.description}</p>
+											{/if}
+										</div>
+										<button
+											type="button"
+											disabled={checkingOutId === pid}
+											onclick={() => handleUpgradeCheckout(prod)}
+											class="{isCurrentPlan ? 'nu-btn-outline' : 'nu-btn-primary'} nu-tactile h-8.5 shrink-0 px-3.5 text-[12px]"
+										>
+											{checkingOutId === pid
+												? '...'
+												: isCurrentPlan
+													? `Renew · ₦${price.toLocaleString()}`
+													: `₦${price.toLocaleString()}`}
+										</button>
 									</div>
-									<button
-										type="button"
-										disabled={checkingOutId === pid}
-										onclick={() => handleUpgradeCheckout(prod)}
-										class="nu-btn-primary nu-tactile h-8.5 shrink-0 px-3.5 text-[12px]"
-									>
-										{checkingOutId === pid ? '...' : price > 0 ? `₦${Number(price).toLocaleString()}` : 'Upgrade'}
-									</button>
-								</div>
-							{/each}
-						</div>
+								{/each}
+							</div>
+						{/if}
 					{/if}
 				</div>
 			</div>
