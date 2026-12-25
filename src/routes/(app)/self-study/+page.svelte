@@ -126,7 +126,9 @@
 	// Duo Partners State
 	let duoLoaded = $state(false);
 	let duoLoading = $state(false);
-	let activePartnership = $state<any>(null);
+	let activePartnerships = $state<any[]>([]);
+	let selectedPartnerIdx = $state(0);
+	let activePartnership = $derived(activePartnerships[selectedPartnerIdx] ?? null);
 	let incomingRequests = $state<any[]>([]);
 	let recommendations = $state<any[]>([]);
 	let nudging = $state(false);
@@ -311,10 +313,21 @@
 				get_incoming_partnership_requests(),
 				get_partner_recommendations(undefined, 12)
 			]);
-			if (actRes.status === 'fulfilled' && actRes.value.ok && actRes.value.data?.id) {
-				activePartnership = actRes.value.data;
+			if (actRes.status === 'fulfilled' && actRes.value.ok && actRes.value.data) {
+				const d = actRes.value.data;
+				// 1:1 with NU-Front/src/components/study_partner_cockpit.py:1243
+				if (Array.isArray(d.partnerships) && d.partnerships.length > 0) {
+					activePartnerships = d.partnerships;
+				} else if (d.partnership && typeof d.partnership === 'object') {
+					activePartnerships = [d.partnership];
+				} else if (d.id) {
+					activePartnerships = [d];
+				} else {
+					activePartnerships = [];
+				}
+				if (selectedPartnerIdx >= activePartnerships.length) selectedPartnerIdx = 0;
 			} else {
-				activePartnership = null;
+				activePartnerships = [];
 			}
 			if (incRes.status === 'fulfilled' && incRes.value.ok) {
 				const d = incRes.value.data;
@@ -337,15 +350,15 @@
 				undefined,
 				undefined,
 				marketSearch.trim() || undefined,
-				officialOnly ? true : undefined,
-				freeOnly ? true : undefined,
+				officialOnly ? 'true' : 'false',
+				freeOnly ? 'true' : 'false',
 				'popular',
 				1,
 				24
 			);
 			if (res.ok) {
 				const d = res.data;
-				packs = Array.isArray(d) ? d : Array.isArray(d?.packs) ? d.packs : Array.isArray(d?.items) ? d.items : [];
+				packs = Array.isArray(d) ? d : Array.isArray(d?.items) ? d.items : Array.isArray(d?.packs) ? d.packs : [];
 			}
 		} finally {
 			marketLoading = false;
@@ -1136,7 +1149,30 @@
 		{:else}
 			<div class="space-y-4">
 				{#if activePartnership}
-					<div class="nu-card space-y-3 border-[var(--nu-primary)]/40 p-5">
+					{@const pUser = activePartnership.partner || {}}
+					{@const pFullName = `${pUser.first_name ?? ''} ${pUser.last_name ?? ''}`.trim() || activePartnership.partner_name || 'Study Partner'}
+					{@const duoStreak = activePartnership.duo_streak ?? activePartnership.streak_days ?? 0}
+					{@const targetMins = activePartnership.daily_target_minutes ?? 45}
+					{@const myMins = activePartnership.user_today_minutes ?? 0}
+					{@const partnerMins = activePartnership.partner_today_minutes ?? 0}
+					<div class="nu-card space-y-3.5 border-[var(--nu-primary)]/40 p-5">
+						{#if activePartnerships.length > 1}
+							<div class="flex flex-wrap items-center gap-1.5">
+								{#each activePartnerships as ap, pidx}
+									{@const apName = ap.partner?.username ? `@${ap.partner.username}` : ap.partner?.first_name || `Partner ${pidx + 1}`}
+									<button
+										type="button"
+										onclick={() => (selectedPartnerIdx = pidx)}
+										class="nu-tactile rounded-full border px-3 py-1 text-[11.5px] font-bold {pidx === selectedPartnerIdx
+											? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+											: 'border-[var(--nu-outline)] text-[var(--nu-muted)]'}"
+									>
+										🔥 {apName} ({ap.duo_streak ?? 0}d)
+									</button>
+								{/each}
+							</div>
+						{/if}
+
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex items-center gap-3">
 								<div class="flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 text-amber-500">
@@ -1144,20 +1180,20 @@
 								</div>
 								<div>
 									<div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">
-										Active Duo Partner
+										Active Duo Partner · {pUser.university || 'Campus Peer'}
 									</div>
 									<h3 class="nu-heading text-[17px] font-extrabold">
-										{activePartnership.partner?.first_name || activePartnership.partner_name || 'Study Partner'}
+										{pFullName}{pUser.username ? ` (@${pUser.username})` : ''}
 									</h3>
 									<p class="text-[12px] text-[var(--nu-muted)]">
-										Duo Streak: <strong>{activePartnership.streak_days ?? 0} days</strong> · Target: {activePartnership.daily_target_minutes ?? 30}m/day
+										Duo Streak: <strong>🔥 {duoStreak} days</strong> · Daily Target: {targetMins}m
 									</p>
 								</div>
 							</div>
 							<div class="flex items-center gap-2">
 								<button
 									type="button"
-									disabled={nudging}
+									disabled={nudging || activePartnership.can_nudge === false}
 									onclick={handleNudge}
 									class="nu-btn-primary nu-tactile h-9 px-4 text-[12.5px]"
 								>
@@ -1173,6 +1209,34 @@
 								>
 									End Duo
 								</button>
+							</div>
+						</div>
+
+						<!-- Dual Daily Study Progress Bars (1:1 with study_partner_cockpit.py) -->
+						<div class="grid gap-2.5 sm:grid-cols-2">
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 space-y-1.5">
+								<div class="flex items-center justify-between text-[11.5px] font-bold">
+									<span>You Today</span>
+									<span class="text-[var(--nu-primary)]">{myMins} / {targetMins}m</span>
+								</div>
+								<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+									<div
+										class="h-full rounded-full bg-[var(--nu-primary)]"
+										style="width: {Math.min(100, Math.round((myMins / Math.max(1, targetMins)) * 100))}%;"
+									></div>
+								</div>
+							</div>
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 space-y-1.5">
+								<div class="flex items-center justify-between text-[11.5px] font-bold">
+									<span class="truncate">{pUser.first_name || 'Partner'} Today</span>
+									<span class="text-amber-500">{partnerMins} / {targetMins}m</span>
+								</div>
+								<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
+									<div
+										class="h-full rounded-full bg-amber-500"
+										style="width: {Math.min(100, Math.round((partnerMins / Math.max(1, targetMins)) * 100))}%;"
+									></div>
+								</div>
 							</div>
 						</div>
 					</div>
