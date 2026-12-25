@@ -39,7 +39,9 @@
 		Check,
 		AlertCircle,
 		Lightbulb,
-		Loader2
+		Loader2,
+		Trophy,
+		XCircle
 	} from '@lucide/svelte';
 	import 'katex/dist/katex.min.css';
 	import { authSession } from '$lib/services/auth-session.svelte';
@@ -86,6 +88,9 @@
 	let ratingSubmitting = $state(false);
 	let ratingDone = $state(false);
 	let certLoading = $state(false);
+	let certUrl = $state<string | null>(null);
+	let completionModalOpen = $state(false);
+	let assessmentModalOpen = $state(false);
 
 	// Interactive lesson state (reset whenever activeLesson changes)
 	let cardIdx = $state(0);
@@ -101,6 +106,12 @@
 		pct: number;
 		passed: boolean;
 		perQuestion: boolean[];
+		breakdown: {
+			question: string;
+			userAnswer: string;
+			correctAnswer: string;
+			isCorrect: boolean;
+		}[];
 	} | null>(null);
 	let sequencerItems = $state<any[]>([]);
 	let sequencerStatus = $state<Record<string, boolean> | null>(null);
@@ -376,8 +387,11 @@
 					)
 				}));
 				modules = recalculateLocks(updated);
+				const nowAllDone = updated.every((m) => (m.lessons ?? []).every((l: any) => Boolean(l.is_done)));
 				notificationStore.showToast('Lesson marked complete!', 'success');
-				if (advance && nextEntry) {
+				if (nowAllDone) {
+					completionModalOpen = true;
+				} else if (advance && nextEntry) {
 					collapsedModules = { ...collapsedModules, [nextEntry.mIdx]: false };
 					selectLesson(nextEntry.mIdx, nextEntry.lIdx);
 				}
@@ -408,6 +422,13 @@
 
 		let score = 0;
 		const perQuestion: boolean[] = [];
+		const breakdown: {
+			question: string;
+			userAnswer: string;
+			correctAnswer: string;
+			isCorrect: boolean;
+		}[] = [];
+
 		questions.forEach((q: any, idx: number) => {
 			const opts = Array.isArray(q.options) ? q.options : [];
 			const correctSet = opts
@@ -419,16 +440,21 @@
 				correctSet.every((c: string) => selected.includes(c));
 			if (isRight) score += 1;
 			perQuestion.push(isRight);
+			breakdown.push({
+				question: String(q.text || `Question ${idx + 1}`),
+				userAnswer: selected.length > 0 ? selected.join(', ') : '(No answer selected)',
+				correctAnswer: correctSet.join(', '),
+				isCorrect: isRight
+			});
 		});
 
 		const pct = Math.round((score / questions.length) * 100);
 		const passed = pct >= 70;
-		assessmentResult = { score, total: questions.length, pct, passed, perQuestion };
+		assessmentResult = { score, total: questions.length, pct, passed, perQuestion, breakdown };
+		assessmentModalOpen = true;
 
 		if (passed) {
 			await handleMarkComplete(false);
-		} else {
-			notificationStore.showToast(`Scored ${pct}%. You need 70% to pass — review and try again.`, 'info');
 		}
 	}
 
@@ -507,13 +533,21 @@
 	}
 
 	async function handleCertificate() {
+		if (certUrl) {
+			window.open(certUrl, '_blank', 'noopener');
+			return;
+		}
 		if (certLoading) return;
 		certLoading = true;
 		try {
 			const res = await generate_course_certificate(undefined, courseId);
 			if (res.ok) {
+				const url = res.data?.certificate_url || res.data?.certificate_download_url || res.data?.url;
+				if (url) {
+					certUrl = url;
+					window.open(url, '_blank', 'noopener');
+				}
 				notificationStore.showToast('Certificate ready!', 'success');
-				await goto(`/courses/${courseId}/stats`);
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Complete all lessons to unlock your certificate.', 'error');
 			}
@@ -1222,30 +1256,39 @@
 									{#if assessmentResult}
 										<div
 											in:scale={{ start: 0.96, duration: 220 }}
-											class="nu-card flex items-center justify-between gap-3 p-3.5 {assessmentResult.passed
+											class="nu-card flex flex-wrap items-center justify-between gap-3 p-3.5 {assessmentResult.passed
 												? 'border-emerald-500/50 bg-emerald-500/10'
 												: 'border-amber-500/50 bg-amber-500/10'}"
 										>
 											<div class="text-[13px] font-bold">
-												{assessmentResult.passed ? 'Assessment Passed!' : 'Keep Practicing'} —
+												{assessmentResult.passed ? 'Assessment Passed!' : 'Assessment Incomplete'} —
 												{assessmentResult.score}/{assessmentResult.total} ({assessmentResult.pct}%)
 											</div>
-											{#if !assessmentResult.passed}
+											<div class="flex items-center gap-2">
 												<button
 													type="button"
-													onclick={() => {
-														assessmentResult = null;
-														assessmentAnswers = {};
-													}}
+													onclick={() => (assessmentModalOpen = true)}
 													class="nu-btn-outline h-8 px-3 text-[11.5px]"
 												>
-													<RotateCcw size={13} /> Retry
+													View Breakdown
 												</button>
-											{/if}
+												{#if !assessmentResult.passed}
+													<button
+														type="button"
+														onclick={() => {
+															assessmentResult = null;
+															assessmentAnswers = {};
+														}}
+														class="nu-btn-primary h-8 px-3 text-[11.5px]"
+													>
+														<RotateCcw size={13} /> Retake
+													</button>
+												{/if}
+											</div>
 										</div>
 									{/if}
 
-									{#if questions.length > 0}
+									{#if questions.length > 0 && !assessmentResult?.passed}
 										<button
 											type="button"
 											onclick={submitAssessment}
@@ -1666,44 +1709,28 @@
 								</div>
 							</div>
 
-							<!-- 100% Course Completion Rating & Certificate Card -->
+							<!-- 100% Course Completion Banner (opens full Congratulations Modal) -->
 							{#if progressPct === 100}
-								<div class="nu-card space-y-3 border-[var(--nu-primary)]/40 p-4">
-									<div class="flex flex-wrap items-center justify-between gap-3">
-										<div>
-											<div class="text-[14px] font-extrabold text-[var(--nu-primary)]">
-												Course Completed!
-											</div>
-											<p class="text-[12px] text-[var(--nu-muted)]">
-												Rate this course and claim your verified Nu Age certificate.
-											</p>
+								<div
+									class="nu-card flex flex-wrap items-center justify-between gap-3 p-4 text-white shadow-md"
+									style="background: linear-gradient(135deg, #D97706, #EA580C, #C2410C); border: none;"
+								>
+									<div class="flex items-center gap-3">
+										<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20">
+											<Trophy size={20} />
 										</div>
-										<button
-											type="button"
-											onclick={handleCertificate}
-											disabled={certLoading}
-											class="nu-btn-primary nu-tactile h-9 px-4 text-[12px]"
-										>
-											<Award size={14} /> {certLoading ? 'Generating...' : 'View Certificate'}
-										</button>
+										<div>
+											<div class="text-[14.5px] font-extrabold">Curriculum Mastered — 100% Complete!</div>
+											<div class="text-[12px] text-white/85">Claim your verified certificate, rate this course, and view stats.</div>
+										</div>
 									</div>
-
-									<div class="flex items-center gap-1.5">
-										<span class="mr-1 text-[12px] font-semibold text-[var(--nu-muted)]">
-											{ratingDone ? 'Your rating:' : 'Rate course:'}
-										</span>
-										{#each [1, 2, 3, 4, 5] as s}
-											<button
-												type="button"
-												disabled={ratingSubmitting}
-												onclick={() => submitRating(s)}
-												aria-label="Rate {s} stars"
-												class="nu-tactile p-1 {s <= selectedRating ? 'text-amber-400' : 'text-[var(--nu-muted)]'}"
-											>
-												<Star size={18} fill={s <= selectedRating ? 'currentColor' : 'none'} />
-											</button>
-										{/each}
-									</div>
+									<button
+										type="button"
+										onclick={() => (completionModalOpen = true)}
+										class="nu-tactile rounded-xl bg-white px-4 py-2 text-[12.5px] font-extrabold text-orange-700 shadow-sm"
+									>
+										View Celebration & Certificate
+									</button>
 								</div>
 							{/if}
 						{/if}
@@ -2001,6 +2028,284 @@
 		{/if}
 	</div>
 </div>
+
+<!-- 1:1 ASSESSMENT RESULT MODAL matching NU-Front/src/course_page.py (lines 3595-3795) -->
+{#if assessmentModalOpen && assessmentResult}
+	{@const res = assessmentResult}
+	{@const incorrectCount = res.total - res.score}
+	{@const circ = 2 * Math.PI * 24}
+	{@const correctArc = res.total > 0 ? (res.score / res.total) * circ : 0}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2.5 backdrop-blur-xs sm:p-4">
+		<div
+			in:scale={{ start: 0.94, duration: 220 }}
+			class="flex max-h-[90dvh] w-full max-w-[500px] flex-col overflow-hidden rounded-[20px] border border-[var(--nu-outline)] bg-[var(--nu-surface)] shadow-2xl"
+		>
+			<!-- Gradient Hero Banner -->
+			<div
+				class="flex flex-col items-center gap-1.5 px-6 py-5 text-center text-white"
+				style="background: {res.passed
+					? 'linear-gradient(135deg, #059669, #0D9488)'
+					: 'linear-gradient(135deg, #EA580C, #B45309)'};"
+			>
+				<div class="flex h-14 w-14 items-center justify-center rounded-full bg-white/20">
+					{#if res.passed}
+						<Trophy size={30} />
+					{:else}
+						<Sparkles size={30} />
+					{/if}
+				</div>
+				<span class="rounded-full bg-white/20 px-2.5 py-0.5 text-[9.5px] font-extrabold tracking-wider uppercase">
+					{res.passed ? 'PASSED · MASTERY ACHIEVED' : 'NEEDS REVIEW · PASSING IS 70%'}
+				</span>
+				<h2 class="text-[21px] font-black leading-tight">
+					{res.passed ? 'Assessment Passed!' : 'Assessment Incomplete'}
+				</h2>
+				<p class="max-w-sm text-[12.5px] text-white/90">
+					{res.passed
+						? 'Outstanding work! You have successfully mastered this material.'
+						: "You didn't reach the passing threshold this time. Review below and try again!"}
+				</p>
+			</div>
+
+			<!-- Scrollable Body: Stats + Donut + Per-Question Breakdown -->
+			<div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+				<div class="grid grid-cols-3 gap-2.5">
+					<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-2.5 text-center">
+						<div class="text-[9.5px] font-extrabold text-[var(--nu-muted)]">SCORE</div>
+						<div class="text-[19px] font-black {res.passed ? 'text-emerald-500' : 'text-red-500'}">
+							{res.pct}%
+						</div>
+					</div>
+					<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-2.5 text-center">
+						<div class="text-[9.5px] font-extrabold text-[var(--nu-muted)]">CORRECT</div>
+						<div class="text-[19px] font-black">{res.score}/{res.total}</div>
+					</div>
+					<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-2.5 text-center">
+						<div class="text-[9.5px] font-extrabold text-[var(--nu-muted)]">PASSING</div>
+						<div class="text-[19px] font-black text-[var(--nu-muted)]">70%</div>
+					</div>
+				</div>
+
+				<!-- SVG Donut Chart + Legend -->
+				<div class="flex items-center justify-center gap-5 py-1">
+					<svg width="68" height="68" viewBox="0 0 64 64" class="-rotate-90">
+						<circle cx="32" cy="32" r="24" fill="none" stroke="#EF4444" stroke-width="10" opacity="0.85" />
+						<circle
+							cx="32"
+							cy="32"
+							r="24"
+							fill="none"
+							stroke="#10B981"
+							stroke-width="10"
+							stroke-dasharray="{correctArc} {circ}"
+							stroke-linecap="butt"
+						/>
+					</svg>
+					<div class="space-y-1.5 text-[12.5px] font-semibold">
+						<div class="flex items-center gap-1.5">
+							<CheckCircle2 size={14} class="text-emerald-500" />
+							<span>{res.score} correct {res.score === 1 ? 'answer' : 'answers'}</span>
+						</div>
+						<div class="flex items-center gap-1.5">
+							<XCircle size={14} class="text-red-500" />
+							<span>{incorrectCount} incorrect {incorrectCount === 1 ? 'answer' : 'answers'}</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- Question-by-Question Breakdown -->
+				<div class="space-y-2.5">
+					{#each res.breakdown as item, bi}
+						<div
+							class="rounded-xl border p-3.5 space-y-1.5 {item.isCorrect
+								? 'border-emerald-500/25 bg-emerald-500/5'
+								: 'border-red-500/25 bg-red-500/5'}"
+						>
+							<div class="flex items-center justify-between gap-2">
+								<span
+									class="rounded px-2 py-0.5 text-[10px] font-extrabold {item.isCorrect
+										? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+										: 'bg-red-500/15 text-red-600 dark:text-red-400'}"
+								>
+									Q{bi + 1}
+								</span>
+								<span
+									class="rounded-full px-2 py-0.5 text-[9.5px] font-extrabold {item.isCorrect
+										? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+										: 'bg-red-500/12 text-red-600 dark:text-red-400'}"
+								>
+									{item.isCorrect ? 'CORRECT' : 'INCORRECT'}
+								</span>
+							</div>
+							<div class="text-[13px] font-bold leading-snug">{item.question}</div>
+							<div class="border-t border-[var(--nu-outline)]/60 pt-1.5 space-y-1 text-[12px]">
+								<div class="flex items-start gap-1.5 font-semibold {item.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}">
+									{#if item.isCorrect}
+										<CheckCircle2 size={14} class="mt-0.5 shrink-0" />
+									{:else}
+										<XCircle size={14} class="mt-0.5 shrink-0" />
+									{/if}
+									<span>Your answer: {item.userAnswer}</span>
+								</div>
+								{#if !item.isCorrect && item.correctAnswer}
+									<div class="flex items-start gap-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+										<CheckCircle2 size={14} class="mt-0.5 shrink-0" />
+										<span>Correct: {item.correctAnswer}</span>
+									</div>
+								{/if}
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+
+			<!-- Action Footer -->
+			<div class="flex items-center justify-end gap-2 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] px-5 py-3.5">
+				{#if res.passed}
+					<button
+						type="button"
+						onclick={() => (assessmentModalOpen = false)}
+						class="nu-btn-outline h-9.5 px-4 text-[12.5px]"
+					>
+						Close
+					</button>
+					{#if nextEntry}
+						<button
+							type="button"
+							onclick={() => {
+								assessmentModalOpen = false;
+								if (nextEntry) selectLesson(nextEntry.mIdx, nextEntry.lIdx);
+							}}
+							class="nu-btn-primary h-9.5 px-5 text-[12.5px]"
+						>
+							Continue to Next Lesson <ChevronRight size={14} />
+						</button>
+					{:else}
+						<button
+							type="button"
+							onclick={() => {
+								assessmentModalOpen = false;
+								completionModalOpen = true;
+							}}
+							class="nu-btn-primary h-9.5 px-5 text-[12.5px]"
+						>
+							Finish Course <Trophy size={14} />
+						</button>
+					{/if}
+				{:else}
+					<button
+						type="button"
+						onclick={() => (assessmentModalOpen = false)}
+						class="nu-btn-outline h-9.5 px-4 text-[12.5px]"
+					>
+						Review Lesson
+					</button>
+					<button
+						type="button"
+						onclick={() => {
+							assessmentModalOpen = false;
+							assessmentResult = null;
+							assessmentAnswers = {};
+						}}
+						class="nu-btn-primary h-9.5 px-5 text-[12.5px]"
+					>
+						<RotateCcw size={14} /> Retake Assessment
+					</button>
+				{/if}
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- 1:1 COURSE COMPLETION CONGRATULATIONS MODAL matching NU-Front/src/course_page.py (lines 3066-3162) -->
+{#if completionModalOpen}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2.5 backdrop-blur-xs sm:p-4">
+		<div
+			in:scale={{ start: 0.94, duration: 240 }}
+			class="flex max-h-[90dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-[20px] border border-[var(--nu-outline)] bg-[var(--nu-surface)] shadow-2xl"
+		>
+			<!-- Celebratory Amber-Orange Hero -->
+			<div
+				class="relative flex flex-col items-center gap-1.5 px-6 py-6 text-center text-white"
+				style="background: linear-gradient(135deg, #D97706, #EA580C, #C2410C);"
+			>
+				<button
+					type="button"
+					onclick={() => (completionModalOpen = false)}
+					aria-label="Close celebration"
+					class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30"
+				>
+					<X size={16} />
+				</button>
+				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 shadow-inner">
+					<Award size={34} />
+				</div>
+				<span class="rounded-full bg-white/20 px-3 py-0.5 text-[9.5px] font-extrabold tracking-wider uppercase">
+					🎉 100% COMPLETED · CURRICULUM MASTERED
+				</span>
+				<h2 class="text-[23px] font-black leading-tight">Congratulations!</h2>
+				<p class="max-w-xs text-[13px] text-white/90">
+					You've completed {courseData?.course_title || courseData?.name || 'the course'}!
+				</p>
+			</div>
+
+			<!-- Body: Certificate + Course Rating -->
+			<div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+				{#if courseData?.auto_certificate !== false}
+					<div class="nu-card space-y-2.5 p-4 text-center">
+						<div class="text-[13.5px] font-extrabold">Verified Certificate Ready</div>
+						<p class="text-[12px] text-[var(--nu-muted)]">
+							Download your official Nu Age completion credential.
+						</p>
+						<button
+							type="button"
+							disabled={certLoading}
+							onclick={handleCertificate}
+							class="nu-btn-primary nu-tactile h-10 w-full text-[13px]"
+						>
+							<Award size={15} /> {certLoading ? 'Generating Certificate...' : 'Download Certificate'}
+						</button>
+					</div>
+				{/if}
+
+				<div class="nu-card space-y-2 p-4 text-center">
+					<div class="text-[13px] font-extrabold">
+						{ratingDone ? 'Thank you for your rating!' : 'Rate this course'}
+					</div>
+					<div class="flex items-center justify-center gap-1.5">
+						{#each [1, 2, 3, 4, 5] as s}
+							<button
+								type="button"
+								disabled={ratingSubmitting}
+								onclick={() => submitRating(s)}
+								aria-label="Rate {s} stars"
+								class="nu-tactile p-1 {s <= selectedRating ? 'text-amber-400 scale-110' : 'text-[var(--nu-muted)]'}"
+							>
+								<Star size={24} fill={s <= selectedRating ? 'currentColor' : 'none'} />
+							</button>
+						{/each}
+					</div>
+				</div>
+			</div>
+
+			<!-- Action Footer -->
+			<div class="flex flex-col gap-2 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] px-5 py-3.5">
+				<a
+					href="/courses/{courseId}/stats"
+					class="nu-btn-primary nu-tactile h-10 w-full text-[13px] no-underline"
+				>
+					View Course Results & Stats
+				</a>
+				<a
+					href="/courses"
+					class="nu-btn-outline nu-tactile h-9.5 w-full text-[12.5px] no-underline"
+				>
+					<ArrowLeft size={14} /> Return to Courses
+				</a>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
 	:global(.nu-prose h1),
