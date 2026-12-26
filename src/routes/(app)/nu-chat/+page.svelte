@@ -475,7 +475,9 @@
 			]);
 			if (mRes.ok) {
 				const d = mRes.data;
-				messages = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : [];
+				const raw = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : [];
+				// 1:1 with NU-Front/src/chat_view.py:3648 (`chronological = list(reversed(history))`)
+				messages = [...raw].reverse();
 			}
 			if (memRes.ok) {
 				const md = memRes.data;
@@ -562,7 +564,8 @@
 					const mRes = await get_channel_messages(undefined, cid, 60, 0);
 					if (mRes.ok) {
 						const d = mRes.data;
-						messages = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : messages;
+						const raw = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : [];
+						if (raw.length > 0) messages = [...raw].reverse();
 						await scrollToBottom();
 					}
 				}, 2500);
