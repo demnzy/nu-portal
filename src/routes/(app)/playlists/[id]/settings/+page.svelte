@@ -9,7 +9,8 @@
 		Eye,
 		Loader2,
 		Globe,
-		Lock
+		Lock,
+		CheckCircle2
 	} from '@lucide/svelte';
 	import { get_playlist, update_playlist } from '$lib/api/generated/playlists.generated';
 	import { notificationStore } from '$lib/services/notifications.svelte';
@@ -17,11 +18,12 @@
 	const playlistId = $derived(page.params.id ?? '');
 
 	let loading = $state(true);
-	let saving = $state(false);
+	let savingGeneral = $state(false);
+	let savingAccess = $state(false);
 	let name = $state('');
 	let description = $state('');
-	let imageUrl = $state('');
 	let isPublic = $state(false);
+	let courses = $state<any[]>([]);
 
 	onMount(async () => {
 		loading = true;
@@ -31,60 +33,89 @@
 				const p = res.data;
 				name = p.name || '';
 				description = p.description || '';
-				imageUrl = p.image_url || '';
-				isPublic = Boolean(p.public);
+				// Exact field resolution from NU-Front/src/playlist_settings.py:126
+				isPublic = Boolean('is_public' in p ? p.is_public : p.public);
+				const raw = p.playlist_courses || p.courses || [];
+				courses = raw.map((item: any) => (item?.course ? item.course : item)).filter(Boolean);
 			}
 		} finally {
 			loading = false;
 		}
 	});
 
-	async function saveSettings(e: SubmitEvent) {
+	async function saveGeneral(e: SubmitEvent) {
 		e.preventDefault();
 		if (!name.trim()) {
-			notificationStore.showToast('Playlist title is required.', 'error');
+			notificationStore.showToast('Pathway name cannot be empty.', 'error');
 			return;
 		}
-		saving = true;
+		savingGeneral = true;
 		try {
-			const payload: Record<string, any> = {
-				name: name.trim(),
-				description: description.trim(),
-				public: isPublic
-			};
-			if (imageUrl.trim()) payload.image_url = imageUrl.trim();
-			const res = await update_playlist(undefined, playlistId, payload);
-			if (res.ok) {
-				notificationStore.showToast('Playlist settings saved!', 'success');
+			const [r1, r2] = await Promise.all([
+				update_playlist(undefined, playlistId, { name: name.trim() }),
+				update_playlist(undefined, playlistId, { description: description.trim() })
+			]);
+			if (r1.ok && r2.ok && !(r1.data as any)?.error && !(r2.data as any)?.error) {
+				notificationStore.showToast('Pathway details saved successfully.', 'success');
 			} else {
 				notificationStore.showToast(
-					(res.data as any)?.detail || 'Failed to update playlist settings.',
+					(r1.data as any)?.detail || (r2.data as any)?.detail || 'Failed to update pathway details.',
 					'error'
 				);
 			}
 		} finally {
-			saving = false;
+			savingGeneral = false;
+		}
+	}
+
+	async function saveVisibility() {
+		savingAccess = true;
+		try {
+			// Exact key from NU-Front/src/playlist_settings.py:372
+			const res = await update_playlist(undefined, playlistId, { is_public: isPublic });
+			if (res.ok && !(res.data as any)?.error) {
+				notificationStore.showToast('Pathway visibility updated.', 'success');
+			} else {
+				notificationStore.showToast(
+					(res.data as any)?.detail || (res.data as any)?.error || 'Failed to update visibility.',
+					'error'
+				);
+			}
+		} finally {
+			savingAccess = false;
 		}
 	}
 </script>
 
 <svelte:head>
-	<title>Playlist Settings — {name || 'Nu Age'}</title>
+	<title>Pathway Settings — {name || 'Nu Age'}</title>
 </svelte:head>
 
+<!-- 1:1 port of NU-Front/src/playlist_settings.py -->
 <div class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-5 pb-28 sm:px-6">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="flex items-center gap-3">
 			<a
-				href="/playlists/{playlistId}/build"
+				href="/organisations"
 				class="nu-tactile flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] no-underline"
-				aria-label="Back to Playlist Builder"
+				aria-label="Back to Organisations"
 			>
 				<ArrowLeft size={16} />
 			</a>
 			<div>
-				<h1 class="text-[19px] font-black tracking-tight">Playlist Settings</h1>
-				<p class="text-[12px] text-[var(--nu-muted)]">Update metadata, cover image, and learner visibility.</p>
+				<div class="flex items-center gap-2">
+					<h1 class="text-[19px] font-black tracking-tight">{name || 'Pathway Settings'}</h1>
+					<span
+						class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold text-white {isPublic
+							? 'bg-emerald-700'
+							: 'bg-blue-700'}"
+					>
+						{#if isPublic}<Globe size={10} /> PUBLIC TRACK{:else}<Lock size={10} /> CAMPUS TRACK{/if}
+					</span>
+				</div>
+				<p class="text-[12px] text-[var(--nu-muted)]">
+					{courses.length} Sequenced {courses.length === 1 ? 'Course' : 'Courses'} in Pathway
+				</p>
 			</div>
 		</div>
 
@@ -93,7 +124,7 @@
 				<Eye size={14} /> Preview
 			</a>
 			<a href="/playlists/{playlistId}/build" class="nu-btn-outline h-9 px-3 text-[12px] no-underline">
-				<Layers size={14} /> Sequence
+				<Layers size={14} /> Builder
 			</a>
 			<a href="/playlists/{playlistId}/analytics" class="nu-btn-outline h-9 px-3 text-[12px] no-underline">
 				<BarChart3 size={14} /> Analytics
@@ -103,62 +134,132 @@
 
 	{#if loading}
 		<div class="nu-card flex items-center justify-center gap-2 p-12 text-[13px] text-[var(--nu-muted)]">
-			<Loader2 size={16} class="animate-spin" /> Loading playlist settings...
+			<Loader2 size={16} class="animate-spin" /> Loading pathway settings...
 		</div>
 	{:else}
-		<form onsubmit={saveSettings} class="nu-card space-y-4 p-5 sm:p-6">
-			<div>
-				<label for="pl-name" class="mb-1 block text-[12px] font-bold">Playlist Title *</label>
-				<input id="pl-name" bind:value={name} required class="nu-input w-full" placeholder="e.g. 300L Engineering Track" />
-			</div>
-
-			<div>
-				<label for="pl-desc" class="mb-1 block text-[12px] font-bold">Description</label>
-				<textarea id="pl-desc" rows="4" bind:value={description} class="nu-input w-full" placeholder="What learners will master in this pathway..."></textarea>
-			</div>
-
-			<div>
-				<label for="pl-img" class="mb-1 block text-[12px] font-bold">Cover Image URL (Optional)</label>
-				<input id="pl-img" bind:value={imageUrl} class="nu-input w-full" placeholder="https://..." />
-				{#if imageUrl.trim()}
-					<img
-						src={imageUrl}
-						alt="Playlist cover preview"
-						referrerpolicy="no-referrer"
-						class="mt-2.5 h-36 w-full rounded-xl object-cover"
-					/>
-				{/if}
-			</div>
-
-			<div class="flex items-center justify-between rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/50 p-3.5">
-				<div class="flex items-center gap-2.5">
-					{#if isPublic}
-						<Globe size={18} class="text-emerald-600" />
-					{:else}
-						<Lock size={18} class="text-[var(--nu-muted)]" />
-					{/if}
-					<div>
-						<p class="text-[13px] font-bold">{isPublic ? 'Public Pathway' : 'Private / Organisation Only'}</p>
-						<p class="text-[11.5px] text-[var(--nu-muted)]">
-							{isPublic
-								? 'Visible to learners across the Nu Age Explore catalog.'
-								: 'Only members of your organisation can see and enroll.'}
-						</p>
-					</div>
+		<!-- CARD 1: GENERAL INFORMATION -->
+		<form onsubmit={saveGeneral} class="nu-card space-y-4 p-5">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div>
+					<h2 class="text-[15px] font-extrabold">General Information</h2>
+					<p class="text-[11.5px] text-[var(--nu-muted)]">Foundational pathway identity and pedagogical overview</p>
 				</div>
-				<input type="checkbox" bind:checked={isPublic} class="h-4 w-4 accent-[var(--nu-primary)]" />
-			</div>
-
-			<div class="flex justify-end pt-2">
 				<button
 					type="submit"
-					disabled={saving}
-					class="nu-btn-primary nu-tactile h-10 px-5 text-[13px] disabled:opacity-50"
+					disabled={savingGeneral}
+					class="nu-btn-primary nu-tactile h-9 px-4 text-[12px] disabled:opacity-50"
 				>
-					{#if saving}<Loader2 size={15} class="animate-spin" />{:else}<Save size={15} />{/if}
+					{#if savingGeneral}<Loader2 size={14} class="animate-spin" />{:else}<Save size={14} />{/if}
 					Save Changes
 				</button>
 			</div>
+
+			<div>
+				<label for="pl-name" class="mb-1 block text-[12px] font-bold">Learning Path Name *</label>
+				<input id="pl-name" bind:value={name} required class="nu-input w-full" placeholder="e.g. Distributed Systems & Site Reliability Track" />
+			</div>
+
+			<div>
+				<label for="pl-desc" class="mb-1 block text-[12px] font-bold">Track Curriculum Overview & Learning Objectives</label>
+				<textarea id="pl-desc" rows="3" bind:value={description} class="nu-input w-full" placeholder="Explain the goal of this sequential curriculum..."></textarea>
+			</div>
 		</form>
+
+		<!-- CARD 2: TRACK ACCESS & VISIBILITY -->
+		<div class="nu-card space-y-4 p-5">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div>
+					<h2 class="text-[15px] font-extrabold">Track Access & Visibility</h2>
+					<p class="text-[11.5px] text-[var(--nu-muted)]">Control whether this sequential pathway is restricted to campus or published globally</p>
+				</div>
+				<button
+					type="button"
+					disabled={savingAccess}
+					onclick={saveVisibility}
+					class="nu-btn-primary nu-tactile h-9 px-4 text-[12px] disabled:opacity-50"
+				>
+					{#if savingAccess}<Loader2 size={14} class="animate-spin" />{:else}<Save size={14} />{/if}
+					Save Visibility
+				</button>
+			</div>
+
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				<button
+					type="button"
+					onclick={() => (isPublic = false)}
+					class="flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors {!isPublic
+						? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/10'
+						: 'border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/30'}"
+				>
+					<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]">
+						<Lock size={17} />
+					</div>
+					<div class="min-w-0 flex-1">
+						<div class="flex items-center gap-1.5">
+							<span class="text-[13px] font-bold">Campus Track</span>
+							{#if !isPublic}<CheckCircle2 size={14} class="text-[var(--nu-primary)]" />{/if}
+						</div>
+						<p class="mt-0.5 text-[11px] text-[var(--nu-muted)]">
+							Exclusively accessible to verified students & faculty of this academy
+						</p>
+					</div>
+				</button>
+
+				<button
+					type="button"
+					onclick={() => (isPublic = true)}
+					class="flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors {isPublic
+						? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/10'
+						: 'border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/30'}"
+				>
+					<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]">
+						<Globe size={17} />
+					</div>
+					<div class="min-w-0 flex-1">
+						<div class="flex items-center gap-1.5">
+							<span class="text-[13px] font-bold">Public Track</span>
+							{#if isPublic}<CheckCircle2 size={14} class="text-[var(--nu-primary)]" />{/if}
+						</div>
+						<p class="mt-0.5 text-[11px] text-[var(--nu-muted)]">
+							Discoverable and open to all learners across Nu Age worldwide
+						</p>
+					</div>
+				</button>
+			</div>
+		</div>
+
+		<!-- CARD 3: CURATED CURRICULUM ROADMAP PREVIEW -->
+		<div class="nu-card space-y-3 p-5">
+			<div>
+				<h2 class="text-[15px] font-extrabold">Curated Curriculum Roadmap</h2>
+				<p class="text-[11.5px] text-[var(--nu-muted)]">Sequence courses, set prerequisites, and organize sequential milestones</p>
+			</div>
+
+			{#if courses.length > 0}
+				<div class="space-y-1.5">
+					{#each courses.slice(0, 4) as c, idx}
+						<div class="flex items-center gap-2.5 rounded-lg bg-[var(--nu-surface-container)]/50 px-3 py-2">
+							<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[10px] font-extrabold text-[var(--nu-primary)]">
+								{idx + 1}
+							</span>
+							<span class="truncate text-[12.5px] font-semibold">{c.name || c.title || `Course ${idx + 1}`}</span>
+						</div>
+					{/each}
+					{#if courses.length > 4}
+						<p class="text-[11px] italic text-[var(--nu-muted)]">+ {courses.length - 4} more courses in sequence</p>
+					{/if}
+				</div>
+			{:else}
+				<p class="text-[12px] text-[var(--nu-muted)]">
+					No courses mapped to this roadmap yet. Open the builder to arrange courses.
+				</p>
+			{/if}
+
+			<div class="pt-1">
+				<a href="/playlists/{playlistId}/build" class="nu-btn-primary nu-tactile inline-flex h-9 px-4 text-[12px] no-underline">
+					<Layers size={14} /> Launch Roadmap Builder
+				</a>
+			</div>
+		</div>
 	{/if}
 </div>

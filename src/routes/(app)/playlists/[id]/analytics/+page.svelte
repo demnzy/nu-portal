@@ -10,7 +10,9 @@
 		Search,
 		Layers,
 		Settings,
-		Loader2
+		Loader2,
+		Lightbulb,
+		ExternalLink
 	} from '@lucide/svelte';
 	import {
 		get_playlist,
@@ -62,12 +64,34 @@
 	);
 
 	let tiers = $derived([
-		{ label: 'Mastery (90–100%)', count: learners.filter((l) => Number(l.progress || 0) >= 90).length, bar: 'bg-emerald-500' },
-		{ label: 'Proficient (60–89%)', count: learners.filter((l) => Number(l.progress || 0) >= 60 && Number(l.progress || 0) < 90).length, bar: 'bg-sky-500' },
-		{ label: 'Developing (30–59%)', count: learners.filter((l) => Number(l.progress || 0) >= 30 && Number(l.progress || 0) < 60).length, bar: 'bg-amber-500' },
-		{ label: 'Initiating (1–29%)', count: learners.filter((l) => Number(l.progress || 0) >= 0.1 && Number(l.progress || 0) < 30).length, bar: 'bg-purple-500' },
-		{ label: 'Unstarted (0%)', count: learners.filter((l) => Number(l.progress || 0) < 0.1).length, bar: 'bg-slate-400' }
+		{ label: 'Pathway Graduates (90–100%)', count: learners.filter((l) => Number(l.progress || 0) >= 90).length, bar: 'bg-emerald-500', insight: 'Full track mastery achieved' },
+		{ label: 'Advanced Milestones (60–89%)', count: learners.filter((l) => Number(l.progress || 0) >= 60 && Number(l.progress || 0) < 90).length, bar: 'bg-teal-500', insight: 'Completing final courses' },
+		{ label: 'Mid-Track Pace (30–59%)', count: learners.filter((l) => Number(l.progress || 0) >= 30 && Number(l.progress || 0) < 60).length, bar: 'bg-sky-500', insight: 'Actively progressing through core courses' },
+		{ label: 'Initiating Track (1–29%)', count: learners.filter((l) => Number(l.progress || 0) >= 0.1 && Number(l.progress || 0) < 30).length, bar: 'bg-amber-500', insight: 'Navigating prerequisite lessons' },
+		{ label: 'Not Started (0%)', count: learners.filter((l) => Number(l.progress || 0) < 0.1).length, bar: 'bg-slate-400', insight: 'Enrolled in track, inactive' }
 	]);
+
+	let diagnosis = $derived.by(() => {
+		const tot = Math.max(totalLearners, 1);
+		const mastery = tiers[0].count;
+		const unstarted = tiers[4].count;
+		if (mastery / tot >= 0.35) {
+			return {
+				text: 'Exceptional track completion: over a third of pathfinders reached mastery.',
+				cls: 'bg-emerald-500/12 text-emerald-700 border-emerald-500/30'
+			};
+		}
+		if (unstarted / tot >= 0.5) {
+			return {
+				text: 'High early-stage attrition: Recommend issuing a pathway reminder.',
+				cls: 'bg-amber-500/12 text-amber-700 border-amber-500/30'
+			};
+		}
+		return {
+			text: 'Steady flow: Learners are transitioning fluidly across course milestones.',
+			cls: 'bg-sky-500/12 text-sky-700 border-sky-500/30'
+		};
+	});
 
 	let filteredLearners = $derived(
 		learners.filter((l) => {
@@ -157,7 +181,11 @@
 		<!-- Mastery Distribution + Milestone Funnel -->
 		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 			<div class="nu-card space-y-3 p-5">
-				<h2 class="text-[14.5px] font-extrabold">Progress Mastery Distribution</h2>
+				<h2 class="text-[14.5px] font-extrabold">Pathway Progression Distribution</h2>
+				<div class="flex items-center gap-2 rounded-lg border px-3 py-2 text-[11.5px] font-semibold {diagnosis.cls}">
+					<Lightbulb size={15} class="shrink-0" />
+					<span>{diagnosis.text}</span>
+				</div>
 				{#each tiers as t}
 					{@const pct = totalLearners > 0 ? Math.round((t.count / totalLearners) * 100) : 0}
 					<div class="space-y-1">
@@ -168,6 +196,7 @@
 						<div class="h-2 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">
 							<div class="h-full rounded-full {t.bar}" style="width: {pct}%;"></div>
 						</div>
+						<p class="text-[10.5px] text-[var(--nu-muted)]">{t.insight}</p>
 					</div>
 				{/each}
 			</div>
@@ -182,8 +211,11 @@
 						{@const reached = learners.filter((l) => Number(l.progress || 0) >= stepThresh - 0.5).length}
 						{@const pct = totalLearners > 0 ? Math.round((reached / totalLearners) * 100) : 0}
 						<div class="space-y-1">
-							<div class="flex justify-between gap-2 text-[12px] font-semibold">
-								<span class="truncate">{idx + 1}. {c.name || c.title}</span>
+							<div class="flex items-center justify-between gap-2 text-[12px] font-semibold">
+								<a href="/courses/{c.id}" class="inline-flex min-w-0 items-center gap-1 truncate text-[var(--nu-on-surface)] no-underline hover:underline">
+									<span class="truncate">{idx + 1}. {c.name || c.title}</span>
+									<ExternalLink size={11} class="shrink-0 text-[var(--nu-muted)]" />
+								</a>
 								<span class="shrink-0 text-[var(--nu-muted)]">{reached}/{totalLearners} ({pct}%)</span>
 							</div>
 							<div class="h-2 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container)]">

@@ -143,10 +143,93 @@
 	} | null>(null);
 	let verifyingUpgrade = $state(false);
 
-	// Invite Member Form
+	// Invite Member & Members Tab State (1:1 with org_members_tab.py & org_member_role_modal.py)
 	let inviteEmail = $state('');
-	let inviteRole = $state<'student' | 'teacher' | 'admin'>('student');
+	let inviteRole = $state<'STUDENT' | 'TEACHER'>('STUDENT');
 	let inviting = $state(false);
+	let memberSearch = $state('');
+	let memberFilter = $state<'all' | 'staff' | 'students' | 'invites'>('all');
+	let roleModalMember = $state<any | null>(null);
+	let roleModalSelected = $state<'STUDENT' | 'TEACHER' | 'STAFF'>('STUDENT');
+	let savingRole = $state(false);
+	let removeModalMember = $state<any | null>(null);
+	let removingMember = $state(false);
+
+	let filteredMembers = $derived.by(() => {
+		const q = memberSearch.trim().toLowerCase();
+		return members.filter((m) => {
+			if (q) {
+				const hay = `${m.first_name ?? ''} ${m.last_name ?? ''} ${m.email ?? ''} ${m.username ?? ''}`.toLowerCase();
+				if (!hay.includes(q)) return false;
+			}
+			const r = String(m.role ?? 'STUDENT').toUpperCase();
+			if (memberFilter === 'staff') {
+				return ['TEACHER', 'STAFF', 'ADMIN', 'OWNER', 'INSTRUCTOR'].includes(r);
+			}
+			if (memberFilter === 'students') {
+				return r === 'STUDENT';
+			}
+			return true;
+		});
+	});
+
+	function openRoleModal(m: any) {
+		roleModalMember = m;
+		const r = String(m.role ?? 'STUDENT').toUpperCase();
+		if (r === 'TEACHER' || r === 'INSTRUCTOR') roleModalSelected = 'TEACHER';
+		else if (r === 'STAFF') roleModalSelected = 'STAFF';
+		else roleModalSelected = 'STUDENT';
+	}
+
+	async function saveMemberRoleModal() {
+		if (!activeOrg?.id || !roleModalMember || savingRole) return;
+		const uid = String(roleModalMember.id ?? roleModalMember.user_id);
+		savingRole = true;
+		try {
+			const res = await update_org_member_role(
+				undefined,
+				String(activeOrg.id),
+				uid,
+				roleModalSelected.toLowerCase()
+			);
+			if (res.ok && !res.data?.error) {
+				members = members.map((m) =>
+					String(m.id ?? m.user_id) === uid ? { ...m, role: roleModalSelected } : m
+				);
+				notificationStore.showToast(
+					`Role updated to ${roleModalSelected.charAt(0) + roleModalSelected.slice(1).toLowerCase()}.`,
+					'success'
+				);
+				roleModalMember = null;
+			} else {
+				notificationStore.showToast(res.data?.detail || res.data?.error || 'Could not update role.', 'error');
+			}
+		} finally {
+			savingRole = false;
+		}
+	}
+
+	async function confirmRemoveMemberModal() {
+		if (!activeOrg?.id || !removeModalMember || removingMember) return;
+		const uid = String(removeModalMember.id ?? removeModalMember.user_id);
+		const name =
+			`${removeModalMember.first_name ?? ''} ${removeModalMember.last_name ?? ''}`.trim() ||
+			removeModalMember.email ||
+			'Member';
+		removingMember = true;
+		try {
+			const res = await remove_organisation_member(undefined, String(activeOrg.id), uid);
+			if (res.ok && !res.data?.error) {
+				members = members.filter((m) => String(m.id ?? m.user_id) !== uid);
+				notificationStore.showToast(`${name} was removed from ${activeOrg.name || 'workspace'}.`, 'info');
+				removeModalMember = null;
+			} else {
+				notificationStore.showToast(res.data?.detail || res.data?.error || 'Could not remove member.', 'error');
+			}
+		} finally {
+			removingMember = false;
+		}
+	}
 
 	// Create Playlist Modal (1:1 with org_playlists_tab.py:265-272)
 	let createPlaylistOpen = $state(false);
@@ -1017,22 +1100,40 @@
 				{/if}
 			</div>
 
-		<!-- TAB 2: MEMBERS & INVITES -->
+		<!-- TAB 2: MEMBERS & FACULTY (1:1 with org_members_tab.py & org_member_role_modal.py) -->
 		{:else if activeTab === 'members'}
 			<div class="space-y-4">
+				<!-- Header Row -->
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h3 class="text-[15.5px] font-extrabold">Members & Faculty</h3>
+						<p class="text-[11.5px] text-[var(--nu-muted)]">
+							{members.length} total community {members.length === 1 ? 'member' : 'members'} enrolled
+						</p>
+					</div>
+					{#if isOrgAdmin}
+						<a
+							href="/organisations/{orgId}/invite-members"
+							class="nu-btn-primary nu-tactile h-9 px-3.5 text-[12px] no-underline"
+						>
+							<Send size={13} /> Invite Member
+						</a>
+					{/if}
+				</div>
+
+				<!-- Quick Invite Form (exact STUDENT / TEACHER roles) -->
 				{#if isOrgAdmin}
-					<form onsubmit={handleSendInvite} class="nu-card flex flex-col gap-2.5 p-4 sm:flex-row sm:items-center">
+					<form onsubmit={handleSendInvite} class="nu-card flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center">
 						<input
 							type="email"
 							required
 							bind:value={inviteEmail}
-							placeholder="Invite learner or tutor by email..."
+							placeholder="Quick invite by email (colleague@university.edu)..."
 							class="nu-input h-9.5 flex-1 text-[12.5px]"
 						/>
-						<select bind:value={inviteRole} class="nu-input h-9.5 text-[12.5px] sm:w-36">
-							<option value="student">Student</option>
-							<option value="teacher">Teacher</option>
-							<option value="admin">Admin</option>
+						<select bind:value={inviteRole} class="nu-input h-9.5 text-[12.5px] sm:w-44">
+							<option value="STUDENT">Student Member</option>
+							<option value="TEACHER">Teacher / Instructor</option>
 						</select>
 						<button type="submit" disabled={inviting} class="nu-btn-primary nu-tactile h-9.5 px-4 text-[12px]">
 							<Send size={13} /> {inviting ? 'Sending...' : 'Send Invite'}
@@ -1040,23 +1141,78 @@
 					</form>
 				{/if}
 
-				{#if pendingInvites.length > 0}
-					<div class="space-y-2">
-						<h3 class="text-[12px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
-							Pending Invitations ({pendingInvites.length})
-						</h3>
+				<!-- Search + 4 Role Filter Pills -->
+				<div class="space-y-2.5">
+					<div class="relative">
+						<Search size={14} class="pointer-events-none absolute top-3 left-3 text-[var(--nu-muted)]" />
+						<input
+							type="search"
+							bind:value={memberSearch}
+							placeholder="Search members by name or email..."
+							class="nu-input h-9.5 w-full pl-9 text-[12.5px]"
+						/>
+					</div>
+
+					<div class="flex flex-wrap items-center gap-1.5">
+						{#each [
+							{ id: 'all', label: `All (${members.length})` },
+							{ id: 'staff', label: `Faculty & Staff (${staffCount})` },
+							{ id: 'students', label: `Students (${studentCount})` },
+							{ id: 'invites', label: `Pending Invites${pendingInvites.length ? ` (${pendingInvites.length})` : ''}` }
+						] as chip}
+							<button
+								type="button"
+								onclick={() => (memberFilter = chip.id as any)}
+								class="nu-tactile rounded-full border px-3 py-1 text-[11.5px] font-bold {memberFilter === chip.id
+									? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+									: 'border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-muted)]'}"
+							>
+								{chip.label}
+							</button>
+						{/each}
+					</div>
+				</div>
+
+				{#if memberFilter === 'invites'}
+					{#if pendingInvites.length === 0}
+						<div class="nu-card space-y-2 py-10 text-center">
+							<Mail size={34} class="mx-auto text-[var(--nu-muted)] opacity-45" />
+							<p class="text-[14px] font-bold">No pending invitations</p>
+							<p class="text-[12px] text-[var(--nu-muted)]">All sent invites have been claimed or expired.</p>
+							{#if isOrgAdmin}
+								<a
+									href="/organisations/{orgId}/invite-members"
+									class="nu-btn-primary nu-tactile mt-2 inline-flex h-9 px-4 text-[12px] no-underline"
+								>
+									Send New Invite
+								</a>
+							{/if}
+						</div>
+					{:else}
 						<div class="space-y-2">
 							{#each pendingInvites as inv (inv.id)}
-								<div class="nu-card flex items-center justify-between gap-3 p-3">
-									<div class="min-w-0">
-										<div class="truncate text-[13px] font-bold">{inv.email || inv.target_email}</div>
-										<div class="text-[11px] text-[var(--nu-muted)]">Role: {inv.role || 'student'}</div>
+								{@const invEmail = inv.email || inv.target_email || 'Invitation Link'}
+								{@const invRole = String(inv.role || 'STUDENT').toUpperCase()}
+								<div class="nu-card flex flex-wrap items-center justify-between gap-3 p-3.5">
+									<div class="flex min-w-0 items-center gap-3">
+										<div class="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full bg-amber-500/12 text-amber-600">
+											<Mail size={16} />
+										</div>
+										<div class="min-w-0">
+											<div class="flex items-center gap-2">
+												<span class="truncate text-[13.5px] font-bold">{invEmail}</span>
+												<span class="rounded-md bg-amber-500/12 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-amber-700">
+													{invRole}
+												</span>
+											</div>
+											<div class="text-[11px] text-[var(--nu-muted)]">Invitation Pending Acceptance</div>
+										</div>
 									</div>
 									{#if isOrgAdmin}
 										<button
 											type="button"
 											onclick={() => void handleRevokeInvite(String(inv.id))}
-											class="nu-btn-outline h-8 px-2.5 text-[11px] text-red-500"
+											class="rounded-lg border border-red-500/30 px-3 py-1 text-[11.5px] font-bold text-red-600 hover:bg-red-500/10"
 										>
 											Revoke
 										</button>
@@ -1064,59 +1220,195 @@
 								</div>
 							{/each}
 						</div>
+					{/if}
+				{:else if filteredMembers.length === 0}
+					<div class="nu-card space-y-2 py-10 text-center">
+						<Users size={34} class="mx-auto text-[var(--nu-muted)] opacity-45" />
+						<p class="text-[14px] font-bold">
+							{memberSearch.trim() || memberFilter !== 'all'
+								? 'No members match your search criteria.'
+								: 'No members enrolled yet.'}
+						</p>
+						{#if memberSearch.trim() || memberFilter !== 'all'}
+							<button
+								type="button"
+								onclick={() => {
+									memberSearch = '';
+									memberFilter = 'all';
+								}}
+								class="nu-btn-outline mt-1 inline-flex h-8.5 px-3 text-[12px]"
+							>
+								Reset Filters
+							</button>
+						{/if}
 					</div>
-				{/if}
-
-				<div class="space-y-2">
-					<h3 class="text-[12px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
-						Active Members ({members.length})
-					</h3>
-					{#if members.length === 0}
-						<div class="nu-card p-6 text-center text-[12.5px] text-[var(--nu-muted)]">No members yet.</div>
-					{:else}
-						<div class="grid gap-2.5 sm:grid-cols-2">
-							{#each members as m (m.id ?? m.user_id)}
-								{@const uid = String(m.id ?? m.user_id)}
-								{@const mName = `${m.first_name ?? ''} ${m.last_name ?? ''}`.trim() || m.username || m.email || 'Member'}
-								<div class="nu-card flex items-center justify-between gap-2.5 p-3">
-									<div class="flex min-w-0 items-center gap-2.5">
-										<UserAvatar src={m.profile_picture_url || m.avatar_url || null} name={mName} size={36} />
-										<div class="min-w-0">
-											<div class="truncate text-[13px] font-bold">{mName}</div>
-											<div class="truncate text-[11px] text-[var(--nu-muted)]">{m.email || `@${m.username || ''}`}</div>
-										</div>
-									</div>
-									<div class="flex shrink-0 items-center gap-1.5">
-										{#if isOrgAdmin && uid !== currentUserId}
-											<select
-												value={String(m.role || 'student').toLowerCase()}
-												onchange={(e) => void handleChangeMemberRole(uid, (e.currentTarget as HTMLSelectElement).value)}
-												class="nu-input h-8 px-2 text-[11px]"
+				{:else}
+					<div class="space-y-2">
+						{#each filteredMembers as m (m.id ?? m.user_id)}
+							{@const uid = String(m.id ?? m.user_id)}
+							{@const isOwner = uid === String(activeOrg.owner_id ?? '')}
+							{@const roleUpper = isOwner ? 'OWNER' : String(m.role || 'STUDENT').toUpperCase()}
+							{@const mName = `${m.first_name ?? ''} ${m.last_name ?? ''}`.trim() || m.username || m.email || 'Academy Member'}
+							<div class="nu-card flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3">
+								<div class="flex min-w-0 items-center gap-3">
+									<UserAvatar src={m.profile_picture_url || m.avatar_url || null} name={mName} size={38} />
+									<div class="min-w-0">
+										<div class="flex flex-wrap items-center gap-2">
+											<a href="/member/{uid}" class="truncate text-[13.5px] font-bold text-[var(--nu-on-surface)] no-underline hover:underline">
+												{mName}
+											</a>
+											<span
+												class="rounded-md px-2 py-0.5 text-[9.5px] font-extrabold uppercase {roleUpper === 'OWNER'
+													? 'bg-indigo-500/12 text-indigo-600'
+													: roleUpper === 'ADMIN' || roleUpper === 'STAFF'
+														? 'bg-blue-500/12 text-blue-600'
+														: roleUpper === 'TEACHER' || roleUpper === 'INSTRUCTOR'
+															? 'bg-amber-500/12 text-amber-700'
+															: 'bg-[var(--nu-surface-container)] text-[var(--nu-muted)]'}"
 											>
-												<option value="student">Student</option>
-												<option value="teacher">Teacher</option>
-												<option value="admin">Admin</option>
-											</select>
-											<button
-												type="button"
-												onclick={() => void handleRemoveMember(uid)}
-												aria-label="Remove {mName}"
-												class="p-1.5 text-[var(--nu-muted)] hover:text-red-500"
-											>
-												<Trash2 size={14} />
-											</button>
-										{:else}
-											<span class="rounded-full bg-[var(--nu-surface-container)] px-2.5 py-0.5 text-[10.5px] font-bold capitalize">
-												{m.role || 'member'}
+												{roleUpper}
 											</span>
-										{/if}
+										</div>
+										<div class="truncate text-[11.5px] text-[var(--nu-muted)]">{m.email || `@${m.username || ''}`}</div>
 									</div>
 								</div>
+
+								<div class="flex shrink-0 items-center gap-1.5">
+									{#if m.email}
+										<button
+											type="button"
+											onclick={async () => {
+												await safeSetClipboard(String(m.email));
+												notificationStore.showToast('Email copied to clipboard!', 'success');
+											}}
+											title="Copy Email"
+											class="rounded-lg border border-[var(--nu-outline)] p-1.5 text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]"
+										>
+											<Copy size={13} />
+										</button>
+									{/if}
+									{#if isOrgAdmin && !isOwner && uid !== currentUserId}
+										<button
+											type="button"
+											onclick={() => openRoleModal(m)}
+											class="rounded-lg border border-[var(--nu-outline)] px-2.5 py-1 text-[11px] font-bold hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)]"
+										>
+											Change Role
+										</button>
+										<button
+											type="button"
+											onclick={() => (removeModalMember = m)}
+											aria-label="Remove {mName}"
+											title="Remove Member"
+											class="rounded-lg border border-red-500/25 p-1.5 text-red-600 hover:bg-red-500/10"
+										>
+											<Trash2 size={13} />
+										</button>
+									{/if}
+								</div>
+							</div>
+						{/each}
+					</div>
+				{/if}
+			</div>
+
+			<!-- Change Role Modal (1:1 with org_member_role_modal.py) -->
+			{#if roleModalMember}
+				{@const rmName = `${roleModalMember.first_name ?? ''} ${roleModalMember.last_name ?? ''}`.trim() || roleModalMember.email || 'Member'}
+				<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs">
+					<div class="nu-card w-full max-w-md space-y-4 p-5">
+						<div class="flex items-center justify-between">
+							<h3 class="text-[15px] font-extrabold">Change Role: {rmName}</h3>
+							<button type="button" onclick={() => (roleModalMember = null)} class="rounded-lg p-1 text-[var(--nu-muted)]">
+								<X size={16} />
+							</button>
+						</div>
+						<p class="text-[12px] text-[var(--nu-muted)]">Select a permission level within this workspace:</p>
+
+						<div class="space-y-2">
+							{#each [
+								{
+									key: 'STUDENT',
+									title: 'Student / Learner',
+									desc: 'Enrolls in courses, attends cohorts, takes exams, and tracks personal progress.'
+								},
+								{
+									key: 'TEACHER',
+									title: 'Faculty & Instructor',
+									desc: 'Can create courses, author curricula, inspect student grades, and lead live sessions.'
+								},
+								{
+									key: 'STAFF',
+									title: 'Operations & Staff',
+									desc: 'Can manage invitations, monitor student enrollments, and coordinate schedules.'
+								}
+							] as r}
+								<button
+									type="button"
+									onclick={() => (roleModalSelected = r.key as any)}
+									class="flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors {roleModalSelected === r.key
+										? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/10'
+										: 'border-[var(--nu-outline)] bg-[var(--nu-card)]'}"
+								>
+									<input
+										type="radio"
+										name="org-role-select"
+										checked={roleModalSelected === r.key}
+										readonly
+										class="mt-1 accent-[var(--nu-primary)]"
+									/>
+									<div>
+										<p class="text-[13px] font-bold">{r.title}</p>
+										<p class="text-[11px] text-[var(--nu-muted)]">{r.desc}</p>
+									</div>
+								</button>
 							{/each}
 						</div>
-					{/if}
+
+						<div class="flex justify-end gap-2 pt-1">
+							<button type="button" onclick={() => (roleModalMember = null)} class="nu-btn-outline h-9 px-3.5 text-[12px]">Cancel</button>
+							<button
+								type="button"
+								disabled={savingRole}
+								onclick={() => void saveMemberRoleModal()}
+								class="nu-btn-primary h-9 px-4 text-[12px] disabled:opacity-50"
+							>
+								{savingRole ? 'Updating Role...' : 'Save Role'}
+							</button>
+						</div>
+					</div>
 				</div>
-			</div>
+			{/if}
+
+			<!-- Remove Member Confirmation Modal (1:1 with org_members_tab.py) -->
+			{#if removeModalMember}
+				{@const delName = `${removeModalMember.first_name ?? ''} ${removeModalMember.last_name ?? ''}`.trim() || 'Member'}
+				<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs">
+					<div class="nu-card w-full max-w-md space-y-3 p-5">
+						<h3 class="text-[15.5px] font-extrabold text-red-600">Remove Member</h3>
+						<p class="text-[13px]">
+							Are you sure you want to remove <strong>{delName}</strong> from {activeOrg.name}?
+						</p>
+						{#if removeModalMember.email}
+							<p class="text-[12px] text-[var(--nu-muted)]">Email: {removeModalMember.email}</p>
+						{/if}
+						<p class="text-[12px] font-medium text-red-600">
+							They will immediately lose access to all courses and private resources in this organization.
+						</p>
+						<div class="flex justify-end gap-2 pt-2">
+							<button type="button" onclick={() => (removeModalMember = null)} class="nu-btn-outline h-9 px-3.5 text-[12px]">Cancel</button>
+							<button
+								type="button"
+								disabled={removingMember}
+								onclick={() => void confirmRemoveMemberModal()}
+								class="rounded-xl bg-red-600 px-4 py-2 text-[12px] font-bold text-white disabled:opacity-50"
+							>
+								{removingMember ? 'Removing...' : 'Remove'}
+							</button>
+						</div>
+					</div>
+				</div>
+			{/if}
 
 		<!-- TAB 3: PLAYLISTS / LEARNING TRACKS (1:1 with org_playlists_tab.py) -->
 		{:else if activeTab === 'playlists'}

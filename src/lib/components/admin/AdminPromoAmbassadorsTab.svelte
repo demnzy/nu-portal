@@ -13,7 +13,13 @@
 		Clock,
 		CheckCircle2,
 		XCircle,
-		Building2
+		Building2,
+		Send,
+		Phone,
+		UserCheck,
+		UserSearch,
+		Flame,
+		BookOpen
 	} from '@lucide/svelte';
 	import {
 		createAdminPromoCodeApi,
@@ -49,8 +55,28 @@
 
 	let subTab = $state<'promos' | 'badges' | 'ambassadors'>('promos');
 	let ambMode = $state<'roster' | 'applications'>('roster');
-	let appFilter = $state<'all' | 'pending' | 'approved' | 'rejected'>('pending');
+	let appFilter = $state<'all' | 'pending' | 'approved' | 'rejected'>('all');
 	let universities = $state<string[]>([]);
+
+	// Ambassador Roster KPIs (1:1 with platform_admin_view.py:15730-15820)
+	let activeAmbCount = $derived(ambassadors.filter((a) => a.status === 'active').length);
+	let pendingAmbCount = $derived(
+		ambassadors.filter((a) => a.status === 'pending' || a.status === 'invited').length
+	);
+	let totalReferralsCount = $derived(
+		ambassadors.reduce((sum, a) => sum + Number(a.students_referred_count ?? 0), 0)
+	);
+
+	// Ambassador Applications KPIs (1:1 with platform_admin_view.py:16017-16130)
+	let appPendingCount = $derived(
+		applications.filter((ap) => String(ap.status || 'pending').toLowerCase() === 'pending').length
+	);
+	let appApprovedCount = $derived(
+		applications.filter((ap) => String(ap.status || '').toLowerCase() === 'approved').length
+	);
+	let appRejectedCount = $derived(
+		applications.filter((ap) => String(ap.status || '').toLowerCase() === 'rejected').length
+	);
 
 	const BADGE_ICON_OPTIONS = [
 		'STAR_ROUNDED',
@@ -295,12 +321,19 @@
 	}
 
 	async function approveApp(appId: string) {
-		const { status: st } = await approveAmbassadorApplicationApi(token, appId);
-		if (st === 200) {
-			notificationStore.showToast('Application approved!', 'success');
+		notificationStore.showToast('Approving application and delivering invitation...', 'info');
+		const { status: st, data: res } = await approveAmbassadorApplicationApi(token, appId);
+		if (st === 200 || st === 201) {
+			notificationStore.showToast(
+				(res as any)?.message || 'Application approved! Invitation dispatched.',
+				'success'
+			);
 			await onReload();
 		} else {
-			notificationStore.showToast('Failed to approve application', 'error');
+			notificationStore.showToast(
+				(res as any)?.detail || 'Failed to approve application',
+				'error'
+			);
 		}
 	}
 
@@ -497,136 +530,304 @@
 			{/each}
 		</div>
 
-	<!-- AMBASSADORS -->
+	<!-- AMBASSADORS (1:1 with NU-Front/src/platform_admin_view.py:15615-16545) -->
 	{:else}
-		<div class="space-y-3">
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<div class="flex gap-2">
-					<button
-						type="button"
-						onclick={() => (ambMode = 'roster')}
-						class="rounded-lg border px-3 py-1.5 text-[12px] font-bold {ambMode === 'roster'
-							? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
-							: 'border-[var(--nu-border)] text-[var(--nu-muted)]'}"
-					>
-						Active Roster ({ambassadors.length})
-					</button>
-					<button
-						type="button"
-						onclick={() => (ambMode = 'applications')}
-						class="rounded-lg border px-3 py-1.5 text-[12px] font-bold {ambMode === 'applications'
-							? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
-							: 'border-[var(--nu-border)] text-[var(--nu-muted)]'}"
-					>
-						Applications ({applications.length})
-					</button>
-				</div>
-
-				{#if ambMode === 'applications'}
-					<div class="flex gap-1.5">
-						{#each ['pending', 'approved', 'rejected', 'all'] as flt}
-							<button
-								type="button"
-								onclick={() => (appFilter = flt as any)}
-								class="rounded-full border px-2.5 py-1 text-[11px] font-bold capitalize {appFilter === flt
-									? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
-									: 'border-[var(--nu-border)] text-[var(--nu-muted)]'}"
-							>
-								{flt}
-							</button>
-						{/each}
-					</div>
-				{/if}
+		<div class="space-y-4">
+			<!-- Mode Toggle Bar -->
+			<div class="flex flex-wrap items-center gap-2">
+				<button
+					type="button"
+					onclick={() => (ambMode = 'roster')}
+					class="rounded-lg border px-3.5 py-1.5 text-[12px] font-bold {ambMode === 'roster'
+						? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
+						: 'border-[var(--nu-border)] text-[var(--nu-muted)]'}"
+				>
+					Active Roster ({ambassadors.length})
+				</button>
+				<button
+					type="button"
+					onclick={() => (ambMode = 'applications')}
+					class="rounded-lg border px-3.5 py-1.5 text-[12px] font-bold {ambMode === 'applications'
+						? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
+						: 'border-[var(--nu-border)] text-[var(--nu-muted)]'}"
+				>
+					Applications Review ({appPendingCount} New / {applications.length} Total)
+				</button>
 			</div>
 
 			{#if ambMode === 'roster'}
-				<div class="space-y-2">
-					{#each ambassadors as a (a.id)}
-						<div class="nu-card flex flex-wrap items-center justify-between gap-3 p-4">
-							<div>
-								<div class="flex items-center gap-2">
-									<p class="text-[14px] font-extrabold">{a.user_name || a.name || a.email}</p>
-									<span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase {a.status === 'active'
-										? 'bg-emerald-500/12 text-emerald-700'
-										: a.status === 'invited'
-											? 'bg-amber-500/12 text-amber-700'
-											: 'bg-red-500/12 text-red-600'}">
-										{a.status || 'invited'}
+				<!-- 4 Roster KPI Cards -->
+				<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Total Ambassadors</p>
+						<p class="text-[22px] font-black">{ambassadors.length.toLocaleString()}</p>
+						<p class="text-[10.5px] text-[var(--nu-muted)]">Campus partner roster</p>
+					</div>
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Active Reps</p>
+						<p class="text-[22px] font-black text-emerald-600">{activeAmbCount.toLocaleString()}</p>
+						<p class="text-[10.5px] text-emerald-600">Verified & actively referring</p>
+					</div>
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Pending Invites</p>
+						<p class="text-[22px] font-black text-amber-600">{pendingAmbCount.toLocaleString()}</p>
+						<p class="text-[10.5px] text-amber-600">Awaiting onboarding</p>
+					</div>
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Total Referrals</p>
+						<p class="text-[22px] font-black text-[var(--nu-primary)]">{totalReferralsCount.toLocaleString()}</p>
+						<p class="text-[10.5px] text-[var(--nu-primary)]">Students onboarded</p>
+					</div>
+				</div>
+
+				{#if ambassadors.length === 0}
+					<div class="nu-card flex flex-col items-center justify-center space-y-2 py-10 text-center">
+						<GraduationCap size={36} class="text-[var(--nu-muted)] opacity-50" />
+						<p class="text-[14px] font-bold">No Campus Ambassadors Enrolled Yet</p>
+						<p class="text-[12px] text-[var(--nu-muted)]">
+							Invite student leaders from universities across Nigeria to represent Nu Age.
+						</p>
+						<button
+							type="button"
+							onclick={openInviteModal}
+							class="nu-tactile mt-2 rounded-xl bg-[var(--nu-primary)] px-4 py-2 text-[12px] font-bold text-[var(--nu-on-primary)]"
+						>
+							Invite Campus Ambassador
+						</button>
+					</div>
+				{:else}
+					<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+						{#each ambassadors as a (a.id)}
+							{@const aStatus = String(a.status || 'invited').toLowerCase()}
+							{@const isActive = aStatus === 'active'}
+							{@const isPending = aStatus === 'pending' || aStatus === 'invited'}
+							{@const dispName = a.name || a.user_name || 'Registered Learner'}
+							{@const initials = String(dispName || a.email || 'U').slice(0, 2).toUpperCase()}
+							<div class="nu-card space-y-3 p-4">
+								<div class="flex items-start justify-between gap-2">
+									<div class="flex min-w-0 items-center gap-2.5">
+										<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[11px] font-black text-[var(--nu-primary)]">
+											{initials}
+										</div>
+										<div class="min-w-0">
+											<p class="truncate text-[13.5px] font-bold">{dispName}</p>
+											<p class="truncate text-[11px] text-[var(--nu-muted)]">{a.email || a.user_email || ''}</p>
+										</div>
+									</div>
+									<span
+										class="shrink-0 rounded-md border px-2 py-0.5 text-[9.5px] font-extrabold uppercase {isActive
+											? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700'
+											: isPending
+												? 'border-amber-500/40 bg-amber-500/12 text-amber-700'
+												: 'border-red-500/40 bg-red-500/12 text-red-600'}"
+									>
+										{aStatus}
 									</span>
 								</div>
-								<p class="text-[12px] text-[var(--nu-muted)]">
-									{a.email || a.user_email || ''} · {a.university || 'Campus Partner'}
-									{#if a.promo_code}· Code: <span class="font-mono font-bold">{a.promo_code}</span>{/if}
-								</p>
-							</div>
-							<div class="flex items-center gap-2">
-								{#if a.status !== 'active'}
+
+								<div class="flex items-center gap-1.5 text-[11.5px] text-[var(--nu-on-surface)]">
+									<Building2 size={13} class="shrink-0 text-[var(--nu-muted)]" />
+									<span class="truncate">{a.university || 'Nigerian University'}</span>
+								</div>
+
+								<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--nu-surface-container)]/60 px-3 py-2 text-[11px]">
+									<span class="font-mono font-bold text-[var(--nu-primary)]">
+										Code: {a.promo_code || a.referral_code || '—'}
+									</span>
+									<span class="text-[var(--nu-muted)]">
+										Referrals: <strong>{a.students_referred_count ?? 0}</strong> students
+									</span>
+									<span class="font-bold text-amber-600">
+										Earnings: {a.total_coins_earned ?? 0} Coins
+									</span>
+								</div>
+
+								<div class="flex justify-end">
 									<button
 										type="button"
-										onclick={() => changeAmbStatus(a.id, 'active')}
-										class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11.5px] font-bold text-emerald-700"
+										onclick={() => changeAmbStatus(a.id, isActive ? 'suspended' : 'active')}
+										class="rounded-lg border px-3 py-1 text-[11.5px] font-bold {isActive
+											? 'border-red-500/30 text-red-600 hover:bg-red-500/10'
+											: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700'}"
 									>
-										Activate
+										{isActive ? 'Suspend' : 'Activate'}
 									</button>
-								{/if}
-								{#if a.status !== 'suspended'}
-									<button
-										type="button"
-										onclick={() => changeAmbStatus(a.id, 'suspended')}
-										class="rounded-lg border border-red-500/25 px-3 py-1 text-[11.5px] font-bold text-red-600"
-									>
-										Suspend
-									</button>
-								{/if}
+								</div>
 							</div>
-						</div>
-					{:else}
-						<div class="nu-card p-8 text-center text-[13px] text-[var(--nu-muted)]">
-							No campus ambassadors yet. Invite a registered learner by email above.
-						</div>
-					{/each}
-				</div>
+						{/each}
+					</div>
+				{/if}
 			{:else}
-				<div class="space-y-2">
-					{#each filteredApplications as app (app.id)}
-						<div class="nu-card flex flex-wrap items-center justify-between gap-3 p-4">
-							<div class="space-y-1">
-								<div class="flex items-center gap-2">
-									<p class="text-[14px] font-extrabold">{app.full_name || app.user_name || app.email}</p>
-									<span class="rounded-full bg-[var(--nu-surface-container)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--nu-muted)]">
-										{app.status || 'pending'}
-									</span>
-								</div>
-								<p class="text-[12px] text-[var(--nu-muted)]">{app.university || 'University'} · {app.email || ''}</p>
-								{#if app.motivation || app.pitch}
-									<p class="text-[12px] text-[var(--nu-on-surface)]">{app.motivation || app.pitch}</p>
-								{/if}
-							</div>
-							{#if String(app.status || 'pending').toLowerCase() === 'pending'}
-								<div class="flex gap-2">
-									<button
-										type="button"
-										onclick={() => approveApp(app.id)}
-										class="flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11.5px] font-bold text-white"
-									>
-										<CheckCircle2 size={13} /> Approve
-									</button>
-									<button
-										type="button"
-										onclick={() => rejectApp(app.id)}
-										class="flex items-center gap-1 rounded-lg border border-red-500/30 px-3 py-1.5 text-[11.5px] font-bold text-red-600"
-									>
-										<XCircle size={13} /> Reject
-									</button>
-								</div>
-							{/if}
-						</div>
-					{:else}
-						<div class="nu-card p-8 text-center text-[13px] text-[var(--nu-muted)]">
-							No {appFilter === 'all' ? '' : appFilter} ambassador applications.
-						</div>
+				<!-- 4 Applications KPI Cards -->
+				<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Total Applications</p>
+						<p class="text-[22px] font-black">{applications.length.toLocaleString()}</p>
+						<p class="text-[10.5px] text-[var(--nu-muted)]">Form submissions from website</p>
+					</div>
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Pending Review</p>
+						<p class="text-[22px] font-black text-amber-600">{appPendingCount.toLocaleString()}</p>
+						<p class="text-[10.5px] text-amber-600">Awaiting verification & decision</p>
+					</div>
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Approved & Invited</p>
+						<p class="text-[22px] font-black text-emerald-600">{appApprovedCount.toLocaleString()}</p>
+						<p class="text-[10.5px] text-emerald-600">Invitation email delivered</p>
+					</div>
+					<div class="nu-card space-y-1 p-4">
+						<p class="text-[11px] font-semibold text-[var(--nu-muted)]">Rejected</p>
+						<p class="text-[22px] font-black text-red-600">{appRejectedCount.toLocaleString()}</p>
+						<p class="text-[10.5px] text-red-600">Did not meet criteria</p>
+					</div>
+				</div>
+
+				<!-- Applications Filter Bar -->
+				<div class="flex flex-wrap gap-1.5">
+					{#each [
+						{ id: 'all', label: 'All Submissions' },
+						{ id: 'pending', label: `Pending (${appPendingCount})` },
+						{ id: 'approved', label: `Approved (${appApprovedCount})` },
+						{ id: 'rejected', label: `Rejected (${appRejectedCount})` }
+					] as flt}
+						<button
+							type="button"
+							onclick={() => (appFilter = flt.id as any)}
+							class="rounded-lg border px-3 py-1 text-[11.5px] font-bold {appFilter === flt.id
+								? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
+								: 'border-[var(--nu-border)] text-[var(--nu-muted)]'}"
+						>
+							{flt.label}
+						</button>
 					{/each}
 				</div>
+
+				{#if filteredApplications.length === 0}
+					<div class="nu-card flex flex-col items-center justify-center space-y-1.5 py-10 text-center">
+						<p class="text-[14px] font-bold">No Applications Found</p>
+						<p class="text-[12px] text-[var(--nu-muted)]">
+							Public submissions from https://nu-age.name.ng/ambassadors will appear here.
+						</p>
+					</div>
+				{:else}
+					<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+						{#each filteredApplications as app (app.id)}
+							{@const apSt = String(app.status || 'pending').toLowerCase()}
+							{@const isOnPlat = Boolean(app.is_on_platform)}
+							{@const regDate = app.registered_at ? String(app.registered_at).slice(0, 10) : '—'}
+							{@const appDate = app.created_at ? String(app.created_at).slice(0, 10) : '—'}
+							{@const notesTxt = app.notes || app.motivation || app.pitch || ''}
+							<div class="nu-card flex flex-col justify-between space-y-3 p-4">
+								<div class="space-y-3">
+									<!-- Header -->
+									<div class="flex items-start justify-between gap-2">
+										<div class="flex min-w-0 items-center gap-2.5">
+											<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[11px] font-black text-[var(--nu-primary)]">
+												{String(app.full_name || app.user_name || 'A').slice(0, 2).toUpperCase()}
+											</div>
+											<div class="min-w-0">
+												<p class="truncate text-[13.5px] font-bold">{app.full_name || app.user_name || 'Applicant'}</p>
+												<p class="truncate text-[11px] text-[var(--nu-muted)]">{app.email || ''}</p>
+											</div>
+										</div>
+										<span
+											class="shrink-0 rounded-md border px-2 py-0.5 text-[9.5px] font-extrabold uppercase {apSt === 'approved'
+												? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700'
+												: apSt === 'rejected'
+													? 'border-red-500/40 bg-red-500/12 text-red-600'
+													: 'border-amber-500/40 bg-amber-500/12 text-amber-700'}"
+										>
+											{apSt}
+										</span>
+									</div>
+
+									<!-- Platform Telemetry Box -->
+									{#if isOnPlat}
+										<div class="space-y-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2">
+											<div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+												<UserCheck size={13} />
+												<span>Registered Learner (@{app.username || 'learner'})</span>
+											</div>
+											<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px]">
+												<span class="inline-flex items-center gap-1">
+													<BookOpen size={11} /> {app.courses_enrolled_count ?? 0} Course(s)
+												</span>
+												<span class="inline-flex items-center gap-1 font-semibold text-amber-600">
+													<Coins size={11} /> {app.coins_balance ?? 0} Coins
+												</span>
+												<span class="inline-flex items-center gap-1 font-semibold text-[var(--nu-primary)]">
+													<Flame size={11} /> {app.streak ?? 0}d Streak
+												</span>
+												<span class="text-[var(--nu-muted)]">Joined {regDate}</span>
+											</div>
+										</div>
+									{:else}
+										<div class="flex items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2">
+											<UserSearch size={15} class="mt-0.5 shrink-0 text-amber-600" />
+											<div>
+												<p class="text-[11px] font-bold text-amber-700">Not on Nu Age Platform Yet</p>
+												<p class="text-[10px] text-[var(--nu-muted)]">
+													Applicant will receive download & registration instructions with invitation.
+												</p>
+											</div>
+										</div>
+									{/if}
+
+									<!-- Academic & Contact Info -->
+									<div class="space-y-1 text-[11px]">
+										<div class="flex items-center gap-1.5">
+											<GraduationCap size={13} class="shrink-0 text-[var(--nu-muted)]" />
+											<span class="truncate">
+												{app.university || '—'} · {app.department || '—'} ({app.level || '—'})
+											</span>
+										</div>
+										<div class="flex items-center justify-between gap-2 text-[10.5px] text-[var(--nu-muted)]">
+											<span class="inline-flex items-center gap-1">
+												<Phone size={11} /> {app.phone || 'No phone provided'}
+											</span>
+											<span>Applied: {appDate}</span>
+										</div>
+									</div>
+
+									<!-- Motivation Notes -->
+									{#if notesTxt}
+										<div class="rounded-md bg-[var(--nu-surface-container)]/60 px-2.5 py-2 text-[11px] italic text-[var(--nu-muted)]">
+											"{notesTxt}"
+										</div>
+									{/if}
+								</div>
+
+								<!-- Action Footer -->
+								<div class="flex items-center justify-end gap-2 pt-1">
+									{#if apSt === 'pending'}
+										<button
+											type="button"
+											onclick={() => rejectApp(app.id)}
+											class="flex items-center gap-1 rounded-lg border border-red-500/30 px-3 py-1.5 text-[11.5px] font-bold text-red-600 hover:bg-red-500/10"
+										>
+											<XCircle size={13} /> Reject
+										</button>
+										<button
+											type="button"
+											onclick={() => approveApp(app.id)}
+											class="flex items-center gap-1.5 rounded-lg bg-[var(--nu-primary)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--nu-on-primary)]"
+										>
+											<Send size={12} /> Approve & Invite
+										</button>
+									{:else if apSt === 'approved'}
+										<span class="inline-flex items-center gap-1 text-[11.5px] font-bold text-emerald-600">
+											<CheckCircle2 size={14} /> Invitation Sent
+										</span>
+									{:else}
+										<span class="inline-flex items-center gap-1 text-[11.5px] font-bold text-red-600">
+											<XCircle size={14} /> Application Rejected
+										</span>
+									{/if}
+								</div>
+							</div>
+						{/each}
+					</div>
+				{/if}
 			{/if}
 		</div>
 	{/if}

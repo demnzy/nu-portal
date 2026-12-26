@@ -40,6 +40,7 @@
 	let subTab = $state<'pending' | 'catalog' | 'bundles'>('pending');
 	let searchQ = $state('');
 	let curatorOpen = $state(false);
+	let editingPackId = $state<string | null>(null);
 	let bundleModalOpen = $state(false);
 	let editingBundle = $state<any | null>(null);
 
@@ -150,7 +151,10 @@
 			{/if}
 			<button
 				type="button"
-				onclick={() => (curatorOpen = true)}
+				onclick={() => {
+					editingPackId = null;
+					curatorOpen = true;
+				}}
 				class="nu-tactile flex items-center gap-1.5 rounded-xl bg-[var(--nu-primary)] px-3.5 py-2 text-[12px] font-bold text-[var(--nu-on-primary)]"
 			>
 				<Plus size={14} /> Curate CBT Pack
@@ -229,6 +233,16 @@
 						</p>
 					</div>
 					<div class="flex items-center justify-end gap-1.5 border-t border-[var(--nu-border)] pt-2.5">
+						<button
+							type="button"
+							onclick={() => {
+								editingPackId = String(p.id);
+								curatorOpen = true;
+							}}
+							class="flex items-center gap-1 rounded-lg border border-[var(--nu-border)] px-2.5 py-1 text-[11.5px] font-bold"
+						>
+							<Pencil size={12} /> Edit
+						</button>
 						<button
 							type="button"
 							onclick={() => togglePackVis(p)}
@@ -311,7 +325,11 @@
 <QuestionCuratorModal
 	{token}
 	open={curatorOpen}
-	onClose={() => (curatorOpen = false)}
+	{editingPackId}
+	onClose={() => {
+		curatorOpen = false;
+		editingPackId = null;
+	}}
 	onPublished={onReload}
 />
 
