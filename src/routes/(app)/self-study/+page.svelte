@@ -35,6 +35,7 @@
 	import BadgePill from '$lib/components/ui/BadgePill.svelte';
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import CbtSetupModal from '$lib/components/study/CbtSetupModal.svelte';
+	import MaterialTutorModal from '$lib/components/study/MaterialTutorModal.svelte';
 	import {
 		get_materials,
 		generate_from_materials,
@@ -102,6 +103,16 @@
 	let cbtSetupOpen = $state(false);
 	let cbtSetupMatIds = $state<string[]>([]);
 	let cbtSetupTitle = $state('CBT Examination');
+
+	let tutorModalOpen = $state(false);
+	let tutorMaterial = $state<any>(null);
+	let tutorInitialTab = $state<'tutor' | 'videos'>('tutor');
+
+	function openMaterialTutor(mat: any, tab: 'tutor' | 'videos' = 'tutor') {
+		tutorMaterial = mat;
+		tutorInitialTab = tab;
+		tutorModalOpen = true;
+	}
 
 	// Vault State
 	let materials = $state<any[]>([]);
@@ -443,7 +454,7 @@
 			if (uploadMode === 'youtube') {
 				if (!upYoutubeUrl.trim()) return;
 				const res = await import_youtube_material(undefined, upYoutubeUrl.trim(), upTitle.trim(), {
-					json: { youtube_url: upYoutubeUrl.trim(), title: upTitle.trim() }
+					json: { url: upYoutubeUrl.trim(), title: upTitle.trim() }
 				});
 				if (res.ok) {
 					notificationStore.showToast('YouTube lecture imported to Vault!', 'success');
@@ -1064,8 +1075,8 @@
 							</button>
 						</div>
 
-						<div class="flex items-center gap-1.5">
-							{#if isCbtPack(mat)}
+						{#if isCbtPack(mat)}
+							<div class="flex items-center gap-1.5">
 								<button
 									type="button"
 									onclick={() => openCbtModal([String(mat.id)], mat.title)}
@@ -1073,37 +1084,60 @@
 								>
 									<Clock size={13} /> Start CBT Exam
 								</button>
-							{:else}
-								<button
-									type="button"
-									disabled={generatingId === String(mat.id) || isGen}
-									onclick={() => openGenStudio([String(mat.id)])}
-									class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11px]"
-									title="Pick & Generate Flashcards, Quiz, or Exam"
-								>
-									<Sparkles size={12} /> AI
-								</button>
-								<a
-									href="/self-study/flashcards?material_ids={encodeURIComponent(String(mat.id))}&all=true"
-									class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
-								>
-									Cards
-								</a>
-								<a
-									href="/self-study/quiz?material_ids={encodeURIComponent(String(mat.id))}"
-									class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
-								>
-									Quiz
-								</a>
-								<button
-									type="button"
-									onclick={() => openCbtModal([String(mat.id)], mat.title)}
-									class="nu-btn-primary nu-tactile h-8 flex-1 text-[11px]"
-								>
-									CBT
-								</button>
-							{/if}
-						</div>
+							</div>
+						{:else}
+							<div class="space-y-1.5">
+								<div class="flex items-center gap-1.5">
+									<button
+										type="button"
+										onclick={() => openMaterialTutor(mat, 'tutor')}
+										class="nu-tactile inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--nu-primary)]/35 bg-[var(--nu-primary)]/10 px-2.5 text-[11px] font-bold text-[var(--nu-primary)] hover:bg-[var(--nu-primary)]/18"
+										title="Chat with Nu Owl AI Tutor grounded on this material"
+									>
+										<img src="/study_owl_mascot.png" alt="" class="h-3.5 w-3.5 object-contain" />
+										<span>Nu Owl Tutor</span>
+									</button>
+									<button
+										type="button"
+										onclick={() => openMaterialTutor(mat, 'videos')}
+										class="nu-tactile inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-red-500/25 bg-red-500/8 px-2.5 text-[11px] font-bold text-red-600 hover:bg-red-500/15 dark:text-red-400"
+										title="Recommended YouTube tutorial videos"
+									>
+										<Youtube size={12} /> Videos
+									</button>
+									<button
+										type="button"
+										disabled={generatingId === String(mat.id) || isGen}
+										onclick={() => openGenStudio([String(mat.id)])}
+										class="nu-btn-outline nu-tactile h-8 px-2 text-[11px]"
+										title="Pick & Generate Flashcards, Quiz, or Exam"
+									>
+										<Sparkles size={12} /> Gen
+									</button>
+								</div>
+								<div class="flex items-center gap-1.5">
+									<a
+										href="/self-study/flashcards?material_ids={encodeURIComponent(String(mat.id))}&all=true"
+										class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
+									>
+										Cards
+									</a>
+									<a
+										href="/self-study/quiz?material_ids={encodeURIComponent(String(mat.id))}"
+										class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
+									>
+										Quiz
+									</a>
+									<button
+										type="button"
+										onclick={() => openCbtModal([String(mat.id)], mat.title)}
+										class="nu-btn-primary nu-tactile h-8 flex-1 text-[11px]"
+									>
+										CBT
+									</button>
+								</div>
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>
@@ -1932,4 +1966,11 @@
 	materialIds={cbtSetupMatIds}
 	examTitle={cbtSetupTitle}
 	onClose={() => (cbtSetupOpen = false)}
+/>
+
+<MaterialTutorModal
+	open={tutorModalOpen}
+	material={tutorMaterial}
+	initialTab={tutorInitialTab}
+	onClose={() => (tutorModalOpen = false)}
 />

@@ -364,18 +364,16 @@
 	class="hidden"
 />
 
-<div class="min-h-[100dvh] pb-24">
+<div class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-24 sm:px-6">
 	{#if loading && !user}
-		<div class="mx-auto max-w-3xl px-4 pt-6">
-			<RouteShimmerSkeleton route="/profile" />
-		</div>
+		<RouteShimmerSkeleton route="/profile" />
 	{:else}
-		<!-- ═══════════════ 1. HERO PROFILE BANNER (1:1 WITH NU-FRONT profile.py) ═══════════════ -->
-		<div
-			class="rounded-b-[32px] px-5 pt-6 pb-8 text-white shadow-lg"
+		<!-- ═══════════════ 1. HERO PROFILE BANNER (Centered rounded card matching Dashboard) ═══════════════ -->
+		<section
+			class="nu-fade-up rounded-[20px] px-5 pt-5 pb-7 text-white shadow-md sm:px-6"
 			style="background: linear-gradient(135deg, var(--nu-primary), var(--nu-secondary));"
 		>
-			<div class="mx-auto max-w-3xl space-y-3">
+			<div class="space-y-3">
 				<!-- Top Action Buttons -->
 				<div class="flex items-center justify-between">
 					<button
@@ -443,10 +441,10 @@
 					<p class="text-[11px] text-white/75">{joinedLabel}</p>
 				</div>
 			</div>
-		</div>
+		</section>
 
 		<!-- ═══════════════ MAIN CONTENT SECTIONS ═══════════════ -->
-		<div class="mx-auto max-w-3xl space-y-5 px-4 pt-5 sm:px-6">
+		<div class="space-y-5">
 			<!-- 2. Theme & Appearance Card -->
 			<div class="nu-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
 				<div class="flex items-center gap-3 min-w-0">

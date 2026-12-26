@@ -110,12 +110,13 @@
 		{@const primaryBadge = member.primary_badge && typeof member.primary_badge === 'object' ? member.primary_badge : null}
 		{@const avatarUrl = member.profile_picture_url || member.avatar_url || member.avatar || member.profile_picture || null}
 
-		<!-- 1. Brand Gradient Hero Banner (1:1 with NU-Front/src/member_profile.py) -->
-		<div
-			class="rounded-b-[32px] px-5 pt-6 pb-8 text-white shadow-lg"
-			style="background: linear-gradient(135deg, var(--nu-primary), var(--nu-secondary));"
-		>
-			<div class="mx-auto max-w-3xl space-y-4">
+		<!-- 1. Brand Gradient Hero Banner (Centered rounded card matching Dashboard & Profile) -->
+		<div class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 sm:px-6">
+			<section
+				class="nu-fade-up rounded-[20px] px-5 pt-5 pb-7 text-white shadow-md sm:px-6"
+				style="background: linear-gradient(135deg, var(--nu-primary), var(--nu-secondary));"
+			>
+				<div class="space-y-4">
 				<div class="flex items-center justify-between">
 					<button
 						type="button"
@@ -165,6 +166,7 @@
 					<p class="text-[11px] text-white/70">{formatJoined(member.created_at)}</p>
 				</div>
 			</div>
+			</section>
 		</div>
 
 		<!-- Main Body -->
