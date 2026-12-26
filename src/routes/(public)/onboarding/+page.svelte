@@ -62,7 +62,7 @@
 			title: 'Peer Chat & Nu Owl AI',
 			desc: 'Study in course channels and get 24/7 instant homework explanations from Nu Owl AI.',
 			bullets: ['Classmate Channels', '24/7 AI Homework Tutor', 'Encrypted Messaging', 'Notes & Code Sharing'],
-			image: '/nu chat 3.png',
+			image: '/onboarding_3.jpg',
 			accent: '#4F46E5',
 			btnText: 'Meet Study Duos'
 		},
