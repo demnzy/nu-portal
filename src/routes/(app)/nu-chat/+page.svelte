@@ -111,6 +111,25 @@
 		return String(lm);
 	}
 
+	function getChannelSortTs(ch: any): number {
+		const raw = ch?.time || ch?.last_message_at || ch?.updated_at || ch?.created_at;
+		if (!raw) return 0;
+		const t = Date.parse(String(raw));
+		return Number.isNaN(t) ? 0 : t;
+	}
+
+	function sortChannelsByRecency(list: any[]): any[] {
+		return [...list].sort((a, b) => getChannelSortTs(b) - getChannelSortTs(a));
+	}
+
+	function bumpChannelToTop(cid: string, patch: Record<string, any> = {}) {
+		const nowIso = new Date().toISOString();
+		const target = channels.find((c) => getChannelId(c) === cid);
+		if (!target) return;
+		const updated = { ...target, ...patch, time: patch.time ?? nowIso };
+		channels = [updated, ...channels.filter((c) => getChannelId(c) !== cid)];
+	}
+
 	function formatTime(iso?: string): string {
 		if (!iso) return '';
 		try {
@@ -431,7 +450,13 @@
 			if (res.ok) {
 				const d = res.data;
 				const raw = Array.isArray(d) ? d : Array.isArray(d?.channels) ? d.channels : [];
-				channels = raw.map((ch: any) => ({ ...ch, channel_id: getChannelId(ch) }));
+				const prevTimes = new Map(channels.map((c) => [getChannelId(c), c.time]));
+				const normalized = raw.map((ch: any) => {
+					const cid = getChannelId(ch);
+					const t = ch.time || ch.last_message_at || ch.updated_at || ch.created_at || prevTimes.get(cid) || null;
+					return { ...ch, channel_id: cid, time: t };
+				});
+				channels = sortChannelsByRecency(normalized);
 
 				const target = selectId ?? page.url.searchParams.get('channel');
 				const dmUid = page.url.searchParams.get('dm');
@@ -665,9 +690,7 @@
 		if (res.ok && res.data) {
 			const saved = res.data.message ?? res.data;
 			messages = upsertMessage(messages, { ...saved, status: saved.status ?? 'delivered' }, tempId);
-			channels = channels.map((c) =>
-				getChannelId(c) === cid ? { ...c, last_msg: content, time: new Date().toISOString() } : c
-			);
+			bumpChannelToTop(cid, { last_msg: content, time: saved.created_at || new Date().toISOString() });
 		} else {
 			messages = messages.map((m) => (m.id === tempId ? { ...m, status: 'failed' } : m));
 			notificationStore.showToast(res.data?.detail || 'Message failed to send.', 'error');
@@ -884,12 +907,25 @@
 			});
 			if (res.ok && res.data) {
 				const cid = String(res.data.channel_id ?? res.data.id ?? '');
+				const nowIso = new Date().toISOString();
+				const newCh = {
+					...res.data,
+					channel_id: cid,
+					name: res.data.name || name,
+					type: res.data.type || 'custom',
+					last_msg: 'Group created',
+					time: nowIso,
+					unread: 0
+				};
+				if (cid) {
+					channels = [newCh, ...channels.filter((c) => getChannelId(c) !== cid)];
+				}
 				newGroupName = '';
 				selectedGroupMemberIds = [];
 				newChatModalOpen = false;
 				notificationStore.showToast(`Group "${name}" created!`, 'success');
-				await loadChannels(cid || null);
 				if (cid) await selectChannel(cid);
+				void loadChannels(cid || null);
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Failed to create group.', 'error');
 			}
@@ -980,13 +1016,18 @@
 					}
 					if (cid === activeChannelId && data.id) {
 						messages = upsertMessage(messages, data);
+						bumpChannelToTop(cid, {
+							last_msg: data.content || getLastMsgPreview(activeChannel),
+							time: data.created_at || new Date().toISOString()
+						});
 						void scrollToBottom();
 					} else if (data.content) {
-						channels = channels.map((c) =>
-							getChannelId(c) === cid
-								? { ...c, last_msg: data.content, time: data.created_at || new Date().toISOString(), unread: (c.unread ?? 0) + 1 }
-								: c
-						);
+						const existing = channels.find((c) => getChannelId(c) === cid);
+						bumpChannelToTop(cid, {
+							last_msg: data.content,
+							time: data.created_at || new Date().toISOString(),
+							unread: (existing?.unread ?? 0) + 1
+						});
 					}
 				} catch {
 					// ignore non-JSON frames

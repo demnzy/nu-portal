@@ -202,48 +202,97 @@
 											class="h-full w-full rounded-lg object-contain"
 										/>
 									{:else if slide.visualType === 'duo'}
-										<div class="flex w-full flex-col items-center justify-center gap-3 p-4 text-center">
-											<div class="flex items-center gap-3">
-												<div class="flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/15 text-amber-500">
-													<Flame size={28} />
+										<!-- 1:1 port of _build_network_view() from NU-Front/src/components/onboarding_overlay.py:982 -->
+										<div class="flex h-full w-full flex-col justify-between gap-2 p-3 text-left">
+											<div class="flex items-center justify-between">
+												<div class="flex items-center gap-1.5">
+													<Users size={15} class="text-amber-500" />
+													<span class="text-[13px] font-extrabold">Study Network</span>
 												</div>
-												<div class="text-left">
-													<div class="text-[20px] font-black text-amber-500">14-Day Duo Streak</div>
-													<div class="text-[11.5px] text-[var(--nu-muted)]">You & your coursemate · 30m/day goal</div>
+												<span class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[9.5px] font-extrabold text-amber-500">
+													<Flame size={11} /> Duo Active
+												</span>
+											</div>
+
+											<div class="flex items-center gap-1.5 text-[9.5px]">
+												<span class="rounded-md bg-[var(--nu-surface-variant)] px-2 py-0.5 text-[var(--nu-muted)]">My Network</span>
+												<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-bold text-amber-500">Study Partners</span>
+												<span class="rounded-md bg-[var(--nu-surface-variant)] px-2 py-0.5 text-[var(--nu-muted)]">Discover</span>
+											</div>
+
+											<div class="space-y-2 rounded-xl border border-amber-500/25 bg-[var(--nu-surface)] p-2.5">
+												<div class="flex items-center justify-between gap-2">
+													<div class="flex items-center gap-2">
+														<span class="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">AY</span>
+														<div>
+															<div class="text-[11px] font-extrabold leading-tight">Amina Yusuf</div>
+															<div class="text-[8.5px] text-[var(--nu-muted)]">Computer Engineering · 400L</div>
+														</div>
+													</div>
+													<span class="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9.5px] font-extrabold text-amber-500">
+														<Flame size={11} /> 12d Streak
+													</span>
+												</div>
+												<div class="flex items-center justify-between gap-2">
+													<span class="inline-flex items-center gap-1 text-[8.5px] font-semibold text-emerald-500">
+														<CheckCircle2 size={11} /> Both practiced today
+													</span>
+													<div class="flex items-center gap-1.5">
+														<span class="rounded-md bg-[var(--nu-primary)] px-2 py-0.5 text-[8.5px] font-bold text-white">Quiz Duel</span>
+														<span class="rounded-md bg-[var(--nu-surface-variant)] px-2 py-0.5 text-[8.5px] font-bold">Nudge</span>
+													</div>
 												</div>
 											</div>
-											<div class="grid w-full max-w-xs grid-cols-2 gap-2">
-												<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-2.5 text-center">
-													<Trophy size={16} class="mx-auto mb-1 text-amber-500" />
-													<div class="text-[12px] font-bold">Peer Quiz Duels</div>
-												</div>
-												<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-2.5 text-center">
-													<Users size={16} class="mx-auto mb-1 text-emerald-500" />
-													<div class="text-[12px] font-bold">Campus Matching</div>
+
+											<div class="space-y-1">
+												<div class="text-[9.5px] font-bold text-[var(--nu-muted)]">Coursemates with Similar Goals</div>
+												<div class="flex items-center justify-between rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2.5 py-1.5">
+													<div class="flex items-center gap-2">
+														<span class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-[9px] font-bold text-white">DE</span>
+														<div>
+															<div class="text-[10px] font-bold leading-tight">David E. · Mechanical</div>
+															<div class="text-[8px] text-[var(--nu-muted)]">5d streak · 8 quizzes completed</div>
+														</div>
+													</div>
+													<span class="rounded-md bg-[var(--nu-primary)]/12 px-2 py-0.5 text-[8.5px] font-bold text-[var(--nu-primary)]">Invite Duo</span>
 												</div>
 											</div>
 										</div>
 									{:else}
-										<div class="grid w-full grid-cols-2 gap-2.5 p-3">
-											<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 space-y-1">
-												<Flame size={18} class="text-amber-500" />
-												<div class="text-[12.5px] font-extrabold">Duo Streaks</div>
-												<div class="text-[10.5px] text-[var(--nu-muted)]">Daily accountability</div>
+										<!-- 1:1 port of _build_whats_new_view() from NU-Front/src/components/onboarding_overlay.py:1191 -->
+										<div class="flex h-full w-full flex-col justify-between gap-2 p-3 text-left">
+											<div>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-1.5">
+														<Sparkles size={14} class="text-teal-500" />
+														<span class="text-[13px] font-extrabold">Nu Age 2.0 Highlights</span>
+													</div>
+													<span class="rounded-md bg-teal-500/15 px-2 py-0.5 text-[8.5px] font-extrabold text-teal-500">Latest</span>
+												</div>
+												<p class="mt-0.5 text-[9px] text-[var(--nu-muted)]">
+													Everything you need for study routines and exam preparation.
+												</p>
 											</div>
-											<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 space-y-1">
-												<BookOpen size={18} class="text-sky-500" />
-												<div class="text-[12.5px] font-extrabold">Course Spaces</div>
-												<div class="text-[10.5px] text-[var(--nu-muted)]">Department hubs</div>
-											</div>
-											<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 space-y-1">
-												<Palette size={18} class="text-teal-500" />
-												<div class="text-[12.5px] font-extrabold">5 Themes & Fonts</div>
-												<div class="text-[10.5px] text-[var(--nu-muted)]">Personalize your UI</div>
-											</div>
-											<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 space-y-1">
-												<Coins size={18} class="text-emerald-500" />
-												<div class="text-[12.5px] font-extrabold">Coins & Ranks</div>
-												<div class="text-[10.5px] text-[var(--nu-muted)]">Climb leaderboards</div>
+											<div class="grid grid-cols-2 gap-1.5">
+												{#each [
+													{ icon: Flame, title: 'Duo Streaks', desc: 'Study habits with a partner', cls: 'bg-amber-500/15 text-amber-500' },
+													{ icon: BookOpen, title: 'Course Spaces', desc: 'Lecture notes & live classes', cls: 'bg-blue-500/15 text-blue-500' },
+													{ icon: Palette, title: 'Themes & Fonts', desc: 'Custom colors & clean text', cls: 'bg-purple-500/15 text-purple-500' },
+													{ icon: Trophy, title: 'Leaderboards', desc: 'Weekly rank among peers', cls: 'bg-orange-500/15 text-orange-500' },
+													{ icon: Coins, title: 'Nu-Coins', desc: 'Earn rewards from quizzes', cls: 'bg-amber-500/15 text-amber-400' },
+													{ icon: Sparkles, title: 'In-Chat AI', desc: 'Nu Owl answers in channels', cls: 'bg-emerald-500/15 text-emerald-500' }
+												] as feat}
+													{@const FIcon = feat.icon}
+													<div class="flex items-center gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-1.5">
+														<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg {feat.cls}">
+															<FIcon size={12} />
+														</span>
+														<div class="min-w-0">
+															<div class="truncate text-[9.5px] font-extrabold">{feat.title}</div>
+															<div class="truncate text-[8px] text-[var(--nu-muted)]">{feat.desc}</div>
+														</div>
+													</div>
+												{/each}
 											</div>
 										</div>
 									{/if}
