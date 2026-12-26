@@ -185,7 +185,7 @@ export async function get_study_leaderboard_api<T = any>(token?: string | null, 
   const url = `/study/partnerships/leaderboard`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'GET' };
   if (token !== undefined) reqOpts.token = token;
-  if (filter_type !== undefined) reqOpts.params = { filter_type, ...reqOpts.params };
+  if (filter_type !== undefined) reqOpts.params = { filter: filter_type, ...reqOpts.params };
   return nuRequest<T>(url, reqOpts);
 }
 export const getStudyLeaderboardApi = get_study_leaderboard_api;
