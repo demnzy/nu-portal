@@ -871,12 +871,12 @@
 		}
 		creatingChat = true;
 		try {
-			// Exact 1:1 payload from NU-Front/src/requests/chats.py:140
+			// Exact 1:1 payload from NU-Front/src/chat_view.py:4748 & chats.py:140
 			const res = await nuRequest<any>('/chat/channels', {
 				method: 'POST',
 				json: {
 					name,
-					type: 'custom_group',
+					type: 'custom',
 					org_id: null,
 					is_announcement_only: false,
 					member_ids: selectedGroupMemberIds
