@@ -340,30 +340,32 @@
 					</div>
 				</div>
 
-				<!-- Action Row -->
-				<div class="flex flex-wrap items-center gap-2">
+				<!-- Action Row (Mobile: primary full-width on top + 2-col secondary below; Desktop: single row) -->
+				<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
 					{#if missedCount > 0}
 						<button
 							type="button"
 							onclick={() => restart(true)}
-							class="nu-btn-primary nu-tactile h-10 flex-1 text-[13px] sm:flex-none sm:px-5"
+							class="nu-btn-primary nu-tactile h-10 w-full whitespace-nowrap px-4 text-[13px] sm:w-auto sm:px-5"
 						>
 							<RotateCcw size={14} /> Retry Missed ({missedCount})
 						</button>
 					{/if}
-					<button
-						type="button"
-						onclick={() => restart(false)}
-						class="nu-btn-outline nu-tactile h-10 flex-1 text-[13px] sm:flex-none sm:px-5"
-					>
-						<RotateCcw size={14} /> Retake All
-					</button>
-					<a
-						href="/self-study"
-						class="nu-btn-outline nu-tactile h-10 flex-1 text-[13px] no-underline sm:flex-none sm:px-5"
-					>
-						Back to Hub
-					</a>
+					<div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+						<button
+							type="button"
+							onclick={() => restart(false)}
+							class="nu-btn-outline nu-tactile h-10 whitespace-nowrap px-4 text-[13px] sm:px-5"
+						>
+							<RotateCcw size={14} /> Retake All
+						</button>
+						<a
+							href="/self-study"
+							class="nu-btn-outline nu-tactile h-10 whitespace-nowrap px-4 text-[13px] no-underline sm:px-5"
+						>
+							Back to Hub
+						</a>
+					</div>
 				</div>
 
 				<!-- Filterable Question-by-Question Review Breakdown -->
