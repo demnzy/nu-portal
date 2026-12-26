@@ -55,6 +55,8 @@
 	} from '$lib/api/generated/payments.generated';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
+	import OrgSpacesTab from '$lib/components/org/OrgSpacesTab.svelte';
+	import OrgCohortsTab from '$lib/components/org/OrgCohortsTab.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { notificationStore } from '$lib/services/notifications.svelte';
@@ -1519,55 +1521,26 @@
 				{/if}
 			</div>
 
-		<!-- TAB 4: SPACES -->
+		<!-- TAB 4: SPACES (1:1 with NU-Front/src/components/org/org_spaces_tab.py) -->
 		{:else if activeTab === 'spaces'}
-			{#if spaces.length === 0}
-				<div class="nu-card p-8 text-center text-[13px] text-[var(--nu-muted)]">No course spaces yet.</div>
-			{:else}
-				<div class="grid gap-3 sm:grid-cols-2">
-					{#each spaces as sp (sp.id)}
-						<div class="nu-card flex items-center justify-between gap-3 p-4">
-							<a href="/spaces/{sp.id}" class="min-w-0 flex-1 no-underline">
-								<div class="truncate text-[14.5px] font-extrabold text-[var(--nu-on-surface)]">{sp.name || sp.title}</div>
-								<div class="truncate text-[11.5px] text-[var(--nu-muted)]">{sp.description || 'Course Space'}</div>
-							</a>
-							<div class="flex shrink-0 items-center gap-1.5">
-								<a
-									href="/spaces/{sp.id}/manage"
-									class="nu-tactile rounded-lg border border-[var(--nu-outline)] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--nu-on-surface)] no-underline hover:bg-[var(--nu-surface-container)]"
-								>
-									Manage
-								</a>
-								<a
-									href="/spaces/{sp.id}"
-									aria-label="Open Course Space"
-									class="nu-tactile rounded-lg bg-[var(--nu-primary)]/12 p-1.5 text-[var(--nu-primary)] no-underline"
-								>
-									<ArrowRight size={15} />
-								</a>
-							</div>
-						</div>
-					{/each}
-				</div>
-			{/if}
+			<OrgSpacesTab
+				{orgId}
+				{spaces}
+				orgCourses={courses}
+				isAdmin={isOrgAdmin}
+				onReload={() => loadOrgCollections(orgId)}
+			/>
 
-		<!-- TAB 5: COHORTS -->
+		<!-- TAB 5: COHORTS (1:1 with NU-Front/src/components/cohorts_hub.py) -->
 		{:else if activeTab === 'cohorts'}
-			{#if cohorts.length === 0}
-				<div class="nu-card p-8 text-center text-[13px] text-[var(--nu-muted)]">No training cohorts yet.</div>
-			{:else}
-				<div class="grid gap-3 sm:grid-cols-2">
-					{#each cohorts as coh (coh.id)}
-						<a href="/cohorts/{coh.id}?org_id={encodeURIComponent(orgId)}" class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline">
-							<div class="min-w-0">
-								<div class="truncate text-[14.5px] font-extrabold text-[var(--nu-on-surface)]">{coh.name || coh.title}</div>
-								<div class="truncate text-[11.5px] text-[var(--nu-muted)]">{coh.status || 'Active Cohort'}</div>
-							</div>
-							<ArrowRight size={15} class="shrink-0 text-[var(--nu-primary)]" />
-						</a>
-					{/each}
-				</div>
-			{/if}
+			<OrgCohortsTab
+				{orgId}
+				{cohorts}
+				orgCourses={courses}
+				orgMembers={members}
+				isAdmin={isOrgAdmin}
+				onReload={() => loadOrgCollections(orgId)}
+			/>
 
 		<!-- TAB 6: WORKSPACE INFO -->
 		{:else}

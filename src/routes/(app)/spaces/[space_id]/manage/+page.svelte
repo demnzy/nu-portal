@@ -115,7 +115,7 @@
 				space = dRes.value.data;
 				sName = space.name || '';
 				sDesc = space.description || '';
-				sPublic = Boolean(space.is_public);
+				sPublic = Boolean(space.is_open ?? space.is_public);
 				spaceCourses = Array.isArray(space.courses) ? space.courses : [];
 				if (spaceCourses.length > 0) {
 					const firstCid = String(spaceCourses[0].id || spaceCourses[0].course_id || '');
@@ -169,7 +169,7 @@
 			const res = await update_course_space(undefined, spaceId, {
 				name: sName.trim(),
 				description: sDesc.trim(),
-				is_public: sPublic
+				is_open: sPublic
 			});
 			if (res.ok) {
 				notificationStore.showToast('Space settings updated!', 'success');
