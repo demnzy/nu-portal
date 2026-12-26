@@ -29,7 +29,7 @@ export async function send_channel_message_api<T = any>(token?: string | null, c
   const url = `/chat/channels/${encodeURIComponent(String(channel_id ?? ''))}/messages`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'POST' };
   if (token !== undefined) reqOpts.token = token;
-  if (reqOpts.json === undefined) reqOpts.json = { "content": content, "metadata_payload": metadata_payload };
+  if (reqOpts.json === undefined) reqOpts.json = { "content": content, "type": msg_type ?? "text", "metadata_payload": metadata_payload };
   return nuRequest<T>(url, reqOpts);
 }
 export const sendChannelMessageApi = send_channel_message_api;
@@ -51,7 +51,7 @@ export async function create_group_channel<T = any>(token?: string | null, name?
   const url = `/chat/channels`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'POST' };
   if (token !== undefined) reqOpts.token = token;
-  if (reqOpts.json === undefined) reqOpts.json = { "member_ids": member_ids, "name": name, "org_id": org_id };
+  if (reqOpts.json === undefined) reqOpts.json = { "name": name, "type": channel_type ?? "custom", "org_id": org_id ?? null, "is_announcement_only": Boolean(is_announcement), "member_ids": member_ids ?? [] };
   return nuRequest<T>(url, reqOpts);
 }
 export const createGroupChannel = create_group_channel;
@@ -129,8 +129,8 @@ export async function upload_chat_media_api<T = any>(token?: string | null, chan
       else if (typeof channel_id !== 'object') _fd.append("channel_id", String(channel_id));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     if (filename !== undefined && filename !== null) {
       if (filename instanceof Blob) _fd.append("filename", filename);

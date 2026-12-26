@@ -34,7 +34,7 @@ export const getOrganisationSpaces = get_organisation_spaces;
 
 // @flet-parity: {"source": "src/requests/course_spaces.py::get_space_details", "method": "GET", "path": "/course-spaces/{clean_id}", "transport": "none", "params": ["token", "space_id"]}
 export async function get_space_details<T = any>(token?: string | null, space_id?: any, options: Omit<NuRequestOptions, 'method'> = {}): Promise<NuResponseTuple<T>> {
-  const url = `/course-spaces/${''}`;
+  const url = `/course-spaces/${encodeURIComponent(String(space_id ?? ''))}`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'GET' };
   if (token !== undefined) reqOpts.token = token;
   return nuRequest<T>(url, reqOpts);
@@ -167,8 +167,8 @@ export async function upload_space_material<T = any>(token?: string | null, spac
       else if (typeof space_id !== 'object') _fd.append("space_id", String(space_id));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     if (filename !== undefined && filename !== null) {
       if (filename instanceof Blob) _fd.append("filename", filename);
@@ -306,8 +306,8 @@ export async function ai_parse_space_quiz_file<T = any>(token?: string | null, s
       else if (typeof space_id !== 'object') _fd.append("space_id", String(space_id));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     if (filename !== undefined && filename !== null) {
       if (filename instanceof Blob) _fd.append("filename", filename);
@@ -355,8 +355,8 @@ export async function upload_space_quiz_image<T = any>(token?: string | null, sp
       else if (typeof space_id !== 'object') _fd.append("space_id", String(space_id));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     if (filename !== undefined && filename !== null) {
       if (filename instanceof Blob) _fd.append("filename", filename);

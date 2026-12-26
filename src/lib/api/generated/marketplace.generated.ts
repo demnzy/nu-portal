@@ -150,8 +150,8 @@ export async function parse_past_questions_file_ai<T = any>(token?: string | nul
       else if (typeof file_name !== 'object') _fd.append("file_name", String(file_name));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     if (subject !== undefined && subject !== null) {
       if (subject instanceof Blob) _fd.append("subject", subject);
@@ -184,8 +184,8 @@ export async function upload_cbt_diagram_image_api<T = any>(token?: string | nul
       else if (typeof file_name !== 'object') _fd.append("file_name", String(file_name));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     reqOpts.formData = _fd;
   }

@@ -173,8 +173,8 @@ export async function upload_exam_questions_file<T = any>(token?: string | null,
       else if (typeof exam_id !== 'object') _fd.append("exam_id", String(exam_id));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     if (filename !== undefined && filename !== null) {
       if (filename instanceof Blob) _fd.append("filename", filename);

@@ -44,8 +44,8 @@ export async function upload_video_background<T = any>(token?: string | null, fi
       else if (typeof file_name !== 'object') _fd.append("file_name", String(file_name));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     reqOpts.formData = _fd;
   }
@@ -74,8 +74,8 @@ export async function upload_asset_background<T = any>(token?: string | null, co
       else if (typeof file_name !== 'object') _fd.append("file_name", String(file_name));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     reqOpts.formData = _fd;
   }

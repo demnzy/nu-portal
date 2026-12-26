@@ -69,8 +69,8 @@ export async function upload_material<T = any>(token?: string | null, title?: an
       else if (typeof text !== 'object') _fd.append("text", String(text));
     }
     if (file_bytes !== undefined && file_bytes !== null) {
-      if (file_bytes instanceof Blob) _fd.append("file_bytes", file_bytes);
-      else if (typeof file_bytes !== 'object') _fd.append("file_bytes", String(file_bytes));
+      if (file_bytes instanceof Blob) _fd.append("file", file_bytes);
+      else if (typeof file_bytes !== 'object') _fd.append("file", String(file_bytes));
     }
     if (file_name !== undefined && file_name !== null) {
       if (file_name instanceof Blob) _fd.append("file_name", file_name);

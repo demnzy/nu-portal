@@ -189,7 +189,7 @@ export const updateAdminObjective = update_admin_objective;
 /** Deactivates or permanently deletes a platform objective. */
 // @flet-parity: {"source": "src/requests/platform_admin.py::delete_admin_objective", "method": "DELETE", "path": "/platform-admin/objectives/{objective_id}?permanent={'true' if permanent else 'false'}", "transport": "none", "params": ["token", "objective_id", "permanent"]}
 export async function delete_admin_objective<T = any>(token?: string | null, objective_id?: any, permanent?: any, options: Omit<NuRequestOptions, 'method'> = {}): Promise<NuResponseTuple<T>> {
-  const url = `/platform-admin/objectives/${encodeURIComponent(String(objective_id ?? ''))}?permanent=${''}`;
+  const url = `/platform-admin/objectives/${encodeURIComponent(String(objective_id ?? ''))}?permanent=${permanent ? 'true' : 'false'}`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'DELETE' };
   if (token !== undefined) reqOpts.token = token;
   return nuRequest<T>(url, reqOpts);

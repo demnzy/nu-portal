@@ -45,13 +45,55 @@
 	}
 
 	function extractInstructor(c: any): string {
-		if (!c) return 'Nu-age Instructor';
-		if (c.instructor_name) return c.instructor_name;
-		if (c.creator) {
-			const fn = `${c.creator.first_name ?? ''} ${c.creator.last_name ?? ''}`.trim();
-			return fn || c.creator.username || 'Nu-age Instructor';
+		if (!c) return '';
+		// 1:1 with NU-Front/src/courses.py:88 (`_extract_instructor_name`)
+		const checkObj = (src: any): string => {
+			if (!src) return '';
+			for (const person of [src.admin, src.teacher]) {
+				if (person && typeof person === 'object') {
+					const full = `${person.first_name ?? ''} ${person.last_name ?? ''}`.trim();
+					if (full) return full;
+				}
+			}
+			return '';
+		};
+		const direct = checkObj(c);
+		if (direct) return direct;
+		const cid = String(c.course_id ?? c.id ?? '');
+		if (cid) {
+			const match = allCourses.find((x) => String(x.id) === cid);
+			if (match) {
+				const fromCatalog = checkObj(match);
+				if (fromCatalog) return fromCatalog;
+			}
 		}
-		return 'Nu-age Instructor';
+		return '';
+	}
+
+	function extractOrgName(c: any): string {
+		if (!c) return '';
+		// 1:1 with NU-Front/src/courses.py:105 (`_extract_org_name`) — never mutate org name
+		const pick = (src: any): string => {
+			const org = src?.organisation ?? src?.org;
+			if (org && typeof org === 'object' && org.name) return String(org.name).trim();
+			if (typeof org === 'string' && org.trim()) return org.trim();
+			return '';
+		};
+		const direct = pick(c);
+		if (direct) return direct;
+		const cid = String(c.course_id ?? c.id ?? '');
+		if (cid) {
+			const match = allCourses.find((x) => String(x.id) === cid);
+			if (match) return pick(match);
+		}
+		return '';
+	}
+
+	function extractCourseAttribution(c: any): string {
+		const inst = extractInstructor(c);
+		const org = extractOrgName(c);
+		if (inst && org) return `${inst} · ${org}`;
+		return inst || org || '';
 	}
 
 	function extractDescription(c: any, categoryName: string): string {
@@ -389,7 +431,7 @@
 						<!-- Crisp Footer -->
 						<div class="flex items-center justify-between gap-2 px-4 py-2.5" style="background: {pal.footerBg};">
 							<span class="truncate text-[11.5px] font-medium text-[var(--nu-muted)]">
-								{extractInstructor(course)}
+								{extractCourseAttribution(course)}
 							</span>
 							<a
 								href="/courses/{cid}/view"
@@ -501,7 +543,7 @@
 						<!-- Footer -->
 						<div class="flex items-center justify-between gap-2 px-4 py-2.5" style="background: {pal.footerBg};">
 							<span class="truncate text-[11.5px] font-medium text-[var(--nu-muted)]">
-								{extractInstructor(course)}
+								{extractCourseAttribution(course)}
 							</span>
 							<span
 								class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3.5 text-[12px] font-bold"
