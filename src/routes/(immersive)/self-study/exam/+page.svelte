@@ -10,7 +10,9 @@
 		ChevronRight,
 		CheckCircle2,
 		XCircle,
-		Send
+		Send,
+		ZoomIn,
+		X
 	} from '@lucide/svelte';
 	import { get_exam_questions, log_study_session_api } from '$lib/api/study';
 	import { renderMarkdown } from '$lib/utils/markdown';
@@ -24,8 +26,10 @@
 	let answers = $state<Record<number, string>>({});
 	let flagged = $state<Record<number, boolean>>({});
 	let remainingSec = $state(1200);
+	let initialDurationSec = $state(1200);
 	let submitted = $state(false);
 	let calcOpen = $state(false);
+	let lightboxUrl = $state<string | null>(null);
 	let timerHandle: ReturnType<typeof setInterval> | null = null;
 
 	const matIdsParam = $derived(page.url.searchParams.get('material_ids') || 'all');
@@ -99,7 +103,7 @@
 			timerHandle = null;
 		}
 		void clearDraft(draftKey);
-		const elapsedMins = Math.max(1, Math.round((1200 - remainingSec) / 60));
+		const elapsedMins = Math.max(1, Math.round((initialDurationSec - remainingSec) / 60));
 		void log_study_session_api(undefined, elapsedMins, answeredCount);
 	}
 
@@ -117,6 +121,8 @@
 	onMount(async () => {
 		const limit = Number(page.url.searchParams.get('limit') || 20);
 		const duration = Number(page.url.searchParams.get('duration') || 1200);
+		const topics = page.url.searchParams.get('topics') || undefined;
+		initialDurationSec = duration;
 		remainingSec = duration;
 
 		const saved = await loadDraft<{ answers: Record<number, string>; flagged: Record<number, boolean>; remainingSec: number }>(draftKey);
@@ -128,7 +134,7 @@
 
 		try {
 			const matIds = page.url.searchParams.get('material_ids') || undefined;
-			const res = await get_exam_questions(undefined, matIds, limit, undefined, duration);
+			const res = await get_exam_questions(undefined, matIds, limit, topics, duration);
 			if (res.ok) {
 				questions = Array.isArray(res.data)
 					? res.data
@@ -287,6 +293,24 @@
 						{@html renderMarkdown(String(currQ.question_text || currQ.question || currQ.text || ''))}
 					</div>
 
+					{#if currQ.image_url}
+						<button
+							type="button"
+							onclick={() => (lightboxUrl = String(currQ.image_url))}
+							class="group relative mx-auto block overflow-hidden rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)]"
+						>
+							<img
+								src={currQ.image_url}
+								alt="Question diagram"
+								referrerpolicy="no-referrer"
+								class="max-h-64 w-auto object-contain"
+							/>
+							<span class="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-black/70 px-2 py-1 text-[10.5px] font-bold text-white opacity-90">
+								<ZoomIn size={12} /> Zoom
+							</span>
+						</button>
+					{/if}
+
 					<div class="space-y-2">
 						{#each normalizeOptions(currQ) as opt, oi}
 							{@const isSel = answers[idx] === opt}
@@ -360,3 +384,26 @@
 </div>
 
 <ExamCalculatorModal open={calcOpen} onClose={() => (calcOpen = false)} />
+
+{#if lightboxUrl}
+	<div
+		role="dialog"
+		aria-modal="true"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+	>
+		<button
+			type="button"
+			onclick={() => (lightboxUrl = null)}
+			aria-label="Close image preview"
+			class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+		>
+			<X size={20} />
+		</button>
+		<img
+			src={lightboxUrl}
+			alt="Diagram full view"
+			referrerpolicy="no-referrer"
+			class="max-h-[90dvh] max-w-[92vw] rounded-xl object-contain"
+		/>
+	</div>
+{/if}

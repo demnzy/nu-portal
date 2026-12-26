@@ -33,6 +33,7 @@
 	} from '@lucide/svelte';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 	import BadgePill from '$lib/components/ui/BadgePill.svelte';
+	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import CbtSetupModal from '$lib/components/study/CbtSetupModal.svelte';
 	import {
 		get_materials,
@@ -40,8 +41,11 @@
 		delete_study_material,
 		import_youtube_material,
 		get_journals_api,
+		get_journal_details_api,
 		create_journal_api,
 		delete_journal_api,
+		add_materials_to_journal_api,
+		remove_material_from_journal_api,
 		ask_journal_tutor_api,
 		generate_journal_content_api,
 		get_ai_tutor_quota_api
@@ -97,6 +101,7 @@
 
 	let cbtSetupOpen = $state(false);
 	let cbtSetupMatIds = $state<string[]>([]);
+	let cbtSetupTitle = $state('CBT Examination');
 
 	// Vault State
 	let materials = $state<any[]>([]);
@@ -119,6 +124,9 @@
 	let jColor = $state('#10B981');
 	let creatingJournal = $state(false);
 	let activeJournal = $state<any>(null);
+	let activeJournalLoading = $state(false);
+	let generatingJournalId = $state<string | null>(null);
+	let journalMaterialUpdating = $state(false);
 	let jTutorQuery = $state('');
 	let jTutorMessages = $state<{ role: 'user' | 'assistant'; content: string }[]>([]);
 	let jTutorSending = $state(false);
@@ -157,17 +165,49 @@
 		);
 	});
 
+	/** 1:1 with NU-Front/src/self_study.py:3092-3115 */
+	const CBT_TITLE_RE = /\b(JAMB|WAEC|NECO|UTME|WASSCE|SSCE|POST-UTME|SAT|GRE|GMAT|CBT)\b/i;
+
+	function isCbtBundle(mat: any): boolean {
+		const stype = String(mat?.source_type || '').toLowerCase();
+		const title = String(mat?.title || '').toLowerCase();
+		return stype === 'cbt_bundle' || title.includes('combo:') || stype.includes('bundle');
+	}
+
+	function isCbtPack(mat: any): boolean {
+		if (!mat) return false;
+		if (isCbtBundle(mat)) return true;
+		const stype = String(mat?.source_type || '').toLowerCase();
+		const title = String(mat?.title || '');
+		if (stype === 'cbt' || stype === 'cbt_pack' || stype.includes('cbt')) return true;
+		if (mat.is_cbt === true) return true;
+		const cardCount = Number(mat.flashcards_count ?? mat.cards_count ?? 0);
+		if (cardCount === 0 && CBT_TITLE_RE.test(title)) return true;
+		return false;
+	}
+
+	let nonCbtMaterials = $derived(materials.filter((m) => !isCbtPack(m)));
+	let selectedNonCbtIds = $derived(
+		selectedIdsList.filter((id) => {
+			const mat = materials.find((m) => String(m.id) === id);
+			return mat ? !isCbtPack(mat) : true;
+		})
+	);
+
 	function getMaterialMeta(mat: any): { tag: string; color: string; bg: string } {
 		const stype = String(mat?.source_type || 'note').toLowerCase();
 		const title = String(mat?.title || '').toLowerCase();
+		if (isCbtBundle(mat)) {
+			return { tag: 'CBT COMBO', color: '#D97706', bg: 'rgba(217,119,6,0.14)' };
+		}
+		if (isCbtPack(mat)) {
+			return { tag: 'CBT PACK', color: '#D97706', bg: 'rgba(217,119,6,0.12)' };
+		}
 		if (stype.includes('pdf') || title.endsWith('.pdf')) {
 			return { tag: 'PDF', color: '#EF4444', bg: 'rgba(239,68,68,0.12)' };
 		}
 		if (stype.includes('youtube') || stype.includes('url')) {
 			return { tag: 'VIDEO', color: '#0D9488', bg: 'rgba(13,148,136,0.12)' };
-		}
-		if (stype.includes('cbt')) {
-			return { tag: 'CBT PACK', color: '#D97706', bg: 'rgba(217,119,6,0.12)' };
 		}
 		if (stype.includes('pack')) {
 			return { tag: 'PACK', color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)' };
@@ -175,10 +215,11 @@
 		return { tag: 'NOTE', color: '#0284C7', bg: 'rgba(2,132,199,0.12)' };
 	}
 
-	function buildStudyQuery(extra = ''): string {
+	function buildStudyQuery(extra = '', excludeCbt = false): string {
 		const parts: string[] = [];
-		if (selectedIdsList.length > 0) {
-			parts.push(`material_ids=${encodeURIComponent(selectedIdsList.join(','))}`);
+		const ids = excludeCbt ? selectedNonCbtIds : selectedIdsList;
+		if (ids.length > 0) {
+			parts.push(`material_ids=${encodeURIComponent(ids.join(','))}`);
 		}
 		if (extra) parts.push(extra);
 		return parts.length ? `?${parts.join('&')}` : '';
@@ -229,7 +270,10 @@
 					storeCatalog = Array.isArray(d)
 						? d
 						: Array.isArray(d.plans)
-							? [...d.plans, ...(d.boosters ?? [])]
+							? [
+									...d.plans.map((p: any) => ({ ...p, _itemType: 'plan' })),
+									...(d.packs ?? d.boosters ?? []).map((b: any) => ({ ...b, _itemType: 'booster', is_booster: true }))
+								]
 							: Array.isArray(d.products)
 								? d.products
 								: [];
@@ -242,19 +286,34 @@
 
 	async function handleUpgradeCheckout(product: any) {
 		const pid = String(product.id || product.slug || product.name);
+		const isBooster = Boolean(product.is_booster || product._itemType === 'booster');
+		const price = Number(product.price_ngn ?? product.amount ?? product.price ?? 0);
+		if (price <= 0) return;
 		checkingOutId = pid;
 		try {
-			const res = await initialize_payment(
-				undefined,
-				product.price_ngn ?? product.amount ?? product.price,
-				product.purpose || product.product_type || 'subscription_upgrade',
-				undefined,
-				typeof window !== 'undefined' ? `${window.location.origin}/self-study` : undefined,
-				{ product_id: product.id, plan_id: product.plan_id || product.slug }
-			);
+			const purpose = isBooster ? 'study_credits' : 'plan_upgrade';
+			const metadata = isBooster
+				? {
+						product_id: product.id,
+						pack_id: product.id,
+						extra_materials: product.bonus_materials ?? product.materials ?? 10,
+						extra_generations: product.bonus_generations ?? product.generations ?? 25,
+						bonus_materials: product.bonus_materials ?? product.materials ?? 10,
+						bonus_generations: product.bonus_generations ?? product.generations ?? 25,
+						bonus_coins: product.bonus_coins ?? 0
+					}
+				: {
+						product_id: product.id,
+						plan_id: product.plan_id ?? product.id,
+						plan_name: product.name,
+						bonus_materials: product.bonus_materials ?? 0,
+						bonus_generations: product.bonus_generations ?? 0,
+						bonus_coins: product.bonus_coins ?? 0
+					};
+			const res = await initialize_payment(undefined, price, purpose, null, null, metadata);
 			const authUrl = res.data?.authorization_url || res.data?.checkout_url || res.data?.url;
 			if (res.ok && authUrl) {
-				window.open(authUrl, '_blank', 'noopener');
+				window.open(authUrl, '_blank', 'noopener,noreferrer');
 				notificationStore.showToast('Paystack checkout opened in a new tab.', 'success');
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Could not start checkout.', 'error');
@@ -265,13 +324,15 @@
 	}
 
 	function openGenStudio(preselectIds?: string[]) {
+		const nonCbtIdSet = new Set(nonCbtMaterials.map((m) => String(m.id)));
+		const filteredPre = (preselectIds ?? []).filter((id) => nonCbtIdSet.has(id));
 		genTargetIds =
-			preselectIds && preselectIds.length > 0
-				? [...preselectIds]
-				: selectedIdsList.length > 0
-					? [...selectedIdsList]
-					: materials[0]?.id
-						? [String(materials[0].id)]
+			filteredPre.length > 0
+				? [...filteredPre]
+				: selectedNonCbtIds.length > 0
+					? [...selectedNonCbtIds]
+					: nonCbtMaterials[0]?.id
+						? [String(nonCbtMaterials[0].id)]
 						: [];
 		genStudioOpen = true;
 	}
@@ -300,8 +361,17 @@
 		}
 	}
 
-	function openCbtModal(ids?: string[]) {
-		cbtSetupMatIds = ids && ids.length > 0 ? ids : selectedIdsList;
+	function openCbtModal(ids?: string[], title?: string) {
+		const targetIds = ids && ids.length > 0 ? ids : selectedIdsList;
+		cbtSetupMatIds = targetIds;
+		if (title) {
+			cbtSetupTitle = title;
+		} else if (targetIds.length === 1) {
+			const found = materials.find((m) => String(m.id) === targetIds[0]);
+			cbtSetupTitle = found?.title || 'CBT Examination';
+		} else {
+			cbtSetupTitle = 'CBT Examination';
+		}
 		cbtSetupOpen = true;
 	}
 
@@ -447,7 +517,7 @@
 				jDesc.trim(),
 				jColor,
 				'book',
-				selectedIdsList
+				selectedNonCbtIds.slice(0, 5)
 			);
 			if (res.ok) {
 				notificationStore.showToast('Course Journal created!', 'success');
@@ -460,6 +530,72 @@
 			}
 		} finally {
 			creatingJournal = false;
+		}
+	}
+
+	async function openJournalDetail(j: any) {
+		activeJournal = j;
+		jTutorMessages = [];
+		activeJournalLoading = true;
+		try {
+			const res = await get_journal_details_api(undefined, j.id);
+			if (res.ok && res.data) {
+				activeJournal = res.data;
+			}
+		} finally {
+			activeJournalLoading = false;
+		}
+	}
+
+	async function handleGenerateJournal(j: any) {
+		const jid = String(j.id);
+		if (generatingJournalId) return;
+		generatingJournalId = jid;
+		try {
+			const res = await generate_journal_content_api(undefined, jid, ['flashcards', 'quiz'], false);
+			if (res.ok) {
+				notificationStore.showToast(
+					res.data?.message || `AI generating Flashcards & Quiz for "${j.title}"!`,
+					'success'
+				);
+				await loadVaultAndJournals();
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not generate journal deck.', 'error');
+			}
+		} finally {
+			generatingJournalId = null;
+		}
+	}
+
+	async function handleAttachMaterialToJournal(matId: string) {
+		if (!activeJournal || journalMaterialUpdating) return;
+		journalMaterialUpdating = true;
+		try {
+			const res = await add_materials_to_journal_api(undefined, activeJournal.id, [matId]);
+			if (res.ok) {
+				notificationStore.showToast('Material added to journal!', 'success');
+				await openJournalDetail(activeJournal);
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not add material (max 5 per journal).', 'error');
+			}
+		} finally {
+			journalMaterialUpdating = false;
+		}
+	}
+
+	async function handleRemoveMaterialFromJournal(matId: string) {
+		if (!activeJournal || journalMaterialUpdating) return;
+		journalMaterialUpdating = true;
+		try {
+			const res = await remove_material_from_journal_api(undefined, activeJournal.id, matId);
+			if (res.ok) {
+				notificationStore.showToast('Material unlinked from journal.', 'info');
+				await openJournalDetail(activeJournal);
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not unlink material.', 'error');
+			}
+		} finally {
+			journalMaterialUpdating = false;
 		}
 	}
 
@@ -777,7 +913,7 @@
 		<!-- Quick Study Launchers -->
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 			<a
-				href="/self-study/flashcards{buildStudyQuery('all=true')}"
+				href="/self-study/flashcards{buildStudyQuery('all=true', true)}"
 				class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline hover:border-[var(--nu-primary)]"
 			>
 				<div class="flex items-center gap-3">
@@ -787,7 +923,7 @@
 					<div>
 						<div class="text-[14px] font-extrabold text-[var(--nu-on-surface)]">Flashcards</div>
 						<div class="text-[11px] text-[var(--nu-muted)]">
-							{selectedIdsList.length > 0 ? `${selectedIdsList.length} selected` : 'SM-2 due cards'}
+							{selectedNonCbtIds.length > 0 ? `${selectedNonCbtIds.length} handout(s) selected` : 'SM-2 due cards'}
 						</div>
 					</div>
 				</div>
@@ -795,7 +931,7 @@
 			</a>
 
 			<a
-				href="/self-study/quiz{buildStudyQuery()}"
+				href="/self-study/quiz{buildStudyQuery('', true)}"
 				class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline hover:border-[var(--nu-primary)]"
 			>
 				<div class="flex items-center gap-3">
@@ -929,34 +1065,44 @@
 						</div>
 
 						<div class="flex items-center gap-1.5">
-							<button
-								type="button"
-								disabled={generatingId === String(mat.id) || isGen}
-								onclick={() => openGenStudio([String(mat.id)])}
-								class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11px]"
-								title="Pick & Generate Flashcards, Quiz, or Exam"
-							>
-								<Sparkles size={12} /> AI
-							</button>
-							<a
-								href="/self-study/flashcards?material_ids={encodeURIComponent(String(mat.id))}&all=true"
-								class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
-							>
-								Cards
-							</a>
-							<a
-								href="/self-study/quiz?material_ids={encodeURIComponent(String(mat.id))}"
-								class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
-							>
-								Quiz
-							</a>
-							<button
-								type="button"
-								onclick={() => openCbtModal([String(mat.id)])}
-								class="nu-btn-primary nu-tactile h-8 flex-1 text-[11px]"
-							>
-								CBT
-							</button>
+							{#if isCbtPack(mat)}
+								<button
+									type="button"
+									onclick={() => openCbtModal([String(mat.id)], mat.title)}
+									class="nu-btn-primary nu-tactile h-8.5 w-full text-[11.5px]"
+								>
+									<Clock size={13} /> Start CBT Exam
+								</button>
+							{:else}
+								<button
+									type="button"
+									disabled={generatingId === String(mat.id) || isGen}
+									onclick={() => openGenStudio([String(mat.id)])}
+									class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11px]"
+									title="Pick & Generate Flashcards, Quiz, or Exam"
+								>
+									<Sparkles size={12} /> AI
+								</button>
+								<a
+									href="/self-study/flashcards?material_ids={encodeURIComponent(String(mat.id))}&all=true"
+									class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
+								>
+									Cards
+								</a>
+								<a
+									href="/self-study/quiz?material_ids={encodeURIComponent(String(mat.id))}"
+									class="nu-btn-outline nu-tactile h-8 flex-1 text-[11px] no-underline"
+								>
+									Quiz
+								</a>
+								<button
+									type="button"
+									onclick={() => openCbtModal([String(mat.id)], mat.title)}
+									class="nu-btn-primary nu-tactile h-8 flex-1 text-[11px]"
+								>
+									CBT
+								</button>
+							{/if}
 						</div>
 					</div>
 				{/each}
@@ -1028,6 +1174,14 @@
 						<h3 class="nu-heading text-[17px] font-extrabold">{activeJournal.title}</h3>
 					</div>
 					<div class="flex items-center gap-2">
+						<button
+							type="button"
+							disabled={generatingJournalId === String(activeJournal.id)}
+							onclick={() => handleGenerateJournal(activeJournal)}
+							class="nu-btn-outline h-8 px-3 text-[12px]"
+						>
+							<Sparkles size={13} /> {generatingJournalId === String(activeJournal.id) ? 'Generating...' : 'AI Generate'}
+						</button>
 						<a
 							href="/self-study/flashcards?journal_id={activeJournal.id}"
 							class="nu-btn-outline h-8 px-3 text-[12px] no-underline"
@@ -1042,6 +1196,55 @@
 						</a>
 					</div>
 				</div>
+
+				<!-- Journal Materials (up to 5 non-CBT Vault handouts) -->
+				{#if activeJournalLoading}
+					<div class="nu-shimmer h-12 rounded-xl"></div>
+				{:else}
+					{@const jMats = Array.isArray(activeJournal.materials) ? activeJournal.materials : []}
+					{@const jMatIdSet = new Set(jMats.map((m: any) => String(m.id)))}
+					{@const attachable = nonCbtMaterials.filter((m) => !jMatIdSet.has(String(m.id)))}
+					<div class="space-y-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3">
+						<div class="flex items-center justify-between text-[11.5px] font-extrabold text-[var(--nu-muted)]">
+							<span>Attached Handouts ({jMats.length}/5)</span>
+						</div>
+						{#if jMats.length === 0}
+							<p class="text-[11.5px] text-[var(--nu-muted)]">No handouts attached yet. Add from your Vault below.</p>
+						{:else}
+							<div class="flex flex-wrap gap-1.5">
+								{#each jMats as jm (jm.id)}
+									<span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-2.5 py-1 text-[11.5px] font-semibold">
+										<span class="max-w-[180px] truncate">{jm.title || 'Untitled'}</span>
+										<button
+											type="button"
+											disabled={journalMaterialUpdating}
+											onclick={() => handleRemoveMaterialFromJournal(String(jm.id))}
+											aria-label="Unlink {jm.title}"
+											class="text-[var(--nu-muted)] hover:text-red-500"
+										>
+											<X size={12} />
+										</button>
+									</span>
+								{/each}
+							</div>
+						{/if}
+						{#if jMats.length < 5 && attachable.length > 0}
+							<div class="flex flex-wrap items-center gap-1.5 pt-1">
+								<span class="text-[10.5px] font-bold text-[var(--nu-muted)]">Add:</span>
+								{#each attachable.slice(0, 6) as am (am.id)}
+									<button
+										type="button"
+										disabled={journalMaterialUpdating}
+										onclick={() => handleAttachMaterialToJournal(String(am.id))}
+										class="nu-tactile inline-flex items-center gap-1 rounded-full border border-dashed border-[var(--nu-primary)]/50 px-2 py-0.5 text-[11px] font-semibold text-[var(--nu-primary)] hover:bg-[var(--nu-primary)]/10"
+									>
+										<Plus size={11} /> <span class="max-w-[150px] truncate">{am.title}</span>
+									</button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{/if}
 
 				<!-- Journal Grounded AI Tutor -->
 				<div class="space-y-2">
@@ -1120,21 +1323,19 @@
 						<div class="flex items-center gap-2">
 							<button
 								type="button"
-								onclick={() => {
-									activeJournal = j;
-									jTutorMessages = [];
-								}}
+								onclick={() => openJournalDetail(j)}
 								class="nu-btn-primary nu-tactile h-8.5 flex-1 text-[12px]"
 							>
 								Open Journal
 							</button>
 							<button
 								type="button"
-								onclick={() => void generate_journal_content_api(undefined, j.id, ['flashcards', 'quiz'], false)}
+								disabled={generatingJournalId === String(j.id)}
+								onclick={() => handleGenerateJournal(j)}
 								class="nu-btn-outline nu-tactile h-8.5 px-2.5 text-[11.5px]"
 								title="AI Generate Journal Deck"
 							>
-								<Sparkles size={13} />
+								<Sparkles size={13} class={generatingJournalId === String(j.id) ? 'animate-spin' : ''} />
 							</button>
 						</div>
 					</div>
@@ -1175,9 +1376,11 @@
 
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex items-center gap-3">
-								<div class="flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 text-amber-500">
-									<Flame size={22} />
-								</div>
+								<UserAvatar
+									src={pUser.profile_picture_url || pUser.avatar_url || null}
+									name={pFullName}
+									size={44}
+								/>
 								<div>
 									<div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">
 										Active Duo Partner · {pUser.university || 'Campus Peer'}
@@ -1202,7 +1405,9 @@
 								<button
 									type="button"
 									onclick={async () => {
-										await delete_partnership(undefined, activePartnership.id);
+										const res = await delete_partnership(undefined, activePartnership.id);
+										if (res.ok) notificationStore.showToast('Study partnership ended.', 'info');
+										else notificationStore.showToast(res.data?.detail || 'Could not end partnership.', 'error');
 										await loadDuo();
 									}}
 									class="nu-btn-outline h-9 px-3 text-[12px] text-red-500"
@@ -1278,41 +1483,45 @@
 					</div>
 				{/if}
 
-				{#if !activePartnership}
-					<div class="space-y-2">
-						<h3 class="text-[13px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
-							Recommended Study Partners
-						</h3>
-						{#if recommendations.length === 0}
-							<div class="nu-card p-6 text-center text-[13px] text-[var(--nu-muted)]">
-								No partner recommendations right now. Check back soon!
-							</div>
-						{:else}
-							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-								{#each recommendations as rec}
-									<div class="nu-card flex items-center justify-between gap-3 p-3.5">
+				<div class="space-y-2">
+					<h3 class="text-[13px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+						Recommended Study Partners
+					</h3>
+					{#if recommendations.length === 0}
+						<div class="nu-card p-6 text-center text-[13px] text-[var(--nu-muted)]">
+							No partner recommendations right now. Check back soon!
+						</div>
+					{:else}
+						<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+							{#each recommendations as rec}
+								{@const recName = `${rec.first_name ?? ''} ${rec.last_name ?? ''}`.trim() || rec.username || 'Learner'}
+								<div class="nu-card flex items-center justify-between gap-3 p-3.5">
+									<div class="flex min-w-0 items-center gap-2.5">
+										<UserAvatar
+											src={rec.profile_picture_url || rec.avatar_url || null}
+											name={recName}
+											size={36}
+										/>
 										<div class="min-w-0">
-											<div class="truncate text-[14px] font-bold">
-												{`${rec.first_name ?? ''} ${rec.last_name ?? ''}`.trim() || rec.username || 'Learner'}
-											</div>
+											<div class="truncate text-[14px] font-bold">{recName}</div>
 											<div class="truncate text-[11.5px] text-[var(--nu-muted)]">
 												{rec.university || 'Nu Age Learner'}
 											</div>
 										</div>
-										<button
-											type="button"
-											disabled={invitingId === String(rec.id)}
-											onclick={() => handleInvitePartner(String(rec.id))}
-											class="nu-btn-primary nu-tactile h-8 shrink-0 px-3 text-[11.5px]"
-										>
-											{invitingId === String(rec.id) ? '...' : 'Invite'}
-										</button>
 									</div>
-								{/each}
-							</div>
-						{/if}
-					</div>
-				{/if}
+									<button
+										type="button"
+										disabled={invitingId === String(rec.id)}
+										onclick={() => handleInvitePartner(String(rec.id))}
+										class="nu-btn-primary nu-tactile h-8 shrink-0 px-3 text-[11.5px]"
+									>
+										{invitingId === String(rec.id) ? '...' : 'Invite'}
+									</button>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				</div>
 			</div>
 		{/if}
 
@@ -1388,6 +1597,17 @@
 							{#if pk.description}
 								<p class="line-clamp-2 text-[12px] text-[var(--nu-muted)]">{pk.description}</p>
 							{/if}
+							<div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10.5px] font-semibold text-[var(--nu-muted)]">
+								{#if Number(pk.questions_count ?? 0) > 0}
+									<span>{pk.questions_count} Qs</span>
+								{/if}
+								{#if Number(pk.flashcards_count ?? 0) > 0}
+									<span>· {pk.flashcards_count} Cards</span>
+								{/if}
+								{#if Number(pk.downloads_count ?? 0) > 0}
+									<span>· {pk.downloads_count} downloads</span>
+								{/if}
+							</div>
 						</div>
 
 						<div class="flex items-center justify-between gap-2 border-t border-[var(--nu-outline)] pt-2.5">
@@ -1462,29 +1682,31 @@
 					</div>
 				</div>
 
-				<!-- 2. Pick Materials from Vault -->
+				<!-- 2. Pick Materials from Vault (excludes CBT Packs) -->
 				<div class="space-y-2">
 					<div class="flex items-center justify-between text-[12px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
-						<span>2. Select Materials ({genTargetIds.length})</span>
-						<button
-							type="button"
-							onclick={() =>
-								(genTargetIds =
-									genTargetIds.length === materials.length
-										? []
-										: materials.map((m) => String(m.id)))}
-							class="text-[11px] font-bold normal-case text-[var(--nu-primary)] hover:underline"
-						>
-							{genTargetIds.length === materials.length ? 'Clear all' : 'Select all'}
-						</button>
+						<span>2. Select Handouts ({genTargetIds.length})</span>
+						{#if nonCbtMaterials.length > 0}
+							<button
+								type="button"
+								onclick={() =>
+									(genTargetIds =
+										genTargetIds.length === nonCbtMaterials.length
+											? []
+											: nonCbtMaterials.map((m) => String(m.id)))}
+								class="text-[11px] font-bold normal-case text-[var(--nu-primary)] hover:underline"
+							>
+								{genTargetIds.length === nonCbtMaterials.length ? 'Clear all' : 'Select all'}
+							</button>
+						{/if}
 					</div>
 					<div class="max-h-52 space-y-1.5 overflow-y-auto rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-2">
-						{#if materials.length === 0}
+						{#if nonCbtMaterials.length === 0}
 							<p class="p-3 text-center text-[12px] text-[var(--nu-muted)]">
-								Upload a handout first to generate study decks.
+								Upload a PDF or lecture note first. Official CBT packs already have curated exam banks.
 							</p>
 						{:else}
-							{#each materials as m (m.id)}
+							{#each nonCbtMaterials as m (m.id)}
 								{@const mid = String(m.id)}
 								{@const picked = genTargetIds.includes(mid)}
 								<button
@@ -1621,8 +1843,17 @@
 
 				<!-- Nu Age Store & Plan Upgrades -->
 				<div class="space-y-2.5">
-					<div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
-						Nu Age Store & Plan Upgrades
+					<div class="flex items-center justify-between">
+						<div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+							Nu Age Store & Plan Upgrades
+						</div>
+						<a
+							href="/store"
+							onclick={() => (studioModalOpen = false)}
+							class="text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:underline"
+						>
+							Full Store & Coin Exchange →
+						</a>
 					</div>
 
 					{#if storeLoading}
@@ -1699,5 +1930,6 @@
 <CbtSetupModal
 	open={cbtSetupOpen}
 	materialIds={cbtSetupMatIds}
+	examTitle={cbtSetupTitle}
 	onClose={() => (cbtSetupOpen = false)}
 />
