@@ -12,14 +12,9 @@
 		ArrowRight,
 		CheckCircle2,
 		Trophy,
-		Users,
 		BookOpen,
 		Palette,
-		Coins,
-		Swords,
-		Bell,
-		FolderUp,
-		History
+		Coins
 	} from '@lucide/svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { resetRequest } from '$lib/api/auth';
@@ -68,17 +63,6 @@
 			bullets: ['Course Group Chats', 'Direct Messages', 'Ask Nu Owl Anytime', 'Polls & File Sharing'],
 			image: '/onboarding_3.jpg',
 			accent: '#4F46E5',
-			btnText: 'See Study Duos'
-		},
-		{
-			stepLabel: 'Study Duos',
-			routeKey: '/self-study',
-			title: 'Study With a Partner',
-			desc: 'Pair up with a friend, keep your daily study streak alive together, and challenge each other to quizzes.',
-			bullets: ['Shared Daily Streaks', 'Daily Study Progress', 'Quiz Duels', 'Share Study Packs'],
-			image: null,
-			visualType: 'duo',
-			accent: '#D97706',
 			btnText: 'See More Tools'
 		},
 		{
@@ -179,8 +163,8 @@
 
 			{#key currentSlide}
 				<div in:fly={{ x: slideDir * 36, duration: 240 }}>
-					{#if currentSlide < 5}
-						<!-- Slides 1–5: 2-Column MacBook Frame (Left) + Scannable Highlights & CTAs (Right) -->
+					{#if currentSlide < slides.length - 1}
+						<!-- Slides 1–4: 2-Column MacBook Frame (Left) + Scannable Highlights & CTAs (Right) -->
 						<div class="grid items-center gap-6 md:grid-cols-[1.15fr_1fr]">
 							<!-- MacBook App Window Frame -->
 							<div class="overflow-hidden rounded-2xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] shadow-lg">
@@ -205,106 +189,6 @@
 											alt={slide.title}
 											class="h-full w-full object-cover object-center"
 										/>
-									{:else if slide.visualType === 'duo'}
-										<!-- 1:1 faithful mockup of study_partner_cockpit.py (Duo Cockpit in Self-Study Hub) -->
-										<div class="flex h-full w-full flex-col justify-between gap-2 p-3 text-left">
-											<!-- Partner Switcher Row -->
-											<div class="flex items-center gap-1.5 overflow-hidden">
-												<span class="inline-flex shrink-0 items-center gap-1 text-[9px] font-bold text-[var(--nu-muted)]">
-													<Users size={11} class="text-[var(--nu-primary)]" /> Duos (2):
-												</span>
-												<span class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--nu-primary)] px-2 py-0.5 text-[9px] font-extrabold text-white">
-													<span class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white/25 text-[7.5px]">A</span>
-													🔥 @amina_y <span class="opacity-75">12d</span>
-												</span>
-												<span class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[9px] font-semibold text-[var(--nu-muted)]">
-													<span class="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[7.5px] font-bold text-[var(--nu-primary)]">D</span>
-													🔥 @david_e <span>5d</span>
-												</span>
-											</div>
-
-											<!-- Main Active Duo Cockpit Card -->
-											<div class="flex flex-1 flex-col justify-between gap-2 rounded-2xl border border-[var(--nu-primary)]/25 bg-[var(--nu-surface)] p-2.5 shadow-xs">
-												<!-- Header Row: Partner Profile + Gradient Duo Streak Pill -->
-												<div class="flex items-center justify-between gap-2">
-													<div class="flex min-w-0 items-center gap-2">
-														<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/15 text-[10.5px] font-black text-[var(--nu-primary)]">
-															AY
-														</span>
-														<div class="min-w-0">
-															<div class="truncate text-[11px] font-extrabold leading-tight">Amina Yusuf (@amina_y)</div>
-															<div class="flex items-center gap-1 text-[8.5px] text-[var(--nu-muted)]">
-																<span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-																Studied today
-															</div>
-														</div>
-													</div>
-													<span
-														class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[9.5px] font-extrabold text-white shadow-xs"
-														style="background: linear-gradient(135deg, #D97706, #EA580C);"
-													>
-														<Flame size={11} /> 12d Duo Streak
-													</span>
-												</div>
-
-												<!-- Action Pills Row: Nudge · Duel · Share Pack -->
-												<div class="flex flex-wrap items-center gap-1.5">
-													<span class="inline-flex items-center gap-1 rounded-lg bg-[var(--nu-primary)]/12 px-2 py-1 text-[8.5px] font-bold text-[var(--nu-primary)]">
-														<Bell size={10} /> Nudge
-													</span>
-													<span class="inline-flex items-center gap-1 rounded-lg bg-[var(--nu-primary)] px-2.5 py-1 text-[8.5px] font-bold text-white">
-														<Swords size={10} /> Duel
-													</span>
-													<span class="inline-flex items-center gap-1 rounded-lg border border-[var(--nu-outline)] bg-[var(--nu-card)] px-2 py-1 text-[8.5px] font-bold">
-														<FolderUp size={10} class="text-[var(--nu-primary)]" /> Share Pack
-													</span>
-												</div>
-
-												<!-- Dual Daily Study Progress Meters (You vs Partner) -->
-												<div class="space-y-1.5 rounded-xl bg-[var(--nu-card)] px-2.5 py-2">
-													<div class="space-y-0.5">
-														<div class="flex items-center justify-between text-[8.5px]">
-															<span class="inline-flex items-center gap-1 font-bold">
-																<CheckCircle2 size={10} class="text-emerald-500" /> You
-															</span>
-															<span class="font-semibold text-[var(--nu-muted)]">45 / 45 mins</span>
-														</div>
-														<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-primary)]/15">
-															<div class="h-full w-full rounded-full bg-[var(--nu-primary)]"></div>
-														</div>
-													</div>
-													<div class="space-y-0.5">
-														<div class="flex items-center justify-between text-[8.5px]">
-															<span class="inline-flex items-center gap-1 font-bold">
-																<CheckCircle2 size={10} class="text-emerald-500" /> Amina (@amina_y)
-															</span>
-															<span class="font-semibold text-[var(--nu-muted)]">38 / 45 mins</span>
-														</div>
-														<div class="h-1.5 w-full overflow-hidden rounded-full bg-teal-500/15">
-															<div class="h-full w-[84%] rounded-full bg-teal-500"></div>
-														</div>
-													</div>
-												</div>
-
-												<!-- Streak Qualification Status Banner -->
-												<div class="flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2 py-1 text-[8.5px] font-bold text-emerald-500">
-													<CheckCircle2 size={11} class="shrink-0" />
-													<span class="truncate">Both qualified today — 12d Duo Streak secured!</span>
-												</div>
-
-												<!-- Milestone & Quick Nav Toolbar -->
-												<div class="flex flex-wrap items-center justify-between gap-1 text-[8px] font-bold">
-													<span class="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-amber-500">
-														<Zap size={9} /> Next: 14d (+250 🪙)
-													</span>
-													<div class="flex items-center gap-1.5 text-[var(--nu-muted)]">
-														<span class="inline-flex items-center gap-0.5 text-amber-500"><Coins size={9} /> Objectives</span>
-														<span class="inline-flex items-center gap-0.5 text-[var(--nu-primary)]"><Trophy size={9} /> Ranks</span>
-														<span class="inline-flex items-center gap-0.5 text-sky-500"><History size={9} /> History</span>
-													</div>
-												</div>
-											</div>
-										</div>
 									{:else}
 										<!-- 1:1 port of _build_whats_new_view() from NU-Front/src/components/onboarding_overlay.py:1191 -->
 										<div class="flex h-full w-full flex-col justify-between gap-2 p-3 text-left">
@@ -358,8 +242,6 @@
 										<GraduationCap size={13} />
 									{:else if currentSlide === 2}
 										<MessageSquare size={13} />
-									{:else if currentSlide === 3}
-										<Flame size={13} />
 									{:else}
 										<Zap size={13} />
 									{/if}

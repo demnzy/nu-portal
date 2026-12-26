@@ -284,25 +284,25 @@
 		{/if}
 
 		<!-- ── 3B. CAMPUS LEADERBOARDS & OBJECTIVES COMPACT BAR ── -->
-		<section class="nu-card flex flex-col items-start justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
-			<div class="flex items-center gap-3 min-w-0">
+		<section class="nu-card flex flex-col items-stretch justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
+			<div class="flex w-full min-w-0 flex-1 items-start gap-3 sm:items-center">
 				<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500">
 					<Trophy size={20} />
 				</div>
-				<div class="min-w-0">
-					<div class="flex items-center gap-2">
-						<h3 class="nu-heading truncate text-[14px] font-bold">Campus Leaderboards & Objectives</h3>
+				<div class="min-w-0 flex-1">
+					<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+						<h3 class="nu-heading min-w-0 text-[14px] font-bold leading-snug">Campus Leaderboards & Objectives</h3>
 						<span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--nu-outline)] px-2 py-0.5 text-[11px] font-bold">
 							<NuCoinIcon size={13} />
 							{coinsBalance}
 						</span>
 					</div>
-					<p class="text-[11.5px] text-[var(--nu-muted)]">
+					<p class="mt-0.5 text-[11.5px] text-[var(--nu-muted)]">
 						Complete daily learning objectives to earn Nu-Coins & climb the rankings.
 					</p>
 				</div>
 			</div>
-			<a href="/leaderboards" class="nu-btn-outline nu-tactile h-9 shrink-0 px-3.5 text-[12px] no-underline">
+			<a href="/leaderboards" class="nu-btn-outline nu-tactile h-9 shrink-0 self-start px-3.5 text-[12px] no-underline sm:self-center">
 				View Leaderboards <ArrowRight size={14} />
 			</a>
 		</section>
