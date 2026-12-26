@@ -230,6 +230,11 @@ export async function update_category_admin<T = any>(token?: string | null, cate
   const url = `/categories/update`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'PATCH' };
   if (token !== undefined) reqOpts.token = token;
+  reqOpts.params = { id: category_id, ...reqOpts.params };
+  const body: Record<string, any> = {};
+  if (name !== undefined && name !== null) body.name = name;
+  if (description !== undefined && description !== null) body.description = description;
+  if (reqOpts.json === undefined) reqOpts.json = body;
   return nuRequest<T>(url, reqOpts);
 }
 export const updateCategoryAdmin = update_category_admin;
@@ -239,6 +244,7 @@ export async function delete_category_admin<T = any>(token?: string | null, cate
   const url = `/categories/delete`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'DELETE' };
   if (token !== undefined) reqOpts.token = token;
+  reqOpts.params = { id: category_id, ...reqOpts.params };
   return nuRequest<T>(url, reqOpts);
 }
 export const deleteCategoryAdmin = delete_category_admin;

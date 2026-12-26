@@ -164,6 +164,7 @@ export async function update_admin_ambassador_status_api<T = any>(token?: string
   const url = `/platform-admin/ambassadors/${encodeURIComponent(String(ambassador_id ?? ''))}/status`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'PUT' };
   if (token !== undefined) reqOpts.token = token;
+  if (reqOpts.json === undefined) reqOpts.json = { status: new_status };
   return nuRequest<T>(url, reqOpts);
 }
 export const updateAdminAmbassadorStatusApi = update_admin_ambassador_status_api;
@@ -174,6 +175,9 @@ export async function get_admin_ambassador_applications_api<T = any>(token?: str
   const url = `/platform-admin/ambassadors/applications`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'GET' };
   if (token !== undefined) reqOpts.token = token;
+  if (status_filter && status_filter !== 'all') {
+    reqOpts.params = { status: status_filter, ...reqOpts.params };
+  }
   return nuRequest<T>(url, reqOpts);
 }
 export const getAdminAmbassadorApplicationsApi = get_admin_ambassador_applications_api;
