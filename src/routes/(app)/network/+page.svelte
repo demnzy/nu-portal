@@ -513,7 +513,7 @@
 						href="/member/{f.id}"
 						class="flex w-16 shrink-0 flex-col items-center gap-1.5 text-center no-underline transition-transform hover:scale-105"
 					>
-						<div class="rounded-full border-2 border-[var(--nu-primary)] p-[2px]">
+						<div class="flex items-center justify-center rounded-full border-2 border-[var(--nu-primary)] p-[2px]">
 							<UserAvatar src={pic} name={getFullName(f)} size={48} />
 						</div>
 						<span class="w-full truncate text-[11px] font-semibold text-[var(--nu-on-surface)]">
@@ -617,7 +617,7 @@
 							{@const col = avatarColors(u)}
 							<div class="nu-card flex flex-wrap items-center justify-between gap-3 border-[var(--nu-primary)]/20 px-3.5 py-2.5">
 								<a href="/member/{u.id}" class="flex min-w-0 flex-1 items-center gap-3 no-underline">
-									<div class="rounded-full border-[1.5px] border-[var(--nu-primary)] p-[2px]">
+									<div class="flex items-center justify-center rounded-full border-[1.5px] border-[var(--nu-primary)] p-[2px]">
 										<UserAvatar src={pic} name={getFullName(u)} size={40} />
 									</div>
 									<div class="min-w-0 flex-1">

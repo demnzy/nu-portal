@@ -633,11 +633,11 @@
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each playlists as pl (pl.id)}
 					{@const orgName =
-						pl.Organisation?.name ||
-						pl.organisation?.name ||
-						(typeof pl.organisation === 'string' ? pl.organisation : '') ||
+						(typeof pl.Organisation === 'string' ? pl.Organisation.trim() : pl.Organisation?.name) ||
+						(typeof pl.organisation === 'string' ? pl.organisation.trim() : pl.organisation?.name) ||
+						(typeof pl.org === 'string' ? pl.org.trim() : pl.org?.name) ||
 						pl.author_name ||
-						'Nu Age Academy'}
+						''}
 					{@const dateStr = pl.created_at ? String(pl.created_at).slice(0, 10) : ''}
 					<a href="/playlists/{pl.id}" class="group block pt-2.5 no-underline">
 						<div class="relative">

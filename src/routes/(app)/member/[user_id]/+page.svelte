@@ -24,6 +24,7 @@
 	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
+	import GlossyBadgePill from '$lib/components/ui/GlossyBadgePill.svelte';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 
 	const userId = $derived(page.params.user_id ?? '');
@@ -142,9 +143,7 @@
 					<div class="flex flex-wrap items-center justify-center gap-2 pt-1">
 						<h1 class="nu-heading text-[22px] font-extrabold text-white">{full}</h1>
 						{#if primaryBadge}
-							<span class="rounded-full border border-white/30 bg-white/20 px-2.5 py-0.5 text-[10.5px] font-extrabold text-white">
-								{primaryBadge.emoji ? `${primaryBadge.emoji} ` : ''}{primaryBadge.name || primaryBadge.label || 'Badge'}
-							</span>
+							<GlossyBadgePill badge={primaryBadge} maxChars={16} />
 						{/if}
 					</div>
 

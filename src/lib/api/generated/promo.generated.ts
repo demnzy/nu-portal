@@ -38,7 +38,7 @@ export async function accept_ambassador_invitation_api<T = any>(token?: string |
   const url = `/promo/ambassador/accept`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'POST' };
   if (token !== undefined) reqOpts.token = token;
-  if (reqOpts.json === undefined) reqOpts.json = { "token": token };
+  if (reqOpts.json === undefined) reqOpts.json = { "token": invite_token };
   return nuRequest<T>(url, reqOpts);
 }
 export const acceptAmbassadorInvitationApi = accept_ambassador_invitation_api;

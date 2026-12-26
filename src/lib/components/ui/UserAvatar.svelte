@@ -51,7 +51,7 @@
 </script>
 
 <div
-	class="relative inline-flex shrink-0 items-center justify-center font-bold select-none"
+	class="relative flex shrink-0 items-center justify-center font-bold leading-none select-none"
 	style="width: {size}px; height: {size}px;"
 >
 	<div
