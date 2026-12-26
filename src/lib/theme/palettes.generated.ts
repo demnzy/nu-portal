@@ -92,7 +92,7 @@ export const THEME_PALETTES: Record<ThemeKey, NuThemePalette> = {
   midnight: {
     key: 'midnight',
     name: "Midnight OLED",
-    lucideIcon: "Sparkles",
+    lucideIcon: "Zap",
     isDark: true,
     subtitle: "Pitch Black #000000 \u00b7 AMOLED",
     primary: "#00E676",

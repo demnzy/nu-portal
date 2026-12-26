@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sun, BookOpen, Moon, Sparkles, Compass, Type, X, Check } from '@lucide/svelte';
+	import { Sun, BookOpen, Moon, Zap, Compass, Type, X, Check } from '@lucide/svelte';
 	import {
 		themeManager,
 		THEME_PALETTES,
@@ -38,7 +38,7 @@
 						class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
 						style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
 					>
-						<Sparkles size={18} />
+						<Zap size={18} />
 					</div>
 					<div class="min-w-0">
 						<h3 class="nu-heading truncate text-[15px] font-bold">Theme & Visual Style</h3>
@@ -85,7 +85,7 @@
 								{:else if p.key === 'sepia'}
 									<BookOpen size={18} />
 								{:else if p.key === 'midnight'}
-									<Sparkles size={18} />
+									<Zap size={18} />
 								{:else if p.key === 'slate'}
 									<Compass size={18} />
 								{:else}

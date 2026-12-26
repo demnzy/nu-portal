@@ -7,7 +7,6 @@
 		Play,
 		ExternalLink,
 		Youtube,
-		Sparkles,
 		Search,
 		Loader2,
 		Lock,
@@ -416,7 +415,7 @@
 							? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 							: 'text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]'}"
 					>
-						<Sparkles size={13} /> AI Tutor Chat
+						<Zap size={13} /> AI Tutor Chat
 					</button>
 					<button
 						type="button"

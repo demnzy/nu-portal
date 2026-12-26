@@ -6,7 +6,7 @@
 		GraduationCap,
 		MessageSquare,
 		Flame,
-		Sparkles,
+		Zap,
 		Target,
 		ArrowLeft,
 		ArrowRight,
@@ -295,7 +295,7 @@
 												<!-- Milestone & Quick Nav Toolbar -->
 												<div class="flex flex-wrap items-center justify-between gap-1 text-[8px] font-bold">
 													<span class="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-amber-500">
-														<Sparkles size={9} /> Next: 14d (+250 🪙)
+														<Zap size={9} /> Next: 14d (+250 🪙)
 													</span>
 													<div class="flex items-center gap-1.5 text-[var(--nu-muted)]">
 														<span class="inline-flex items-center gap-0.5 text-amber-500"><Coins size={9} /> Objectives</span>
@@ -311,7 +311,7 @@
 											<div>
 												<div class="flex items-center justify-between">
 													<div class="flex items-center gap-1.5">
-														<Sparkles size={14} class="text-teal-500" />
+														<Zap size={14} class="text-teal-500" />
 														<span class="text-[13px] font-extrabold">Nu Age 2.0 Highlights</span>
 													</div>
 													<span class="rounded-md bg-teal-500/15 px-2 py-0.5 text-[8.5px] font-extrabold text-teal-500">Latest</span>
@@ -327,7 +327,7 @@
 													{ icon: Palette, title: 'Themes & Fonts', desc: 'Custom colors & clean text', cls: 'bg-purple-500/15 text-purple-500' },
 													{ icon: Trophy, title: 'Leaderboards', desc: 'Weekly rank among peers', cls: 'bg-orange-500/15 text-orange-500' },
 													{ icon: Coins, title: 'Nu-Coins', desc: 'Earn rewards from quizzes', cls: 'bg-amber-500/15 text-amber-400' },
-													{ icon: Sparkles, title: 'In-Chat AI', desc: 'Nu Owl answers in channels', cls: 'bg-emerald-500/15 text-emerald-500' }
+													{ icon: Zap, title: 'In-Chat AI', desc: 'Nu Owl answers in channels', cls: 'bg-emerald-500/15 text-emerald-500' }
 												] as feat}
 													{@const FIcon = feat.icon}
 													<div class="flex items-center gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-1.5">
@@ -361,7 +361,7 @@
 									{:else if currentSlide === 3}
 										<Flame size={13} />
 									{:else}
-										<Sparkles size={13} />
+										<Zap size={13} />
 									{/if}
 									{slide.stepLabel}
 								</span>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sparkles, Shield, Send, X, Copy, Trash2 } from '@lucide/svelte';
+	import { Zap, Shield, Send, X, Copy, Trash2 } from '@lucide/svelte';
 	import { raw_chats } from '$lib/api/chats';
 	import { getUserFriendlyAiError } from '$lib/utils/ai-error-sanitizer';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
@@ -100,7 +100,7 @@
 					{#if isAssessment}
 						<Shield size={12} class="shrink-0" /> Assessment Mode
 					{:else}
-						<Sparkles size={12} class="shrink-0" /> Nu-AI Tutor
+						<Zap size={12} class="shrink-0" /> Nu-AI Tutor
 					{/if}
 				</span>
 				<span class="min-w-0 flex-1 truncate text-[11px] text-[var(--nu-muted)]">{lessonTitle}</span>

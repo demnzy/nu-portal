@@ -16,7 +16,6 @@
 		Copy,
 		Image as ImageIcon,
 		BarChart2,
-		Sparkles,
 		Code,
 		Zap,
 		HelpCircle,
@@ -1390,7 +1389,7 @@
 											{#if !sameCluster}
 												{#if isAi}
 													<div class="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white">
-														<Sparkles size={13} />
+														<Zap size={13} />
 													</div>
 												{:else}
 													<UserAvatar src={senderPic} name={senderName} size={28} />
@@ -1452,7 +1451,7 @@
 										>
 											{#if isAi}
 												<div class="mb-1 flex items-center gap-1.5 text-[11px] font-extrabold text-purple-600">
-													<Sparkles size={12} /> Nu Study AI
+													<Zap size={12} /> Nu Study AI
 													<span class="rounded bg-purple-500/12 px-1.5 py-0.5 text-[8.5px]">ASSISTANT</span>
 												</div>
 											{:else if !isMe && !isDm && !sameCluster}
@@ -1591,7 +1590,7 @@
 									class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--nu-surface-variant)]"
 								>
 									<div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]">
-										{#if cmd.name === 'ai'}<Sparkles size={14} />
+										{#if cmd.name === 'ai'}<Zap size={14} />
 										{:else if cmd.name === 'poll'}<BarChart2 size={14} />
 										{:else if cmd.name === 'code'}<Code size={14} />
 										{:else if cmd.name === 'duel'}<Zap size={14} />
@@ -1712,7 +1711,7 @@
 								onclick={() => { actionsSheetOpen = false; draft = '/ai '; }}
 								class="flex items-center gap-2 rounded-lg p-2 text-left text-[12px] font-bold hover:bg-[var(--nu-surface-variant)]"
 							>
-								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/12 text-purple-500"><Sparkles size={15} /></span>
+								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/12 text-purple-500"><Zap size={15} /></span>
 								Ask Nu AI
 							</button>
 							<button

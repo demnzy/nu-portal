@@ -9,7 +9,6 @@
 		Clock,
 		Upload,
 		Youtube,
-		Sparkles,
 		Trash2,
 		BookMarked,
 		Users,
@@ -762,7 +761,7 @@
 				onclick={() => openGenStudio()}
 				class="nu-btn-outline nu-tactile h-9 px-3 text-[12px]"
 			>
-				<Sparkles size={14} /> Pick & Generate
+				<Zap size={14} /> Pick & Generate
 			</button>
 			<button
 				type="button"
@@ -1112,7 +1111,7 @@
 										class="nu-btn-outline nu-tactile h-8 px-2 text-[11px]"
 										title="Pick & Generate Flashcards, Quiz, or Exam"
 									>
-										<Sparkles size={12} /> Gen
+										<Zap size={12} /> Gen
 									</button>
 								</div>
 								<div class="flex items-center gap-1.5">
@@ -1214,7 +1213,7 @@
 							onclick={() => handleGenerateJournal(activeJournal)}
 							class="nu-btn-outline h-8 px-3 text-[12px]"
 						>
-							<Sparkles size={13} /> {generatingJournalId === String(activeJournal.id) ? 'Generating...' : 'AI Generate'}
+							<Zap size={13} /> {generatingJournalId === String(activeJournal.id) ? 'Generating...' : 'AI Generate'}
 						</button>
 						<a
 							href="/self-study/flashcards?journal_id={activeJournal.id}"
@@ -1369,7 +1368,7 @@
 								class="nu-btn-outline nu-tactile h-8.5 px-2.5 text-[11.5px]"
 								title="AI Generate Journal Deck"
 							>
-								<Sparkles size={13} class={generatingJournalId === String(j.id) ? 'animate-spin' : ''} />
+								<Zap size={13} class={generatingJournalId === String(j.id) ? 'animate-spin' : ''} />
 							</button>
 						</div>
 					</div>
@@ -1778,7 +1777,7 @@
 					onclick={handleRunGenStudio}
 					class="nu-btn-primary nu-tactile h-9 px-5 text-[12.5px]"
 				>
-					<Sparkles size={14} /> {genSubmitting ? 'Starting AI...' : 'Generate Now'}
+					<Zap size={14} /> {genSubmitting ? 'Starting AI...' : 'Generate Now'}
 				</button>
 			</div>
 		</div>

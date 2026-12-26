@@ -8,7 +8,7 @@
 		XCircle,
 		ChevronRight,
 		RotateCcw,
-		Sparkles,
+		Zap,
 		Calculator,
 		Flame,
 		Clock,
@@ -279,7 +279,7 @@
 			</div>
 		{:else if questions.length === 0}
 			<div class="nu-card mx-auto mt-8 max-w-md space-y-3 p-8 text-center">
-				<Sparkles size={32} class="mx-auto text-[var(--nu-primary)]" />
+				<Zap size={32} class="mx-auto text-[var(--nu-primary)]" />
 				<h2 class="nu-heading text-[18px] font-extrabold">No Quiz Questions Yet</h2>
 				<p class="text-[13px] text-[var(--nu-muted)]">
 					Generate questions from your study material first, then come back for a quiz.

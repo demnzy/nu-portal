@@ -9,7 +9,7 @@
 		X,
 		Loader2,
 		Coins,
-		Sparkles,
+		Zap,
 		Clock,
 		CheckCircle2,
 		XCircle,
@@ -407,7 +407,7 @@
 							{/if}
 							{#if aiCreds > 0}
 								<span class="inline-flex items-center gap-1 rounded-md bg-purple-500/12 px-2 py-0.5 text-purple-700">
-									<Sparkles size={11} /> +{aiCreds} AI Credits
+									<Zap size={11} /> +{aiCreds} AI Credits
 								</span>
 							{/if}
 							{#if trialDays > 0}

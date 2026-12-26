@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import {
 		BookOpen,
-		Sparkles,
+		Zap,
 		Plus,
 		Trash2,
 		Settings,
@@ -428,7 +428,7 @@
 		<div class="flex flex-wrap items-center gap-1.5">
 			{#each [
 				{ id: 'manual', label: 'Manual Studio', icon: Plus },
-				{ id: 'ai', label: 'AI Course Draft', icon: Sparkles },
+				{ id: 'ai', label: 'AI Course Draft', icon: Zap },
 				{ id: 'list', label: `My Courses (${myCourses.length})`, icon: BookOpen }
 			] as tab}
 				{@const Icon = tab.icon}
@@ -569,7 +569,7 @@
 		<div class="nu-card space-y-4 p-5 sm:p-6">
 			<div class="flex items-center gap-2.5">
 				<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/14 text-purple-600 dark:text-purple-400">
-					<Sparkles size={20} />
+					<Zap size={20} />
 				</span>
 				<div>
 					<h2 class="nu-heading text-[16px] font-extrabold">AI Curriculum Architect</h2>
@@ -637,7 +637,7 @@
 					</div>
 				{:else}
 					<button type="submit" disabled={parsingFiles} class="nu-btn-primary nu-tactile h-10 px-5 text-[13px]">
-						<Sparkles size={15} /> Generate AI Course Draft
+						<Zap size={15} /> Generate AI Course Draft
 					</button>
 				{/if}
 			</form>

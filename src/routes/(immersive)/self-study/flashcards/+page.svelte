@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { fly, scale } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { ArrowLeft, Layers, RotateCcw, CheckCircle2, Sparkles } from '@lucide/svelte';
+	import { ArrowLeft, Layers, RotateCcw, CheckCircle2, Zap } from '@lucide/svelte';
 	import {
 		get_due_cards,
 		get_journal_due_cards_api,
@@ -117,7 +117,7 @@
 			</div>
 		{:else if cards.length === 0}
 			<div class="nu-card space-y-3 p-8 text-center">
-				<Sparkles size={32} class="mx-auto text-[var(--nu-primary)]" />
+				<Zap size={32} class="mx-auto text-[var(--nu-primary)]" />
 				<h2 class="nu-heading text-[18px] font-extrabold">All caught up!</h2>
 				<p class="text-[13px] text-[var(--nu-muted)]">
 					No flashcards are due right now. Upload a handout or generate flashcards from your vault.

@@ -8,7 +8,7 @@
 		ArrowLeft,
 		Menu,
 		X,
-		Sparkles,
+		Zap,
 		CheckCircle2,
 		Circle,
 		Lock,
@@ -760,7 +760,7 @@
 					? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 					: 'border border-[var(--nu-outline)] text-[var(--nu-on-surface)] hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)]'}"
 			>
-				<Sparkles size={14} />
+				<Zap size={14} />
 				<span class="hidden sm:inline">Need Help?</span>
 				<span class="sm:hidden">AI</span>
 			</button>
@@ -2068,7 +2068,7 @@
 					{#if res.passed}
 						<Trophy size={30} />
 					{:else}
-						<Sparkles size={30} />
+						<Zap size={30} />
 					{/if}
 				</div>
 				<span class="rounded-full bg-white/20 px-2.5 py-0.5 text-[9.5px] font-extrabold tracking-wider uppercase">

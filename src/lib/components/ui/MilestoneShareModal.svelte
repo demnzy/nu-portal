@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { X, Download, Copy, Share2, Sparkles } from '@lucide/svelte';
+	import { X, Download, Copy, Share2, Zap } from '@lucide/svelte';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 
@@ -335,7 +335,7 @@
 		<div class="nu-card flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden shadow-2xl">
 			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-4 py-3">
 				<div class="flex items-center gap-2">
-					<Sparkles size={17} class="text-[var(--nu-primary)]" />
+					<Zap size={17} class="text-[var(--nu-primary)]" />
 					<h3 class="nu-heading text-[15.5px] font-extrabold">Share Milestone Card</h3>
 				</div>
 				<button type="button" onclick={onClose} aria-label="Close" class="text-[var(--nu-muted)]">

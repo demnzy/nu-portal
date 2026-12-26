@@ -3,7 +3,6 @@
 	import { page } from '$app/state';
 	import {
 		Store,
-		Sparkles,
 		Zap,
 		ArrowLeftRight,
 		Receipt,
@@ -499,7 +498,7 @@
 			</div>
 			<div class="nu-card flex items-center gap-3 border-[var(--nu-primary)]/30 bg-[var(--nu-primary)]/8 p-4">
 				<span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--nu-primary)]/20 text-[var(--nu-primary)]">
-					<Sparkles size={22} />
+					<Zap size={22} />
 				</span>
 				<div>
 					<div class="text-[11px] font-bold text-[var(--nu-muted)]">Bonus AI Credits Quota</div>
