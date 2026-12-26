@@ -93,7 +93,7 @@
 				if (key !== 'answer' && n >= 0 && n < opts.length) return n;
 				if (exactTextIdx === -1 && n >= 0 && n < opts.length) return n;
 				if (exactTextIdx !== -1 && key === 'answer') {
-					// In Nu-Age backend, `answer` is always 0-based index (0..3) when integer-like
+					// In Nu Age backend, `answer` is always 0-based index (0..3) when integer-like
 					if (n >= 0 && n < opts.length) return n;
 				}
 			}

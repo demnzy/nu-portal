@@ -63,6 +63,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import AdaptiveVideoPlayer from '$lib/components/player/AdaptiveVideoPlayer.svelte';
 	import LessonAudioPlayer from '$lib/components/player/LessonAudioPlayer.svelte';
+	import LessonNarrationBar from '$lib/components/player/LessonNarrationBar.svelte';
 	import AiTutorSidebar from '$lib/components/player/AiTutorSidebar.svelte';
 	import CodingPlayground from '$lib/components/player/CodingPlayground.svelte';
 	import ErrorDiagnosticCard from '$lib/components/shell/ErrorDiagnosticCard.svelte';
@@ -961,6 +962,16 @@
 									{activeLesson.title || activeLesson.name}
 								</h2>
 							</div>
+
+							<!-- 0. AI MULTI-LANGUAGE LESSON AUDIO NARRATION BAR (1:1 NU-Front LessonAudioPlayer) -->
+							{#if activeLesson?.id && !['video', 'document', 'code_lab', 'audio'].includes(lessonType) && (['text', 'stepper', 'scenario', 'cards', 'cloze'].includes(lessonType) || Boolean(lessonContentObj.text || lessonContentObj.notes || lessonContentObj.steps || lessonContentObj.scenario || lessonContentObj.cards))}
+								{#key activeLesson.id}
+									<LessonNarrationBar
+										lessonId={String(activeLesson.id)}
+										lessonTitle={activeLesson.title || activeLesson.name || 'Lesson'}
+									/>
+								{/key}
+							{/if}
 
 							<!-- 1. VIDEO BLOCK -->
 							{#if lessonContentObj.video_url || lessonContentObj.video}

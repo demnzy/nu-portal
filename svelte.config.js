@@ -1,15 +1,5 @@
-import adapterVercel from '@sveltejs/adapter-vercel';
+import adapter from '@sveltejs/adapter-node';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
-
-// On Vercel's Linux build container (process.env.VERCEL), run @sveltejs/adapter-vercel.
-// Locally on Windows (where unprivileged fs.symlinkSync throws EPERM), skip Vercel's
-// .vercel/output symlink pass while preserving .svelte-kit/output for `vite preview`.
-const activeAdapter = process.env.VERCEL
-	? adapterVercel({ runtime: 'nodejs22.x' })
-	: {
-			name: 'nu-local-preview-adapter',
-			async adapt() {}
-		};
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -18,7 +8,10 @@ const config = {
 		runes: true
 	},
 	kit: {
-		adapter: activeAdapter,
+		adapter: adapter({
+			out: 'build',
+			precompress: true
+		}),
 		alias: {
 			$parity: 'parity'
 		}

@@ -168,7 +168,7 @@
 
   <!-- Recessed bevel into the face -->
   <circle cx="50.0" cy="48.0" r="36" fill="url(#bevel)"/>
-  <!-- Nu-Age emerald inlay ring -->
+  <!-- Nu Age emerald inlay ring -->
   <circle cx="50.0" cy="48.0" r="35" fill="none" stroke="#059669" stroke-width="1.3"/>
   <circle cx="50.0" cy="48.0" r="35" fill="none" stroke="#00C974" stroke-width="0.5" stroke-opacity="0.9"/>
 

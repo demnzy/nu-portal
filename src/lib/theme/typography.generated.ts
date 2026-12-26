@@ -57,7 +57,7 @@ export const TYPOGRAPHY_PRESETS: Record<TypographyPresetKey, TypographyPreset> =
   },
   classic: {
     key: 'classic',
-    name: "Nu-Age Classic",
+    name: "Nu Age Classic",
     description: "Original Montserrat geometric headers with Roboto body.",
     heading: "montserrat",
     subheading: "montserrat",
