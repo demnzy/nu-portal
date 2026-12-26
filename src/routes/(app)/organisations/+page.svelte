@@ -1193,15 +1193,32 @@
 										</p>
 									</div>
 								</div>
-								<div class="flex items-center justify-between gap-2 border-t border-[var(--nu-outline)] px-3.5 py-2.5">
-									<span class="rounded-md border border-amber-500/25 bg-amber-500/12 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-amber-700 dark:text-amber-400">
-										Learning Path
-									</span>
+								<div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--nu-outline)] px-3.5 py-2.5">
+									<div class="flex items-center gap-1.5">
+										<a
+											href="/playlists/{pl.id}/build"
+											class="nu-tactile inline-flex items-center gap-1 rounded-lg bg-[var(--nu-primary)] px-2.5 py-1 text-[11px] font-bold text-[var(--nu-on-primary)] no-underline"
+										>
+											Build
+										</a>
+										<a
+											href="/playlists/{pl.id}/settings"
+											class="nu-tactile inline-flex items-center gap-1 rounded-lg border border-[var(--nu-outline)] px-2 py-1 text-[11px] font-bold text-[var(--nu-on-surface)] no-underline hover:bg-[var(--nu-surface-container)]"
+										>
+											Settings
+										</a>
+										<a
+											href="/playlists/{pl.id}/analytics"
+											class="nu-tactile inline-flex items-center gap-1 rounded-lg border border-[var(--nu-outline)] px-2 py-1 text-[11px] font-bold text-[var(--nu-on-surface)] no-underline hover:bg-[var(--nu-surface-container)]"
+										>
+											Analytics
+										</a>
+									</div>
 									<a
 										href="/playlists/{pl.id}"
-										class="nu-tactile inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:bg-[var(--nu-primary)]/10"
+										class="nu-tactile inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[var(--nu-primary)] no-underline hover:bg-[var(--nu-primary)]/10"
 									>
-										<Eye size={13} /> Open Path
+										<Eye size={13} /> Open
 									</a>
 								</div>
 							</div>
@@ -1217,13 +1234,27 @@
 			{:else}
 				<div class="grid gap-3 sm:grid-cols-2">
 					{#each spaces as sp (sp.id)}
-						<a href="/spaces/{sp.id}" class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline">
-							<div class="min-w-0">
+						<div class="nu-card flex items-center justify-between gap-3 p-4">
+							<a href="/spaces/{sp.id}" class="min-w-0 flex-1 no-underline">
 								<div class="truncate text-[14.5px] font-extrabold text-[var(--nu-on-surface)]">{sp.name || sp.title}</div>
 								<div class="truncate text-[11.5px] text-[var(--nu-muted)]">{sp.description || 'Course Space'}</div>
+							</a>
+							<div class="flex shrink-0 items-center gap-1.5">
+								<a
+									href="/spaces/{sp.id}/manage"
+									class="nu-tactile rounded-lg border border-[var(--nu-outline)] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--nu-on-surface)] no-underline hover:bg-[var(--nu-surface-container)]"
+								>
+									Manage
+								</a>
+								<a
+									href="/spaces/{sp.id}"
+									aria-label="Open Course Space"
+									class="nu-tactile rounded-lg bg-[var(--nu-primary)]/12 p-1.5 text-[var(--nu-primary)] no-underline"
+								>
+									<ArrowRight size={15} />
+								</a>
 							</div>
-							<ArrowRight size={15} class="shrink-0 text-[var(--nu-primary)]" />
-						</a>
+						</div>
 					{/each}
 				</div>
 			{/if}

@@ -8,8 +8,12 @@
 		Trash2,
 		Search,
 		Layers,
-		Coins
+		Coins,
+		Plus,
+		Pencil
 	} from '@lucide/svelte';
+	import BundleBuilderModal from '$lib/components/admin/BundleBuilderModal.svelte';
+	import QuestionCuratorModal from '$lib/components/admin/QuestionCuratorModal.svelte';
 	import {
 		reviewAdminSubmission,
 		toggleAdminPackVisibility,
@@ -35,6 +39,9 @@
 
 	let subTab = $state<'pending' | 'catalog' | 'bundles'>('pending');
 	let searchQ = $state('');
+	let curatorOpen = $state(false);
+	let bundleModalOpen = $state(false);
+	let editingBundle = $state<any | null>(null);
 
 	let filteredCatalog = $derived(
 		allPacks.filter((p) => {
@@ -134,12 +141,31 @@
 			</button>
 		</div>
 
-		{#if subTab === 'catalog'}
-			<div class="relative min-w-[220px]">
-				<Search size={14} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--nu-muted)]" />
-				<input bind:value={searchQ} placeholder="Search study packs..." class="nu-input w-full pl-8 text-[12.5px]" />
-			</div>
-		{/if}
+		<div class="flex flex-wrap items-center gap-2">
+			{#if subTab === 'catalog'}
+				<div class="relative min-w-[200px]">
+					<Search size={14} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--nu-muted)]" />
+					<input bind:value={searchQ} placeholder="Search study packs..." class="nu-input w-full pl-8 text-[12.5px]" />
+				</div>
+			{/if}
+			<button
+				type="button"
+				onclick={() => (curatorOpen = true)}
+				class="nu-tactile flex items-center gap-1.5 rounded-xl bg-[var(--nu-primary)] px-3.5 py-2 text-[12px] font-bold text-[var(--nu-on-primary)]"
+			>
+				<Plus size={14} /> Curate CBT Pack
+			</button>
+			<button
+				type="button"
+				onclick={() => {
+					editingBundle = null;
+					bundleModalOpen = true;
+				}}
+				class="nu-tactile flex items-center gap-1.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] px-3.5 py-2 text-[12px] font-bold"
+			>
+				<Layers size={14} /> New Bundle
+			</button>
+		</div>
 	</div>
 
 	{#if subTab === 'pending'}
@@ -248,6 +274,16 @@
 					<div class="flex items-center justify-end gap-1.5 border-t border-[var(--nu-border)] pt-2.5">
 						<button
 							type="button"
+							onclick={() => {
+								editingBundle = b;
+								bundleModalOpen = true;
+							}}
+							class="flex items-center gap-1 rounded-lg border border-[var(--nu-border)] px-2.5 py-1 text-[11.5px] font-bold"
+						>
+							<Pencil size={12} /> Edit
+						</button>
+						<button
+							type="button"
 							onclick={() => toggleBundleVis(b)}
 							class="flex items-center gap-1 rounded-lg border border-[var(--nu-border)] px-2.5 py-1 text-[11.5px] font-bold"
 						>
@@ -271,3 +307,19 @@
 		</div>
 	{/if}
 </div>
+
+<QuestionCuratorModal
+	{token}
+	open={curatorOpen}
+	onClose={() => (curatorOpen = false)}
+	onPublished={onReload}
+/>
+
+<BundleBuilderModal
+	{token}
+	open={bundleModalOpen}
+	existingBundle={editingBundle}
+	availablePacks={allPacks}
+	onClose={() => (bundleModalOpen = false)}
+	onSaved={onReload}
+/>
