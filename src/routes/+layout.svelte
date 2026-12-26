@@ -12,6 +12,7 @@
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { generationTracker } from '$lib/services/generation-tracker.svelte';
+	import { parseOAuthCallbackUrl } from '$lib/services/oauth-callback';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -50,6 +51,8 @@
 	$effect(() => {
 		if (!authSession.hydrated) return;
 		const path = page.url.pathname;
+		// Never bounce away while OAuth tokens are present in search/hash
+		if (parseOAuthCallbackUrl().isCallback) return;
 		if (!isPublicRoute(path)) {
 			if (!authSession.accessToken) {
 				void goto('/login');

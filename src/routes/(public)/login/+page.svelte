@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import {
 		Mail,
@@ -24,6 +25,7 @@
 		resendVerificationOtpRequest
 	} from '$lib/api/auth';
 	import { authSession } from '$lib/services/auth-session.svelte';
+	import { consumeOAuthCallbackIfPresent } from '$lib/services/oauth-callback';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { logDailyActivityWeb } from '$lib/services/draft-persistence';
 	import { themeManager } from '$lib/theme/theme.svelte';
@@ -34,6 +36,13 @@
 	let rememberMe = $state(true);
 	let isProcessing = $state(false);
 	let validationError = $state('');
+
+	onMount(async () => {
+		const oauth = await consumeOAuthCallbackIfPresent();
+		if (oauth.handled && oauth.error) {
+			validationError = oauth.error;
+		}
+	});
 
 	let alertDialog = $state<{ open: boolean; kind: 'error' | 'timeout'; title: string; body: string }>({
 		open: false,

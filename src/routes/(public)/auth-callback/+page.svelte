@@ -2,38 +2,20 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { AlertCircle } from '@lucide/svelte';
-	import { authSession } from '$lib/services/auth-session.svelte';
-	import { getCurrentUserRequest } from '$lib/api/auth';
-	import { logDailyActivityWeb } from '$lib/services/draft-persistence';
+	import { consumeOAuthCallbackIfPresent } from '$lib/services/oauth-callback';
 
 	let errorMsg = $state<string | null>(null);
 
 	onMount(async () => {
-		const searchParams = new URLSearchParams(window.location.search);
-		const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-
-		const err = searchParams.get('error') || hashParams.get('error');
-		if (err) {
-			errorMsg = `Google Sign-In failed: ${err}`;
-			setTimeout(() => void goto('/login'), 2600);
+		const res = await consumeOAuthCallbackIfPresent();
+		if (res.handled) {
+			if (res.error) {
+				errorMsg = res.error;
+				setTimeout(() => void goto('/login', { replaceState: true }), 2600);
+			}
 			return;
 		}
-
-		const accessToken = searchParams.get('access_token') || hashParams.get('access_token');
-		const refreshToken = searchParams.get('refresh_token') || hashParams.get('refresh_token');
-
-		if (accessToken) {
-			authSession.setTokens(accessToken, refreshToken || '');
-			const me = await getCurrentUserRequest(accessToken);
-			if (me.status === 200 && me.data) {
-				authSession.setUser(me.data);
-			}
-			localStorage.setItem('app_onboarding_shown_v1', 'true');
-			logDailyActivityWeb(1);
-			await goto('/dashboard', { replaceState: true });
-		} else {
-			await goto('/login', { replaceState: true });
-		}
+		await goto('/login', { replaceState: true });
 	});
 </script>
 
