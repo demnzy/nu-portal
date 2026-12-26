@@ -40,8 +40,7 @@
 		delete_chat_channel,
 		delete_channel_message_api,
 		vote_poll_message_api,
-		get_pinned_chat_message,
-		ask_ai_tutor_api
+		get_pinned_chat_message
 	} from '$lib/api/generated/chats.generated';
 	import { get_active_partnership, invite_study_partner } from '$lib/api/generated/study-partners.generated';
 	import { nuRequest } from '$lib/api/client';
@@ -553,39 +552,20 @@
 				return true;
 			}
 			if (!activeChannelId) return true;
-			// Post user's prompt first
+			// Backend natively intercepts `/ai ...` messages, persists the Nu Study AI reply,
+			// and broadcasts it over WebSocket. Never call ask_ai_tutor_api client-side too.
+			const cid = activeChannelId;
 			await postMessageRaw(`/ai ${arg}`, 'text');
-			sending = true;
-			try {
-				const aiRes = await ask_ai_tutor_api(
-					undefined,
-					arg,
-					activeChannel?.name || 'Nu Chat',
-					'Chat Discussion',
-					'Peer Q&A',
-					'',
-					[],
-					false,
-					null
-				);
-				if (aiRes.ok && aiRes.data) {
-					const answer = aiRes.data.answer || aiRes.data.response || aiRes.data.reply || 'No response from Nu Study AI.';
-					messages = [
-						...messages,
-						{
-							id: `ai_${Date.now()}`,
-							type: 'ai_response',
-							content: answer,
-							sender: { id: 'ai_assistant', name: 'Nu Study AI' },
-							created_at: new Date().toISOString()
-						}
-					];
-					await scrollToBottom();
-				} else {
-					notificationStore.showToast(aiRes.data?.detail || aiRes.data?.error || 'Nu Study AI unavailable.', 'error');
-				}
-			} finally {
-				sending = false;
+			if (!wsConnected) {
+				setTimeout(async () => {
+					if (activeChannelId !== cid) return;
+					const mRes = await get_channel_messages(undefined, cid, 60, 0);
+					if (mRes.ok) {
+						const d = mRes.data;
+						messages = Array.isArray(d) ? d : Array.isArray(d?.messages) ? d.messages : messages;
+						await scrollToBottom();
+					}
+				}, 2500);
 			}
 			return true;
 		}
