@@ -432,15 +432,15 @@
 				{#if quota && activeTab === 'tutor'}
 					<div class="hidden items-center gap-1.5 text-[11px] font-bold sm:flex">
 						{#if quota.is_unlimited}
-							<span class="text-[var(--nu-primary)]">✨ Unlimited Tutor</span>
+							<span class="text-[var(--nu-primary)]">✨ Unlimited Tutor Messages</span>
 						{:else if quota.locked}
 							<span class="inline-flex items-center gap-1 text-amber-600">
-								<Lock size={12} /> {quota.limit ?? 15}/{quota.limit ?? 15} ·
+								<Lock size={12} /> {quota.limit ?? 15}/{quota.limit ?? 15} messages today ·
 								<a href="/store" class="text-[var(--nu-primary)] underline">Upgrade</a>
 							</span>
 						{:else}
 							<span class="inline-flex items-center gap-1 text-[var(--nu-muted)]">
-								<Zap size={12} /> {quota.used ?? 0}/{quota.limit ?? 15} today
+								<Zap size={12} /> {quota.used ?? 0}/{quota.limit ?? 15} messages today
 							</span>
 						{/if}
 					</div>
@@ -450,7 +450,7 @@
 			<!-- TAB 1: NU OWL AI TUTOR CHAT -->
 			{#if activeTab === 'tutor'}
 				<!-- Quick Prompt Chips -->
-				<div class="flex gap-1.5 overflow-x-auto border-b border-[var(--nu-outline)] bg-[var(--nu-card)] px-4 py-2">
+				<div class="flex flex-wrap gap-1.5 border-b border-[var(--nu-outline)] bg-[var(--nu-card)] px-4 py-2">
 					{#each promptChips as chip}
 						<button
 							type="button"

@@ -43,24 +43,22 @@ function renderKatexPlaceholders(md: string): { text: string; blocks: string[] }
 		return `@@CODE_SPAN_${idx}@@`;
 	});
 
-	// Display math: $$...$$
-	work = work.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr: string) => {
+	const renderDisplay = (full: string, expr: string) => {
 		try {
 			const html = katex.renderToString(expr.trim(), {
 				displayMode: true,
 				throwOnError: false,
 				strict: false
 			});
-			const idx = blocks.push(`<div class="nu-katex-block my-2 overflow-x-auto">${html}</div>`) - 1;
+			const idx =
+				blocks.push(`<div class="nu-katex-block my-2.5 overflow-x-auto py-1">${html}</div>`) - 1;
 			return `@@KATEX_BLOCK_${idx}@@`;
 		} catch {
-			return _;
+			return full;
 		}
-	});
+	};
 
-	// Inline math: $...$ (avoid currency like $100)
-	work = work.replace(/(?<!\\)\$(?!\s)(\S(?:[^\$\n]*?\S)?)\$/g, (full, expr: string) => {
-		if (/^\d+(?:[.,]\d+)?$/.test(expr.trim())) return full;
+	const renderInline = (full: string, expr: string) => {
 		try {
 			const html = katex.renderToString(expr.trim(), {
 				displayMode: false,
@@ -72,6 +70,17 @@ function renderKatexPlaceholders(md: string): { text: string; blocks: string[] }
 		} catch {
 			return full;
 		}
+	};
+
+	// Display math: $$...$$ and \[...\]
+	work = work.replace(/\$\$([\s\S]+?)\$\$/g, renderDisplay);
+	work = work.replace(/\\\[([\s\S]+?)\\\]/g, renderDisplay);
+
+	// Inline math: \(...\) and $...$ (avoid currency like $100)
+	work = work.replace(/\\\(([\s\S]+?)\\\)/g, renderInline);
+	work = work.replace(/(?<!\\)\$(?!\s)(\S(?:[^\$\n]*?\S)?)\$/g, (full, expr: string) => {
+		if (/^\d+(?:[.,]\d+)?$/.test(expr.trim())) return full;
+		return renderInline(full, expr);
 	});
 
 	// Restore code spans

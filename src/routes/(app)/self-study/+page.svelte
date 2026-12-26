@@ -795,7 +795,7 @@
 			</div>
 			{#if tutorQuota}
 				<div class="flex items-center gap-2">
-					<span class="font-bold text-[var(--nu-muted)]">AI Tutor Today:</span>
+					<span class="font-bold text-[var(--nu-muted)]">AI Tutor Messages Today:</span>
 					<span class="font-extrabold">
 						{tutorQuota.is_unlimited ? 'Unlimited' : `${tutorQuota.used ?? 0} / ${tutorQuota.limit ?? 15}`}
 					</span>
