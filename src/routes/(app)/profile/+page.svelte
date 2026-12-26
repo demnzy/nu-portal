@@ -639,7 +639,7 @@
 					<Store size={14} class="text-[var(--nu-primary)]" /> Learning Plan & Store
 				</div>
 				<a
-					href="/self-study"
+					href="/store"
 					class="nu-card nu-tactile flex items-center gap-3 border-[var(--nu-primary)]/30 p-4 no-underline"
 				>
 					<div class="flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl bg-[var(--nu-primary)]/14 text-[var(--nu-primary)]">
@@ -669,7 +669,7 @@
 					{#each [
 						{ icon: BookOpen, label: 'My Courses', href: '/courses', cls: 'bg-indigo-500/12 text-indigo-500' },
 						{ icon: Layers, label: 'Study Hub', href: '/self-study', cls: 'bg-purple-500/12 text-purple-500' },
-						{ icon: Store, label: 'Store & Plans', href: '/self-study', cls: 'bg-amber-500/12 text-amber-500' },
+						{ icon: Store, label: 'Store & Plans', href: '/store', cls: 'bg-amber-500/12 text-amber-500' },
 						{ icon: Users, label: 'My Network', href: '/network', cls: 'bg-teal-500/12 text-teal-500' },
 						{ icon: MessageSquare, label: 'Nu-Chat', href: '/nu-chat', cls: 'bg-sky-500/12 text-sky-500' }
 					] as sc}
