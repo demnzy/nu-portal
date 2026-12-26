@@ -111,6 +111,43 @@ test.describe('Wave 2: Organisations, Course Creator, Curriculum Manager & Cours
 				});
 			}
 
+			if (url.includes('/courses/generate-draft/job-99') && method === 'GET') {
+				return route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						status: 'SUCCESS',
+						data: {
+							course_name: 'Embedded Arduino Mastery',
+							description: 'Synthesized from attached lecture notes.',
+							objectives: ['Build PWM circuits', 'Read analog sensors'],
+							modules: [
+								{
+									title: 'Module 1: GPIO Basics',
+									lessons: [{ title: 'Digital Pins', type: 'text', content: { text: 'Pin modes.' } }]
+								}
+							]
+						}
+					})
+				});
+			}
+
+			if (url.includes('/courses/generate-draft') && method === 'POST') {
+				return route.fulfill({
+					status: 202,
+					contentType: 'application/json',
+					body: JSON.stringify({ status: 'queued', job_id: 'job-99' })
+				});
+			}
+
+			if (url.includes('/courses/create') && method === 'POST') {
+				return route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({ id: 'c-1', name: 'Created Course' })
+				});
+			}
+
 			if (url.includes('/courses/c-1/curriculum/bulk') && method === 'POST') {
 				return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) });
 			}
@@ -175,16 +212,23 @@ test.describe('Wave 2: Organisations, Course Creator, Curriculum Manager & Cours
 		await page.goto('/organisations');
 		await expect(page.getByText('FUTMinna Robotics Academy')).toBeVisible();
 		await expect(page.getByText('Applied Robotics I')).toBeVisible();
-		await page.getByRole('button', { name: /Members/i }).click();
+		await page.getByRole('button', { name: /Members/i }).last().click();
 		await expect(page.getByText('Amina Bello')).toBeVisible();
 		await page.getByRole('button', { name: /Playlists/i }).click();
 		await expect(page.getByText('Robotics Core Track')).toBeVisible();
 
-		// 2. Create Course Studio
+		// 2. Create Course Studio (Manual + AI Drafter with Attachment + Polling)
 		await page.goto('/create-course?org_id=org-1');
 		await expect(page.getByText('Course Creator Studio')).toBeVisible();
+		await page.getByPlaceholder(/Applied Thermodynamics/i).fill('Manual Test Course');
 		await page.getByRole('button', { name: /AI Course Draft/i }).click();
 		await expect(page.getByText('AI Curriculum Architect')).toBeVisible();
+		await expect(page.getByText(/Attach Study Materials/i)).toBeVisible();
+		await page.getByPlaceholder(/Embedded Systems/i).fill('Arduino Robotics');
+		await page.getByRole('button', { name: /Generate AI Course Draft/i }).click();
+		await expect(page.getByText('Embedded Arduino Mastery', { exact: true })).toBeVisible({ timeout: 8000 });
+		await page.getByRole('button', { name: /Save & Open in Builder/i }).click();
+		await page.waitForURL(/\/courses\/c-1\/manage/);
 
 		// 3. Course Curriculum Manager (11 lesson types + publish)
 		await page.goto('/courses/c-1/manage');
