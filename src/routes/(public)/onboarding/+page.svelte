@@ -198,12 +198,12 @@
 								</div>
 
 								<!-- Preview Content -->
-								<div class="flex aspect-[16/10] w-full items-center justify-center bg-[var(--nu-card)] p-2">
+								<div class="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[var(--nu-card)] {slide.image ? 'p-0' : 'p-2'}">
 									{#if slide.image}
 										<img
 											src={slide.image}
 											alt={slide.title}
-											class="h-full w-full rounded-lg object-contain"
+											class="h-full w-full object-cover object-center"
 										/>
 									{:else if slide.visualType === 'duo'}
 										<!-- 1:1 faithful mockup of study_partner_cockpit.py (Duo Cockpit in Self-Study Hub) -->
