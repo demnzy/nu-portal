@@ -18,14 +18,14 @@
 		MapPin,
 		Send,
 		X,
-		Check,
 		Crown,
 		BarChart3,
 		RefreshCw,
-		Sparkles,
 		ArrowRight,
-		Upload,
-		Shield
+		Share2,
+		Search,
+		Eye,
+		ShieldCheck
 	} from '@lucide/svelte';
 	import {
 		get_my_organisation,
@@ -47,11 +47,34 @@
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
+	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 
 	type OrgTab = 'courses' | 'members' | 'playlists' | 'spaces' | 'cohorts' | 'info';
 
 	const THEME_SWATCHES = ['#059669', '#0284C7', '#4F46E5', '#7C3AED', '#D97706', '#DC2626', '#0F172A'];
+	const PLACEHOLDER_COVER = 'https://nu-age-cdn.b-cdn.net/logos/placeholder%202.png';
+
+	/** Validates org theme_color hex so invalid tokens or white never blank out the banner */
+	function resolveOrgThemeColor(raw: unknown): string {
+		if (typeof raw !== 'string') return '#059669';
+		const v = raw.trim();
+		const m = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.exec(v);
+		if (!m) return '#059669';
+		const hex =
+			m[1].length === 3
+				? m[1]
+						.split('')
+						.map((c) => c + c)
+						.join('')
+				: m[1];
+		const r = parseInt(hex.slice(0, 2), 16);
+		const g = parseInt(hex.slice(2, 4), 16);
+		const b = parseInt(hex.slice(4, 6), 16);
+		// Reject near-white colors so white banner text stays legible
+		if (0.299 * r + 0.587 * g + 0.114 * b > 210) return '#059669';
+		return `#${hex}`;
+	}
 
 	let loading = $state(true);
 	let ownedOrg = $state<Record<string, any> | null>(null);
@@ -69,6 +92,10 @@
 	let spaces = $state<any[]>([]);
 	let cohorts = $state<any[]>([]);
 	let orgPlans = $state<any[]>([]);
+
+	// Courses tab filters (1:1 with org_courses_tab.py)
+	let courseSearch = $state('');
+	let courseStatusFilter = $state<'all' | 'public' | 'campus' | 'draft'>('all');
 
 	// Create Org Form (1:1 with org_registration_flow.py)
 	let cName = $state('');
@@ -95,15 +122,18 @@
 	// Plans Modal
 	let plansModalOpen = $state(false);
 
-	// Invite Member Form (1:1 with send_org_invite)
+	// Invite Member Form
 	let inviteEmail = $state('');
 	let inviteRole = $state<'student' | 'teacher' | 'admin'>('student');
 	let inviting = $state(false);
 
-	// Create Playlist Inline Form
+	// Create Playlist Modal (1:1 with org_playlists_tab.py:265-272)
 	let createPlaylistOpen = $state(false);
 	let plName = $state('');
 	let plDesc = $state('');
+	let plPublic = $state(true);
+	let plImageB64 = $state<string | null>(null);
+	let plImageName = $state<string | null>(null);
 	let creatingPlaylist = $state(false);
 
 	let currentUserId = $derived(String(authSession.user?.id ?? ''));
@@ -140,6 +170,21 @@
 			['organisation', 'organization', 'campus'].includes(String(c.public ?? '').toLowerCase())
 		).length
 	);
+
+	let filteredCourses = $derived.by(() => {
+		const q = courseSearch.trim().toLowerCase();
+		return courses.filter((c) => {
+			if (q) {
+				const hay = `${c.name ?? ''} ${c.description ?? ''}`.toLowerCase();
+				if (!hay.includes(q)) return false;
+			}
+			const pub = String(c.public ?? 'false').toLowerCase();
+			if (courseStatusFilter === 'public') return pub === 'true';
+			if (courseStatusFilter === 'campus') return ['organisation', 'organization', 'campus'].includes(pub);
+			if (courseStatusFilter === 'draft') return !['true', 'organisation', 'organization', 'campus'].includes(pub);
+			return true;
+		});
+	});
 
 	function readFileAsBase64(file: File): Promise<string> {
 		return new Promise((resolve, reject) => {
@@ -251,6 +296,12 @@
 		}
 	}
 
+	async function copyShareJoinLink(orgId: string) {
+		const url = `https://nu-age.com.ng/organisations/${orgId}/join`;
+		await safeSetClipboard(url);
+		notificationStore.showToast('Shareable Join Link copied to clipboard!', 'success');
+	}
+
 	async function handleCreateOrg(e: Event) {
 		e.preventDefault();
 		if (!cName.trim() || !cEmail.trim() || !cNumber.trim() || !cAddress.trim() || creatingOrg) {
@@ -289,7 +340,7 @@
 		eNumber = String(activeOrg.number || '');
 		eWebsite = String(activeOrg.website || '');
 		eAddress = String(activeOrg.address || '');
-		eThemeColor = String(activeOrg.theme_color || '#059669');
+		eThemeColor = resolveOrgThemeColor(activeOrg.theme_color);
 		eLogoB64 = null;
 		eLogoName = null;
 		editModalOpen = true;
@@ -314,7 +365,15 @@
 			if (res.ok && !res.data?.error) {
 				notificationStore.showToast('Workspace details updated!', 'success');
 				editModalOpen = false;
-				activeOrg = { ...activeOrg, ...(res.data || {}), name: eName.trim(), number: eNumber.trim(), website: web || null, address: eAddress.trim(), theme_color: eThemeColor };
+				activeOrg = {
+					...activeOrg,
+					...(res.data || {}),
+					name: eName.trim(),
+					number: eNumber.trim(),
+					website: web || null,
+					address: eAddress.trim(),
+					theme_color: eThemeColor
+				};
 			} else {
 				notificationStore.showToast(res.data?.detail || res.data?.error || 'Update failed.', 'error');
 			}
@@ -387,19 +446,25 @@
 		if (!activeOrg?.id || !plName.trim() || creatingPlaylist) return;
 		creatingPlaylist = true;
 		try {
+			// Exact payload from NU-Front/src/components/org/org_playlists_tab.py:265-272
 			const res = await create_playlist(undefined, {
 				name: plName.trim(),
-				description: plDesc.trim(),
-				organisation_id: String(activeOrg.id)
+				description: (plDesc || plName).trim(),
+				is_public: plPublic,
+				image_bytes: plImageB64,
+				image_filename: plImageName,
+				org_id: String(activeOrg.id)
 			});
 			if (res.ok && res.data?.id) {
-				notificationStore.showToast(`Playlist "${plName.trim()}" created!`, 'success');
+				notificationStore.showToast(`Learning Track "${plName.trim()}" created!`, 'success');
 				plName = '';
 				plDesc = '';
+				plImageB64 = null;
+				plImageName = null;
 				createPlaylistOpen = false;
 				await loadOrgCollections(String(activeOrg.id));
 			} else {
-				notificationStore.showToast(res.data?.detail || 'Could not create playlist.', 'error');
+				notificationStore.showToast(res.data?.detail || res.data?.error || 'Could not create track.', 'error');
 			}
 		} finally {
 			creatingPlaylist = false;
@@ -419,7 +484,7 @@
 	{#if loading}
 		<RouteShimmerSkeleton route="/organisations" />
 	{:else if showCreateForm || !activeOrg}
-		<!-- ═══════════════ CREATE ORGANISATION WIZARD / PROMO ═══════════════ -->
+		<!-- ═══════════════ CREATE ORGANISATION WIZARD ═══════════════ -->
 		<div class="space-y-4">
 			<section
 				class="nu-fade-up rounded-[20px] p-6 text-white shadow-md"
@@ -524,13 +589,14 @@
 			</form>
 		</div>
 	{:else}
-		<!-- ═══════════════ EXECUTIVE ORGANISATION DASHBOARD ═══════════════ -->
+		<!-- ═══════════════ 1:1 EXECUTIVE ORGANISATION DASHBOARD (org_hero_banner.py + org_bento_grid.py) ═══════════════ -->
 		{@const orgId = String(activeOrg.id)}
-		{@const orgColor = String(activeOrg.theme_color || 'var(--nu-primary)')}
+		{@const safeColor = resolveOrgThemeColor(activeOrg.theme_color)}
+		{@const orgLogo = activeOrg.logo || activeOrg.logo_url || null}
 		{@const planObj = typeof activeOrg.plan === 'object' && activeOrg.plan ? activeOrg.plan : {}}
 		{@const planName = String(planObj.name || 'Free Plan')}
+		{@const maxMembers = planObj.max_members ?? null}
 
-		<!-- Multi-Org Switcher (if user owns & belongs to multiple workspaces) -->
 		{#if allOrgs.length > 1}
 			<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
 				{#each allOrgs as o (o.id)}
@@ -547,90 +613,184 @@
 			</div>
 		{/if}
 
-		<!-- Centered Rounded Hero Banner -->
-		<section
-			class="nu-fade-up rounded-[20px] p-5 text-white shadow-md sm:p-6"
-			style="background: linear-gradient(135deg, {orgColor}, var(--nu-primary));"
-		>
-			<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-				<div class="flex items-center gap-3.5 min-w-0">
-					<div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white/30 bg-white/15 font-black text-white shadow">
-						{#if activeOrg.logo_url}
-							<img src={activeOrg.logo_url} alt={activeOrg.name} referrerpolicy="no-referrer" class="h-full w-full object-cover" />
-						{:else}
-							<span class="text-[22px]">{String(activeOrg.name || 'O').charAt(0).toUpperCase()}</span>
-						{/if}
-					</div>
-					<div class="min-w-0">
-						<div class="flex flex-wrap items-center gap-2">
-							<h1 class="nu-heading truncate text-[21px] font-black">{activeOrg.name}</h1>
-							<span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-extrabold">
-								<Crown size={11} /> {planName}
-							</span>
-						</div>
-						<p class="truncate text-[12px] text-white/85">
-							{activeOrg.address || activeOrg.email || 'Nu Age Academy Workspace'}
-						</p>
-					</div>
+		<!-- 1:1 Two-Tier Executive Hero Card (NU-Front/src/components/org/org_hero_banner.py) -->
+		<section class="nu-card nu-fade-up overflow-hidden">
+			<!-- Top Brand Gradient Strip -->
+			<div
+				class="flex items-center justify-between gap-2 px-4 pt-3.5 pb-10 text-white sm:px-5"
+				style="background: linear-gradient(135deg, {safeColor}, var(--nu-primary));"
+			>
+				<div class="flex items-center gap-2 text-[13px] font-bold">
+					<ShieldCheck size={16} />
+					<span>Academy Portal</span>
 				</div>
-
-				<div class="flex flex-wrap items-center gap-2">
-					<a
-						href="/create-course?org_id={encodeURIComponent(orgId)}"
-						class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3.5 text-[12px] font-extrabold text-[var(--nu-primary)] no-underline shadow"
+				<div class="flex items-center gap-1">
+					<button
+						type="button"
+						onclick={() => void copyShareJoinLink(orgId)}
+						title="Copy Shareable Join Link"
+						class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
 					>
-						<Plus size={14} /> New Course
-					</a>
+						<Share2 size={15} />
+					</button>
 					{#if isOrgAdmin}
 						<button
 							type="button"
 							onclick={openEditModal}
-							class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/18 px-3 text-[12px] font-bold text-white hover:bg-white/28"
+							title="Edit Workspace Details"
+							class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
 						>
-							<Pencil size={13} /> Edit
+							<Pencil size={15} />
 						</button>
 						<button
 							type="button"
 							onclick={() => void openPlansModal()}
-							class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/18 px-3 text-[12px] font-bold text-white hover:bg-white/28"
+							title="Organisation Plans"
+							class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
 						>
-							<Crown size={13} /> Plans
+							<Crown size={15} />
 						</button>
 					{/if}
 					<button
 						type="button"
 						onclick={() => void loadOrgCollections(orgId)}
-						aria-label="Refresh workspace"
-						class="nu-tactile flex h-9 w-9 items-center justify-center rounded-xl bg-white/18 text-white hover:bg-white/28"
+						title="Refresh Workspace"
+						class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
 					>
 						<RefreshCw size={14} class={tabLoading ? 'animate-spin' : ''} />
 					</button>
 				</div>
 			</div>
+
+			<!-- Bottom Identity Area with Overlapping 80x80 Circular Logo -->
+			<div class="px-5 pb-4">
+				<div class="-mt-10 flex flex-wrap items-end justify-between gap-3">
+					<div
+						class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-[var(--nu-card)] bg-[var(--nu-card)] shadow-md"
+					>
+						{#if orgLogo}
+							<img
+								src={String(orgLogo)}
+								alt={activeOrg.name}
+								referrerpolicy="no-referrer"
+								class="h-full w-full object-cover"
+							/>
+						{:else}
+							<div
+								class="flex h-full w-full items-center justify-center text-[22px] font-black text-white"
+								style="background: {safeColor};"
+							>
+								{String(activeOrg.name || 'NU').slice(0, 2).toUpperCase()}
+							</div>
+						{/if}
+					</div>
+
+					<div class="flex flex-wrap items-center gap-2 pt-2">
+						<a
+							href="/create-course?org_id={encodeURIComponent(orgId)}"
+							class="nu-btn-primary nu-tactile h-9 px-4 text-[12.5px] no-underline"
+						>
+							<Plus size={14} /> New Course
+						</a>
+					</div>
+				</div>
+
+				<div class="mt-2.5 space-y-1.5">
+					<div class="flex flex-wrap items-center gap-2">
+						<h1 class="nu-heading text-[20px] font-extrabold text-[var(--nu-on-surface)]">
+							{activeOrg.name || 'Academy Workspace'}
+						</h1>
+						<span class="rounded-md bg-purple-500/12 px-2 py-0.5 text-[10px] font-extrabold uppercase text-purple-600 dark:text-purple-400">
+							{planName}
+						</span>
+					</div>
+
+					<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--nu-muted)]">
+						{#if activeOrg.email}
+							<span class="inline-flex items-center gap-1"><Mail size={13} /> {activeOrg.email}</span>
+						{/if}
+						{#if activeOrg.number && activeOrg.number !== '+000 0000 0000'}
+							<span class="inline-flex items-center gap-1"><Phone size={13} /> {activeOrg.number}</span>
+						{/if}
+						{#if activeOrg.address}
+							<span class="inline-flex items-center gap-1"><MapPin size={13} /> {activeOrg.address}</span>
+						{/if}
+						{#if activeOrg.website}
+							<a
+								href={String(activeOrg.website).startsWith('http') ? activeOrg.website : `https://${activeOrg.website}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center gap-1 font-semibold text-[var(--nu-primary)] no-underline hover:underline"
+							>
+								<Globe size={13} /> {activeOrg.website}
+							</a>
+						{/if}
+					</div>
+				</div>
+			</div>
 		</section>
 
-		<!-- 4-Card Bento KPI Grid -->
-		<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-			<div class="nu-card p-3.5">
-				<div class="text-[11px] font-bold text-[var(--nu-muted)]">Members</div>
-				<div class="mt-0.5 text-[22px] font-black">{members.length}</div>
-				<div class="text-[10.5px] text-[var(--nu-muted)]">{staffCount} staff · {studentCount} students</div>
-			</div>
-			<div class="nu-card p-3.5">
-				<div class="text-[11px] font-bold text-[var(--nu-muted)]">Courses</div>
-				<div class="mt-0.5 text-[22px] font-black">{courses.length}</div>
-				<div class="text-[10.5px] text-[var(--nu-muted)]">{publicCoursesCount} public · {campusCoursesCount} campus</div>
-			</div>
-			<div class="nu-card p-3.5">
-				<div class="text-[11px] font-bold text-[var(--nu-muted)]">Playlists</div>
-				<div class="mt-0.5 text-[22px] font-black">{playlists.length}</div>
-				<div class="text-[10.5px] text-[var(--nu-muted)]">Curated tracks</div>
-			</div>
-			<div class="nu-card p-3.5">
-				<div class="text-[11px] font-bold text-[var(--nu-muted)]">Spaces & Cohorts</div>
-				<div class="mt-0.5 text-[22px] font-black">{spaces.length + cohorts.length}</div>
-				<div class="text-[10.5px] text-[var(--nu-muted)]">{spaces.length} spaces · {cohorts.length} cohorts</div>
-			</div>
+		<!-- 1:1 Interactive 4-Card Bento KPI Grid (org_bento_grid.py) -->
+		<div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+			<button
+				type="button"
+				onclick={() => (activeTab = 'members')}
+				class="nu-card nu-tactile space-y-1 p-3.5 text-left hover:border-[var(--nu-primary)]"
+			>
+				<div class="flex items-center gap-2">
+					<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
+						<Users size={15} />
+					</span>
+					<span class="truncate text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">Total Members</span>
+				</div>
+				<div class="text-[21px] font-black">{members.length}</div>
+				<div class="truncate text-[11px] text-[var(--nu-muted)]">{studentCount} Learners · {staffCount} Faculty</div>
+			</button>
+
+			<button
+				type="button"
+				onclick={() => (activeTab = 'courses')}
+				class="nu-card nu-tactile space-y-1 p-3.5 text-left hover:border-[var(--nu-primary)]"
+			>
+				<div class="flex items-center gap-2">
+					<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/12 text-blue-600 dark:text-blue-400">
+						<BookOpen size={15} />
+					</span>
+					<span class="truncate text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">Course Catalog</span>
+				</div>
+				<div class="text-[21px] font-black">{courses.length}</div>
+				<div class="truncate text-[11px] text-[var(--nu-muted)]">{publicCoursesCount} Public · {campusCoursesCount} Campus</div>
+			</button>
+
+			<button
+				type="button"
+				onclick={() => (activeTab = 'playlists')}
+				class="nu-card nu-tactile space-y-1 p-3.5 text-left hover:border-[var(--nu-primary)]"
+			>
+				<div class="flex items-center gap-2">
+					<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400">
+						<ListVideo size={15} />
+					</span>
+					<span class="truncate text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">Learning Tracks</span>
+				</div>
+				<div class="text-[21px] font-black">{playlists.length}</div>
+				<div class="truncate text-[11px] text-[var(--nu-muted)]">Curated roadmaps</div>
+			</button>
+
+			<button
+				type="button"
+				onclick={() => void openPlansModal()}
+				class="nu-card nu-tactile space-y-1 p-3.5 text-left hover:border-[var(--nu-primary)]"
+			>
+				<div class="flex items-center gap-2">
+					<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/12 text-purple-600 dark:text-purple-400">
+						<Crown size={15} />
+					</span>
+					<span class="truncate text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">Tier & Capacity</span>
+				</div>
+				<div class="truncate text-[20px] font-black">{planName}</div>
+				<div class="truncate text-[11px] text-[var(--nu-muted)]">{members.length} / {maxMembers ?? '∞'} Seats</div>
+			</button>
 		</div>
 
 		<!-- 6-Tab Navigation -->
@@ -661,65 +821,101 @@
 			{/each}
 		</div>
 
-		<!-- TAB 1: COURSES -->
+		<!-- TAB 1: COURSES (with Search + Status Filters 1:1 with org_courses_tab.py) -->
 		{#if activeTab === 'courses'}
-			{#if courses.length === 0}
-				<div class="nu-card space-y-2 p-8 text-center">
-					<BookOpen size={30} class="mx-auto text-[var(--nu-muted)] opacity-50" />
-					<div class="text-[14.5px] font-extrabold">No courses in this workspace yet</div>
-					<p class="text-[12px] text-[var(--nu-muted)]">Launch your first course using AI Draft or Manual Studio.</p>
-					<a href="/create-course?org_id={encodeURIComponent(orgId)}" class="nu-btn-primary nu-tactile mt-2 inline-flex h-9 px-4 text-[12.5px] no-underline">
-						<Plus size={14} /> Create First Course
-					</a>
-				</div>
-			{:else}
-				<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-					{#each courses as c (c.id)}
-						{@const pubVal = String(c.public ?? 'false').toLowerCase()}
-						{@const badgeText = pubVal === 'true' ? 'Public' : pubVal === 'organisation' ? 'Campus' : 'Draft'}
-						<div class="nu-card flex flex-col justify-between overflow-hidden">
-							<div>
-								<div class="relative h-32 w-full bg-[var(--nu-surface-container)]">
-									{#if c.image_url}
-										<img src={c.image_url} alt={c.name} referrerpolicy="no-referrer" class="h-full w-full object-cover" />
-									{:else}
-										<div class="flex h-full w-full items-center justify-center text-[var(--nu-muted)]">
-											<BookOpen size={28} />
+			<div class="space-y-3">
+				{#if courses.length > 0}
+					<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+						<div class="relative flex-1">
+							<Search size={14} class="pointer-events-none absolute top-3 left-3 text-[var(--nu-muted)]" />
+							<input
+								type="search"
+								bind:value={courseSearch}
+								placeholder="Search {courses.length} workspace courses..."
+								class="nu-input h-9.5 pl-9 text-[12.5px]"
+							/>
+						</div>
+						<div class="flex items-center gap-1.5">
+							{#each [
+								{ id: 'all', label: 'All' },
+								{ id: 'public', label: 'Public' },
+								{ id: 'campus', label: 'Campus' },
+								{ id: 'draft', label: 'Draft' }
+							] as f}
+								<button
+									type="button"
+									onclick={() => (courseStatusFilter = f.id as any)}
+									class="nu-tactile rounded-full border px-3 py-1 text-[11.5px] font-bold {courseStatusFilter === f.id
+										? 'border-[var(--nu-primary)] bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]'
+										: 'border-[var(--nu-outline)] text-[var(--nu-muted)]'}"
+								>
+									{f.label}
+								</button>
+							{/each}
+						</div>
+					</div>
+				{/if}
+
+				{#if filteredCourses.length === 0}
+					<div class="nu-card space-y-2 p-8 text-center">
+						<BookOpen size={30} class="mx-auto text-[var(--nu-muted)] opacity-50" />
+						<div class="text-[14.5px] font-extrabold">
+							{courses.length === 0 ? 'No courses in this workspace yet' : 'No courses match your filter'}
+						</div>
+						{#if courses.length === 0}
+							<a href="/create-course?org_id={encodeURIComponent(orgId)}" class="nu-btn-primary nu-tactile mt-2 inline-flex h-9 px-4 text-[12.5px] no-underline">
+								<Plus size={14} /> Create First Course
+							</a>
+						{/if}
+					</div>
+				{:else}
+					<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+						{#each filteredCourses as c (c.id)}
+							{@const pubVal = String(c.public ?? 'false').toLowerCase()}
+							{@const badgeText = pubVal === 'true' ? 'Public' : ['organisation', 'organization', 'campus'].includes(pubVal) ? 'Campus' : 'Draft'}
+							<div class="nu-card flex flex-col justify-between overflow-hidden">
+								<div>
+									<div class="relative h-32 w-full bg-[var(--nu-surface-container)]">
+										<img
+											src={c.image_url || PLACEHOLDER_COVER}
+											alt={c.name}
+											referrerpolicy="no-referrer"
+											class="h-full w-full object-cover"
+										/>
+										<span
+											class="absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow {pubVal === 'true'
+												? 'bg-emerald-600'
+												: ['organisation', 'organization', 'campus'].includes(pubVal)
+													? 'bg-blue-600'
+													: 'bg-slate-600'}"
+										>
+											{badgeText}
+										</span>
+									</div>
+									<div class="space-y-1 p-3.5">
+										<h3 class="nu-heading line-clamp-1 text-[14.5px] font-extrabold">{c.name || 'Untitled Course'}</h3>
+										<p class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">{c.description || 'No description.'}</p>
+										<div class="pt-1 text-[11px] font-semibold text-[var(--nu-muted)]">
+											{c.total_students ?? 0} enrolled · {c.supervised ? 'Instructor-Led' : 'Automated'}
 										</div>
-									{/if}
-									<span
-										class="absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow {pubVal === 'true'
-											? 'bg-emerald-600'
-											: pubVal === 'organisation'
-												? 'bg-blue-600'
-												: 'bg-slate-600'}"
-									>
-										{badgeText}
-									</span>
-								</div>
-								<div class="space-y-1 p-3.5">
-									<h3 class="nu-heading line-clamp-1 text-[14.5px] font-extrabold">{c.name || 'Untitled Course'}</h3>
-									<p class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">{c.description || 'No description.'}</p>
-									<div class="pt-1 text-[11px] font-semibold text-[var(--nu-muted)]">
-										{c.total_students ?? 0} enrolled · {c.supervised ? 'Instructor-Led' : 'Self-Paced'}
 									</div>
 								</div>
+								<div class="flex items-center gap-1.5 border-t border-[var(--nu-outline)] p-3">
+									<a href="/courses/{c.id}/manage" class="nu-btn-primary nu-tactile h-8 flex-1 text-[11.5px] no-underline">
+										Curriculum
+									</a>
+									<a href="/courses/{c.id}/settings?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Settings">
+										<Settings size={13} />
+									</a>
+									<a href="/courses/{c.id}/stats" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Analytics">
+										<BarChart3 size={13} />
+									</a>
+								</div>
 							</div>
-							<div class="flex items-center gap-1.5 border-t border-[var(--nu-outline)] p-3">
-								<a href="/courses/{c.id}/manage" class="nu-btn-primary nu-tactile h-8 flex-1 text-[11.5px] no-underline">
-									Curriculum
-								</a>
-								<a href="/courses/{c.id}/settings?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Settings">
-									<Settings size={13} />
-								</a>
-								<a href="/courses/{c.id}/stats" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Analytics">
-									<BarChart3 size={13} />
-								</a>
-							</div>
-						</div>
-					{/each}
-				</div>
-			{/if}
+						{/each}
+					</div>
+				{/if}
+			</div>
 
 		<!-- TAB 2: MEMBERS & INVITES -->
 		{:else if activeTab === 'members'}
@@ -822,7 +1018,7 @@
 				</div>
 			</div>
 
-		<!-- TAB 3: PLAYLISTS -->
+		<!-- TAB 3: PLAYLISTS / LEARNING TRACKS (1:1 with org_playlists_tab.py) -->
 		{:else if activeTab === 'playlists'}
 			<div class="space-y-3">
 				{#if isOrgAdmin}
@@ -832,41 +1028,83 @@
 							onclick={() => (createPlaylistOpen = !createPlaylistOpen)}
 							class="nu-btn-primary nu-tactile h-8.5 px-3.5 text-[12px]"
 						>
-							<Plus size={14} /> New Playlist
+							<Plus size={14} /> Create Learning Path
 						</button>
 					</div>
 				{/if}
 
 				{#if createPlaylistOpen}
-					<form onsubmit={handleCreatePlaylist} class="nu-card space-y-2.5 p-4">
-						<input type="text" required bind:value={plName} placeholder="Playlist title (e.g. 100L Engineering Foundations)" class="nu-input h-9.5 text-[13px]" />
-						<input type="text" bind:value={plDesc} placeholder="Short description..." class="nu-input h-9.5 text-[12.5px]" />
-						<div class="flex justify-end gap-2">
-							<button type="button" onclick={() => (createPlaylistOpen = false)} class="nu-btn-outline h-8.5 px-3 text-[12px]">Cancel</button>
-							<button type="submit" disabled={creatingPlaylist} class="nu-btn-primary h-8.5 px-4 text-[12px]">
-								{creatingPlaylist ? 'Creating...' : 'Create Playlist'}
-							</button>
+					<form onsubmit={handleCreatePlaylist} class="nu-card space-y-3 p-4">
+						<div class="grid gap-2.5 sm:grid-cols-2">
+							<input type="text" required bind:value={plName} placeholder="Learning Path Title *" class="nu-input h-9.5 text-[13px]" />
+							<input
+								type="file"
+								accept="image/*"
+								onchange={async (e) => {
+									const f = (e.currentTarget as HTMLInputElement).files?.[0];
+									if (!f) return;
+									plImageName = f.name;
+									plImageB64 = await readFileAsBase64(f);
+								}}
+								class="nu-input h-9.5 text-[12px]"
+							/>
+						</div>
+						<textarea bind:value={plDesc} rows="2" placeholder="Curated roadmap to master this track..." class="nu-input text-[12.5px]"></textarea>
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<label class="flex items-center gap-2 text-[12px] font-semibold">
+								<input type="checkbox" bind:checked={plPublic} class="accent-[var(--nu-primary)]" />
+								<span>Public Track (Catalog Visibility)</span>
+							</label>
+							<div class="flex items-center gap-2">
+								<button type="button" onclick={() => (createPlaylistOpen = false)} class="nu-btn-outline h-8.5 px-3 text-[12px]">Cancel</button>
+								<button type="submit" disabled={creatingPlaylist} class="nu-btn-primary h-8.5 px-4 text-[12px]">
+									{creatingPlaylist ? 'Creating...' : 'Create Path'}
+								</button>
+							</div>
 						</div>
 					</form>
 				{/if}
 
 				{#if playlists.length === 0}
-					<div class="nu-card p-8 text-center text-[13px] text-[var(--nu-muted)]">No playlists in this organisation yet.</div>
+					<div class="nu-card space-y-2 p-8 text-center">
+						<ListVideo size={32} class="mx-auto text-[var(--nu-muted)] opacity-50" />
+						<div class="text-[14px] font-bold">No learning paths created yet.</div>
+						<p class="text-[12px] text-[var(--nu-muted)]">Bundle courses into guided roadmaps to guide student progression.</p>
+					</div>
 				{:else}
-					<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					<div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
 						{#each playlists as pl (pl.id)}
-							<a href="/playlists/{pl.id}" class="nu-card nu-tactile flex flex-col justify-between gap-2 p-4 no-underline">
+							<div class="nu-card flex flex-col justify-between overflow-hidden">
 								<div>
-									<h3 class="nu-heading text-[14.5px] font-extrabold text-[var(--nu-on-surface)]">{pl.name || pl.title}</h3>
-									{#if pl.description}
-										<p class="mt-0.5 line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">{pl.description}</p>
-									{/if}
+									<div class="h-32 w-full bg-[var(--nu-surface-container)]">
+										<img
+											src={pl.image_url || PLACEHOLDER_COVER}
+											alt={pl.name || pl.title}
+											referrerpolicy="no-referrer"
+											class="h-full w-full object-cover"
+										/>
+									</div>
+									<div class="space-y-1.5 p-3.5">
+										<h3 class="nu-heading line-clamp-1 text-[14.5px] font-extrabold text-[var(--nu-on-surface)]">
+											{pl.name || pl.title || 'Learning Track'}
+										</h3>
+										<p class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">
+											{pl.description || 'Curated roadmap for mastering core competencies.'}
+										</p>
+									</div>
 								</div>
-								<div class="flex items-center justify-between text-[11.5px] font-bold text-[var(--nu-primary)]">
-									<span>{pl.course_count ?? pl.courses?.length ?? 0} courses</span>
-									<ArrowRight size={14} />
+								<div class="flex items-center justify-between gap-2 border-t border-[var(--nu-outline)] px-3.5 py-2.5">
+									<span class="rounded-md border border-amber-500/25 bg-amber-500/12 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-amber-700 dark:text-amber-400">
+										Learning Path
+									</span>
+									<a
+										href="/playlists/{pl.id}"
+										class="nu-tactile inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:bg-[var(--nu-primary)]/10"
+									>
+										<Eye size={13} /> Open Path
+									</a>
 								</div>
-							</a>
+							</div>
 						{/each}
 					</div>
 				{/if}
@@ -956,16 +1194,19 @@
 				<span>Address</span>
 				<input type="text" required bind:value={eAddress} class="nu-input h-9.5 text-[13px]" />
 			</label>
-			<div class="flex flex-wrap gap-2">
-				{#each THEME_SWATCHES as col}
-					<button
-						type="button"
-						aria-label="Theme color {col}"
-						onclick={() => (eThemeColor = col)}
-						class="h-6 w-6 rounded-full {eThemeColor === col ? 'ring-2 ring-offset-2 ring-[var(--nu-primary)]' : ''}"
-						style="background: {col};"
-					></button>
-				{/each}
+			<div class="space-y-1">
+				<span class="text-[12px] font-bold">Brand Accent Color</span>
+				<div class="flex flex-wrap gap-2">
+					{#each THEME_SWATCHES as col}
+						<button
+							type="button"
+							aria-label="Theme color {col}"
+							onclick={() => (eThemeColor = col)}
+							class="h-6 w-6 rounded-full {eThemeColor === col ? 'ring-2 ring-offset-2 ring-[var(--nu-primary)]' : ''}"
+							style="background: {col};"
+						></button>
+					{/each}
+				</div>
 			</div>
 			<div class="flex justify-end gap-2 pt-2">
 				<button type="button" onclick={() => (editModalOpen = false)} class="nu-btn-outline h-9 px-4 text-[12px]">Cancel</button>
