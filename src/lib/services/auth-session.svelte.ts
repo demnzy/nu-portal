@@ -188,8 +188,12 @@ class AuthSessionStore {
 				timeoutMs: 10000
 			});
 			if (res.status === 200 && res.data && (res.data as NuUser).id) {
-				this.setUser(res.data);
-				return { status: 200, user: res.data };
+				const merged: NuUser = {
+					...res.data,
+					coins_balance: res.data.coins_balance ?? this.user?.coins_balance
+				};
+				this.setUser(merged);
+				return { status: 200, user: merged };
 			}
 			return { status: res.status, user: null };
 		} finally {

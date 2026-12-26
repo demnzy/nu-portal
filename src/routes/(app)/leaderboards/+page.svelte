@@ -657,6 +657,7 @@
 	open={shareOpen}
 	milestoneType={shareType}
 	userName={userFullName}
+	avatarUrl={(user?.profile_picture_url as string) || (user?.avatar_url as string) || null}
 	metricValue={shareMetric}
 	subtitle={shareSubtitle}
 	onClose={() => (shareOpen = false)}

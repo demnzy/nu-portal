@@ -23,6 +23,7 @@
 		exchange_coins_api
 	} from '$lib/api/generated/payments.generated';
 	import { get_subscription_status } from '$lib/api/generated/subscription.generated';
+	import { getCoinWalletLedgerApi } from '$lib/api/objectives';
 	import NuCoinIcon from '$lib/components/ui/NuCoinIcon.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
@@ -84,7 +85,8 @@
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
 	let exchangingId = $state<string | null>(null);
 
-	let userCoins = $derived(Number(authSession.user?.coins_balance ?? 0));
+	let liveCoins = $state<number | null>(null);
+	let userCoins = $derived(liveCoins ?? Number(authSession.user?.coins_balance ?? 0));
 	let bonusGens = $derived(Number(userSub?.bonus_generations ?? 0));
 	let activePlanId = $derived(String(userSub?.plan_id ?? 'free').toLowerCase());
 	let activePlanLabel = $derived(String(userSub?.label ?? 'Free Tier'));
@@ -102,15 +104,23 @@
 	async function loadCatalogAndSub() {
 		loading = true;
 		try {
-			const [catRes, subRes] = await Promise.allSettled([
+			const [catRes, subRes, walletRes] = await Promise.allSettled([
 				get_store_catalog(),
-				get_subscription_status()
+				get_subscription_status(),
+				getCoinWalletLedgerApi(1)
 			]);
 			if (catRes.status === 'fulfilled' && catRes.value.ok && catRes.value.data) {
 				catalog = catRes.value.data;
 			}
 			if (subRes.status === 'fulfilled' && subRes.value.ok && subRes.value.data) {
 				userSub = subRes.value.data;
+			}
+			if (walletRes.status === 'fulfilled' && walletRes.value && walletRes.value.coins_balance !== undefined) {
+				const bal = Number(walletRes.value.coins_balance);
+				liveCoins = bal;
+				if (authSession.user) {
+					authSession.setUser({ ...authSession.user, coins_balance: bal });
+				}
 			}
 		} finally {
 			loading = false;
@@ -243,11 +253,21 @@
 		try {
 			const res = await exchange_coins_api(undefined, tier.id);
 			if (res.ok && res.data?.success) {
+				if (res.data.new_coins_balance !== undefined) {
+					const newBal = Number(res.data.new_coins_balance);
+					liveCoins = newBal;
+					if (authSession.user) {
+						authSession.setUser({ ...authSession.user, coins_balance: newBal });
+					}
+				}
+				if (res.data.new_bonus_generations !== undefined && userSub) {
+					userSub = { ...userSub, bonus_generations: Number(res.data.new_bonus_generations) };
+				}
 				notificationStore.showToast(
 					res.data.message || `Exchanged ${tier.coins} Nu-Coins for +${tier.generations} AI Credits!`,
 					'success'
 				);
-				await Promise.all([authSession.fetchCurrentUser(), loadCatalogAndSub()]);
+				await loadCatalogAndSub();
 			} else {
 				notificationStore.showToast(res.data?.error || res.data?.detail || 'Exchange failed.', 'error');
 			}
