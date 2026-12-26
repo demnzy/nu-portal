@@ -23,7 +23,8 @@
 		PenLine,
 		Code2,
 		X,
-		Loader2
+		Loader2,
+		BarChart3
 	} from '@lucide/svelte';
 	import {
 		get_courses,
@@ -49,7 +50,7 @@
 		{ id: 'stepper', label: 'Walkthrough', desc: 'Step-by-step guided explanation', icon: ListOrdered },
 		{ id: 'sequencer', label: 'Order Challenge', desc: 'Arrange items in correct sequence', icon: ArrowUpDown },
 		{ id: 'cloze', label: 'Fill in the Blanks', desc: 'Complete missing terms in text', icon: PenLine },
-		{ id: 'code_lab', label: 'Code Lab', desc: 'Interactive Python sandbox lab', icon: Code2 }
+		{ id: 'code_lab', label: 'Code Lab', desc: 'Interactive code sandbox lab', icon: Code2 }
 	] as const;
 
 	interface LessonItem {
@@ -81,47 +82,82 @@
 	let activeModule = $derived(modules[activeModIdx] ?? null);
 	let activeLesson = $derived(activeModule?.lessons[activeLessonIdx] ?? null);
 
+	/** Exact default content shapes from NU-Front/src/course_builder.py */
 	function defaultContentForType(type: string): Record<string, any> {
 		switch (type) {
 			case 'text':
-				return { markdown: '', body: '' };
+				return { text: '' };
 			case 'video':
-				return { video_url: '', url: '', description: '' };
+				return { video_url: '', file_name: '', accompanying_text: '' };
 			case 'audio':
-				return { audio_url: '', url: '', description: '' };
+				return { audio_path: '', file_name: '', accompanying_text: '' };
 			case 'document':
-				return { file_url: '', url: '', description: '' };
+				return { document_url: '', file_name: '', accompanying_text: '' };
 			case 'cards':
-				return { cards: [{ front: '', back: '' }] };
+				return { cards: [''] };
 			case 'assessment':
 				return {
 					passing_score: 70,
-					questions: [{ question: '', options: ['', '', '', ''], answer: 0, explanation: '' }]
+					questions: [
+						{
+							question: '',
+							options: [
+								{ text: '', is_correct: true },
+								{ text: '', is_correct: false },
+								{ text: '', is_correct: false },
+								{ text: '', is_correct: false }
+							],
+							explanation: ''
+						}
+					]
 				};
 			case 'scenario':
 				return {
-					prompt: '',
+					scenario: '',
 					choices: [
-						{ label: '', outcome: '', is_optimal: true },
-						{ label: '', outcome: '', is_optimal: false }
+						{ text: '', feedback: '', is_best: true },
+						{ text: '', feedback: '', is_best: false }
 					]
 				};
 			case 'stepper':
-				return { steps: [{ title: 'Step 1', body: '' }] };
+				return {
+					title: '',
+					intro: '',
+					steps: [{ tag: 'Step 1', headline: '', content: '', takeaway: '' }]
+				};
 			case 'sequencer':
 				return { prompt: 'Arrange these steps in the correct order:', items: ['', '', ''] };
 			case 'cloze':
-				return { text: 'The powerhouse of the cell is the {{mitochondria}}.', blanks: ['mitochondria'] };
+				return { text: 'The powerhouse of the cell is the {{mitochondria}}.', distractors: [], explanation: '' };
 			case 'code_lab':
 				return {
 					language: 'python',
-					prompt: 'Write a Python function to solve the task.',
+					instructions: 'Write a Python function to solve the task.',
 					starter_code: 'def solve():\n    print("Hello Nu Age")\n\nsolve()\n',
-					expected_output: 'Hello Nu Age'
+					solution_code: '',
+					setup_sql: '',
+					test_cases: []
 				};
 			default:
 				return {};
 		}
+	}
+
+	/** Normalize assessment options into { text, is_correct }[] while preserving existing backend data */
+	function normalizeAssessmentQuestion(q: any) {
+		const rawOpts = Array.isArray(q?.options) ? q.options : [];
+		const ansIdx = typeof q?.answer === 'number' ? q.answer : -1;
+		const options = rawOpts.map((o: any, oi: number) =>
+			typeof o === 'string'
+				? { text: o, is_correct: oi === ansIdx }
+				: { text: String(o?.text ?? o?.label ?? ''), is_correct: Boolean(o?.is_correct) || oi === ansIdx }
+		);
+		return {
+			...q,
+			question: String(q?.question ?? q?.prompt ?? ''),
+			options: options.length > 0 ? options : [{ text: '', is_correct: true }, { text: '', is_correct: false }],
+			explanation: String(q?.explanation ?? '')
+		};
 	}
 
 	async function loadCurriculum() {
@@ -146,14 +182,21 @@
 				modules = rawMods.map((m: any, mi: number) => ({
 					id: String(m.id ?? `mod_${mi}`),
 					title: String(m.title || `Module ${mi + 1}`),
-					lessons: (Array.isArray(m.lessons) ? m.lessons : []).map((l: any, li: number) => ({
-						id: String(l.id ?? `les_${mi}_${li}`),
-						title: String(l.title || `Lesson ${li + 1}`),
-						type: String(l.type || 'text').toLowerCase(),
-						content: l.content && typeof l.content === 'object' ? { ...l.content } : {}
-					}))
+					lessons: (Array.isArray(m.lessons) ? m.lessons : []).map((l: any, li: number) => {
+						const lType = String(l.type || 'text').toLowerCase();
+						const rawContent = l.content && typeof l.content === 'object' ? { ...l.content } : {};
+						if (lType === 'assessment' && Array.isArray(rawContent.questions)) {
+							rawContent.questions = rawContent.questions.map(normalizeAssessmentQuestion);
+						}
+						return {
+							id: String(l.id ?? `les_${mi}_${li}`),
+							title: String(l.title || `Lesson ${li + 1}`),
+							type: lType,
+							content: rawContent
+						};
+					})
 				}));
-				hasExisting = modules.length > 0;
+				hasExisting = modules.some((m) => m.lessons.length > 0);
 			}
 			if (modules.length === 0) {
 				modules = [
@@ -172,7 +215,7 @@
 				];
 			}
 			activeModIdx = 0;
-			activeLessonIdx = 0;
+			activeLessonIdx = modules[0]?.lessons.length ? 0 : -1;
 		} finally {
 			loading = false;
 		}
@@ -247,13 +290,13 @@
 					? await upload_video_background(undefined, file.name, file)
 					: await upload_asset_background(undefined, courseId, kind, file.name, file);
 			if (res.ok && res.data) {
-				const url = res.data.url || res.data.video_url || res.data.playback_url || res.data.file_url || '';
+				const url = res.data.url || res.data.video_url || res.data.playback_url || res.data.audio_path || res.data.document_url || res.data.file_url || '';
 				if (kind === 'video') {
-					activeLesson.content = { ...activeLesson.content, video_url: url, url };
+					activeLesson.content = { ...activeLesson.content, video_url: url, file_name: file.name };
 				} else if (kind === 'audio') {
-					activeLesson.content = { ...activeLesson.content, audio_url: url, url };
+					activeLesson.content = { ...activeLesson.content, audio_path: url, file_name: file.name };
 				} else {
-					activeLesson.content = { ...activeLesson.content, file_url: url, url };
+					activeLesson.content = { ...activeLesson.content, document_url: url, file_name: file.name };
 				}
 				notificationStore.showToast(`${file.name} uploaded!`, 'success');
 			} else {
@@ -299,7 +342,7 @@
 				hasExisting = true;
 				notificationStore.showToast('Course curriculum saved & published!', 'success');
 			} else {
-				notificationStore.showToast(res.data?.detail || 'Failed to save curriculum.', 'error');
+				notificationStore.showToast(res.data?.detail || res.data?.error || 'Failed to save curriculum.', 'error');
 			}
 		} finally {
 			saving = false;
@@ -333,6 +376,9 @@
 		<div class="flex flex-wrap items-center gap-2">
 			<a href="/courses/{courseId}/view" class="nu-btn-outline nu-tactile h-9 px-3 text-[12px] no-underline">
 				<Eye size={14} /> Preview
+			</a>
+			<a href="/courses/{courseId}/analytics" class="nu-btn-outline nu-tactile h-9 px-3 text-[12px] no-underline">
+				<BarChart3 size={14} /> Analytics
 			</a>
 			<a href="/courses/{courseId}/settings" class="nu-btn-outline nu-tactile h-9 px-3 text-[12px] no-underline">
 				<Settings size={14} /> Settings
@@ -420,7 +466,7 @@
 				</div>
 			</aside>
 
-			<!-- RIGHT: LIVE LESSON EDITOR -->
+			<!-- RIGHT: LIVE LESSON EDITOR (1:1 WITH NU-FRONT/src/course_builder.py) -->
 			<section class="nu-card min-h-[460px] space-y-4 p-5">
 				{#if !activeLesson}
 					<div class="flex h-full flex-col items-center justify-center py-16 text-center text-[13px] text-[var(--nu-muted)]">
@@ -439,11 +485,12 @@
 						<input type="text" bind:value={activeLesson.title} class="nu-input h-10 text-[13.5px] font-bold" />
 					</label>
 
-					<!-- TYPE-SPECIFIC EDITORS (ALL 11 LESSON TYPES) -->
+					<!-- 1. TEXT LESSON (`content.text` per course_builder.py:3011) -->
 					{#if activeLesson.type === 'text'}
+						{@const currentText = String(activeLesson.content.text ?? activeLesson.content.markdown ?? activeLesson.content.body ?? '')}
 						<div class="space-y-2">
 							<div class="flex items-center justify-between">
-								<span class="text-[12px] font-bold">Lesson Content (Markdown & LaTeX supported)</span>
+								<span class="text-[12px] font-bold">Lesson Text (Markdown & LaTeX supported)</span>
 								<button
 									type="button"
 									onclick={() => (showMarkdownPreview = !showMarkdownPreview)}
@@ -453,16 +500,16 @@
 								</button>
 							</div>
 							{#if showMarkdownPreview}
-								<div class="nu-prose min-h-[240px] rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 text-[13.5px]">
-									{@html renderMarkdown(String(activeLesson.content.markdown || activeLesson.content.body || ''))}
+								<div class="nu-prose min-h-[260px] rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 text-[13.5px]">
+									{@html renderMarkdown(currentText)}
 								</div>
 							{:else}
 								<textarea
-									rows="11"
-									value={activeLesson.content.markdown ?? activeLesson.content.body ?? ''}
+									rows="12"
+									value={currentText}
 									oninput={(e) => {
 										const v = (e.currentTarget as HTMLTextAreaElement).value;
-										activeLesson.content = { ...activeLesson.content, markdown: v, body: v };
+										activeLesson.content = { ...activeLesson.content, text: v };
 									}}
 									placeholder="Write lesson notes, headings, code blocks, or $$LaTeX$$ formulas..."
 									class="nu-input font-mono text-[12.5px]"
@@ -470,18 +517,25 @@
 							{/if}
 						</div>
 
+					<!-- 2-4. VIDEO / AUDIO / DOCUMENT (`video_url`, `audio_path`, `document_url`, `file_name`, `accompanying_text`) -->
 					{:else if activeLesson.type === 'video' || activeLesson.type === 'audio' || activeLesson.type === 'document'}
 						{@const mediaKind = activeLesson.type as 'video' | 'audio' | 'document'}
-						{@const urlKey = mediaKind === 'video' ? 'video_url' : mediaKind === 'audio' ? 'audio_url' : 'file_url'}
+						{@const urlKey = mediaKind === 'video' ? 'video_url' : mediaKind === 'audio' ? 'audio_path' : 'document_url'}
+						{@const currentUrl = String(activeLesson.content[urlKey] ?? activeLesson.content.url ?? '')}
 						<div class="space-y-3">
+							{#if activeLesson.content.file_name}
+								<div class="rounded-xl border border-emerald-500/30 bg-emerald-500/8 px-3 py-2 text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">
+									Attached file: {activeLesson.content.file_name}
+								</div>
+							{/if}
 							<label class="block space-y-1 text-[12px] font-bold">
 								<span>{mediaKind.toUpperCase()} URL (YouTube, HLS, or CDN link)</span>
 								<input
 									type="url"
-									value={activeLesson.content[urlKey] ?? activeLesson.content.url ?? ''}
+									value={currentUrl}
 									oninput={(e) => {
 										const v = (e.currentTarget as HTMLInputElement).value;
-										activeLesson.content = { ...activeLesson.content, [urlKey]: v, url: v };
+										activeLesson.content = { ...activeLesson.content, [urlKey]: v };
 									}}
 									placeholder="https://..."
 									class="nu-input h-10 text-[12.5px]"
@@ -502,18 +556,19 @@
 								/>
 							</label>
 							<label class="block space-y-1 text-[12px] font-bold">
-								<span>Companion Notes (Optional)</span>
+								<span>Accompanying Notes (Optional)</span>
 								<textarea
 									rows="4"
-									value={activeLesson.content.description ?? ''}
+									value={String(activeLesson.content.accompanying_text ?? activeLesson.content.description ?? '')}
 									oninput={(e) => {
-										activeLesson.content = { ...activeLesson.content, description: (e.currentTarget as HTMLTextAreaElement).value };
+										activeLesson.content = { ...activeLesson.content, accompanying_text: (e.currentTarget as HTMLTextAreaElement).value };
 									}}
 									class="nu-input text-[12.5px]"
 								></textarea>
 							</label>
 						</div>
 
+					<!-- 5. FLASHCARDS (`content.cards`: string[] or { front, back }[]) -->
 					{:else if activeLesson.type === 'cards'}
 						{@const deck = Array.isArray(activeLesson.content.cards) ? activeLesson.content.cards : []}
 						<div class="space-y-2.5">
@@ -521,17 +576,17 @@
 								<span class="text-[12px] font-bold">Flashcard Deck ({deck.length})</span>
 								<button
 									type="button"
-									onclick={() => (activeLesson.content = { ...activeLesson.content, cards: [...deck, { front: '', back: '' }] })}
+									onclick={() => (activeLesson.content = { ...activeLesson.content, cards: [...deck, ''] })}
 									class="nu-btn-outline h-7.5 px-2.5 text-[11px]"
 								>
 									<Plus size={12} /> Add Card
 								</button>
 							</div>
 							{#each deck as card, ci}
-								<div class="grid gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3 sm:grid-cols-2">
-									<input type="text" bind:value={card.front} placeholder="Front (Question / Term)" class="nu-input h-9 text-[12.5px]" />
-									<div class="flex items-center gap-1.5">
-										<input type="text" bind:value={card.back} placeholder="Back (Answer / Definition)" class="nu-input h-9 flex-1 text-[12.5px]" />
+								{@const isObj = typeof card === 'object' && card !== null}
+								<div class="space-y-1.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3">
+									<div class="flex items-center justify-between">
+										<span class="text-[11px] font-extrabold text-purple-600">Card {ci + 1} of {deck.length}</span>
 										<button
 											type="button"
 											onclick={() => (activeLesson.content = { ...activeLesson.content, cards: deck.filter((_: any, i: number) => i !== ci) })}
@@ -540,10 +595,36 @@
 											<Trash2 size={14} />
 										</button>
 									</div>
+									<textarea
+										rows="2"
+										value={isObj ? String(card.front ?? '') : String(card ?? '')}
+										oninput={(e) => {
+											const v = (e.currentTarget as HTMLTextAreaElement).value;
+											const next = [...deck];
+											next[ci] = isObj ? { ...card, front: v } : v;
+											activeLesson.content = { ...activeLesson.content, cards: next };
+										}}
+										placeholder="Card content / prompt..."
+										class="nu-input text-[12.5px]"
+									></textarea>
+									{#if isObj && card.back !== undefined}
+										<input
+											type="text"
+											value={String(card.back ?? '')}
+											oninput={(e) => {
+												const next = [...deck];
+												next[ci] = { ...card, back: (e.currentTarget as HTMLInputElement).value };
+												activeLesson.content = { ...activeLesson.content, cards: next };
+											}}
+											placeholder="Back answer..."
+											class="nu-input h-8.5 text-[12px]"
+										/>
+									{/if}
 								</div>
 							{/each}
 						</div>
 
+					<!-- 6. ASSESSMENT (`content.questions[].options[{ text, is_correct }]` per course_builder.py:3444) -->
 					{:else if activeLesson.type === 'assessment'}
 						{@const qs = Array.isArray(activeLesson.content.questions) ? activeLesson.content.questions : []}
 						<div class="space-y-3">
@@ -564,7 +645,19 @@
 									onclick={() =>
 										(activeLesson.content = {
 											...activeLesson.content,
-											questions: [...qs, { question: '', options: ['', '', '', ''], answer: 0, explanation: '' }]
+											questions: [
+												...qs,
+												{
+													question: '',
+													options: [
+														{ text: '', is_correct: true },
+														{ text: '', is_correct: false },
+														{ text: '', is_correct: false },
+														{ text: '', is_correct: false }
+													],
+													explanation: ''
+												}
+											]
 										})}
 									class="nu-btn-outline h-8 px-3 text-[11.5px]"
 								>
@@ -585,48 +678,50 @@
 									</div>
 									<input type="text" bind:value={q.question} placeholder="Question prompt..." class="nu-input h-9 text-[12.5px]" />
 									<div class="grid gap-1.5 sm:grid-cols-2">
-										{#each q.options as _, oi}
+										{#each q.options as opt, oi}
 											<div class="flex items-center gap-1.5">
 												<input
-													type="radio"
-													name="correct_{qi}"
-													checked={Number(q.answer ?? 0) === oi}
-													onchange={() => (q.answer = oi)}
+													type="checkbox"
+													bind:checked={opt.is_correct}
+													title="Mark as correct answer"
 													class="accent-[var(--nu-primary)]"
 												/>
-												<input type="text" bind:value={q.options[oi]} placeholder="Option {String.fromCharCode(65 + oi)}" class="nu-input h-8 flex-1 text-[12px]" />
+												<input type="text" bind:value={opt.text} placeholder="Option {String.fromCharCode(65 + oi)}" class="nu-input h-8 flex-1 text-[12px]" />
 											</div>
 										{/each}
 									</div>
-									<input type="text" bind:value={q.explanation} placeholder="Explanation (shown after answer)..." class="nu-input h-8 text-[11.5px]" />
+									<input type="text" bind:value={q.explanation} placeholder="Explanation (optional)..." class="nu-input h-8 text-[11.5px]" />
 								</div>
 							{/each}
 						</div>
 
+					<!-- 7. SCENARIO / DECISION MATRIX (`content.scenario`, `content.choices[{ text, feedback, is_best }]`) -->
 					{:else if activeLesson.type === 'scenario'}
 						{@const choices = Array.isArray(activeLesson.content.choices) ? activeLesson.content.choices : []}
 						<div class="space-y-3">
-							<textarea
-								rows="3"
-								value={activeLesson.content.prompt ?? ''}
-								oninput={(e) => (activeLesson.content = { ...activeLesson.content, prompt: (e.currentTarget as HTMLTextAreaElement).value })}
-								placeholder="Describe the scenario or dilemma..."
-								class="nu-input text-[12.5px]"
-							></textarea>
+							<label class="block space-y-1 text-[12px] font-bold">
+								<span>The Scenario (Prompt text for learners)</span>
+								<textarea
+									rows="3"
+									value={String(activeLesson.content.scenario ?? activeLesson.content.prompt ?? '')}
+									oninput={(e) => (activeLesson.content = { ...activeLesson.content, scenario: (e.currentTarget as HTMLTextAreaElement).value })}
+									class="nu-input text-[12.5px]"
+								></textarea>
+							</label>
 							<button
 								type="button"
-								onclick={() => (activeLesson.content = { ...activeLesson.content, choices: [...choices, { label: '', outcome: '', is_optimal: false }] })}
+								onclick={() => (activeLesson.content = { ...activeLesson.content, choices: [...choices, { text: '', feedback: '', is_best: false }] })}
 								class="nu-btn-outline h-8 px-3 text-[11.5px]"
 							>
 								<Plus size={12} /> Add Choice
 							</button>
 							{#each choices as ch, ci}
 								<div class="space-y-1.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3">
-									<input type="text" bind:value={ch.label} placeholder="Choice label" class="nu-input h-8.5 text-[12.5px]" />
-									<input type="text" bind:value={ch.outcome} placeholder="Outcome / feedback" class="nu-input h-8.5 text-[12px]" />
+									<input type="text" bind:value={ch.text} placeholder="Choice text" class="nu-input h-8.5 text-[12.5px]" />
+									<input type="text" bind:value={ch.feedback} placeholder="Outcome / feedback" class="nu-input h-8.5 text-[12px]" />
 									<div class="flex items-center justify-between">
 										<label class="flex items-center gap-1.5 text-[11.5px] font-semibold">
-											<input type="checkbox" bind:checked={ch.is_optimal} class="accent-[var(--nu-primary)]" /> Optimal choice
+											<input type="checkbox" bind:checked={ch.is_best} class="accent-[var(--nu-primary)]" /> Best choice
 										</label>
 										<button type="button" onclick={() => (activeLesson.content = { ...activeLesson.content, choices: choices.filter((_: any, i: number) => i !== ci) })} class="text-red-500"><Trash2 size={13} /></button>
 									</div>
@@ -634,12 +729,29 @@
 							{/each}
 						</div>
 
+					<!-- 8. STEPPER / WALKTHROUGH (`title`, `intro`, `steps[{ tag, headline, content, takeaway }]`) -->
 					{:else if activeLesson.type === 'stepper'}
 						{@const steps = Array.isArray(activeLesson.content.steps) ? activeLesson.content.steps : []}
 						<div class="space-y-2.5">
+							<div class="grid gap-2.5 sm:grid-cols-2">
+								<input
+									type="text"
+									value={String(activeLesson.content.title ?? '')}
+									oninput={(e) => (activeLesson.content = { ...activeLesson.content, title: (e.currentTarget as HTMLInputElement).value })}
+									placeholder="Walkthrough Title (Optional)"
+									class="nu-input h-9 text-[12.5px]"
+								/>
+								<input
+									type="text"
+									value={String(activeLesson.content.intro ?? '')}
+									oninput={(e) => (activeLesson.content = { ...activeLesson.content, intro: (e.currentTarget as HTMLInputElement).value })}
+									placeholder="Introduction / Overview (Optional)"
+									class="nu-input h-9 text-[12.5px]"
+								/>
+							</div>
 							<button
 								type="button"
-								onclick={() => (activeLesson.content = { ...activeLesson.content, steps: [...steps, { title: `Step ${steps.length + 1}`, body: '' }] })}
+								onclick={() => (activeLesson.content = { ...activeLesson.content, steps: [...steps, { tag: `Step ${steps.length + 1}`, headline: '', content: '', takeaway: '' }] })}
 								class="nu-btn-outline h-8 px-3 text-[11.5px]"
 							>
 								<Plus size={12} /> Add Step
@@ -647,20 +759,23 @@
 							{#each steps as st, si}
 								<div class="space-y-1.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3">
 									<div class="flex items-center gap-2">
-										<input type="text" bind:value={st.title} placeholder="Step title" class="nu-input h-8.5 flex-1 text-[12.5px] font-bold" />
+										<input type="text" bind:value={st.tag} placeholder="Step {si + 1}" class="nu-input h-8.5 w-28 text-[12px] font-bold" />
+										<input type="text" bind:value={st.headline} placeholder="Step headline" class="nu-input h-8.5 flex-1 text-[12.5px] font-bold" />
 										<button type="button" onclick={() => (activeLesson.content = { ...activeLesson.content, steps: steps.filter((_: any, i: number) => i !== si) })} class="text-red-500"><Trash2 size={13} /></button>
 									</div>
-									<textarea rows="3" bind:value={st.body} placeholder="Step explanation..." class="nu-input text-[12px]"></textarea>
+									<textarea rows="3" bind:value={st.content} placeholder="Step content / explanation..." class="nu-input text-[12px]"></textarea>
+									<input type="text" bind:value={st.takeaway} placeholder="Key takeaway (optional)..." class="nu-input h-8 text-[11.5px]" />
 								</div>
 							{/each}
 						</div>
 
+					<!-- 9. SEQUENCER (`prompt`, `items[]`) -->
 					{:else if activeLesson.type === 'sequencer'}
 						{@const items = Array.isArray(activeLesson.content.items) ? activeLesson.content.items : []}
 						<div class="space-y-2.5">
 							<input
 								type="text"
-								value={activeLesson.content.prompt ?? ''}
+								value={String(activeLesson.content.prompt ?? '')}
 								oninput={(e) => (activeLesson.content = { ...activeLesson.content, prompt: (e.currentTarget as HTMLInputElement).value })}
 								placeholder="Challenge instruction..."
 								class="nu-input h-9 text-[12.5px]"
@@ -681,57 +796,67 @@
 							{/each}
 						</div>
 
+					<!-- 10. CLOZE (`text`, `distractors[]`, `explanation`) -->
 					{:else if activeLesson.type === 'cloze'}
 						<div class="space-y-2.5">
 							<p class="text-[11.5px] text-[var(--nu-muted)]">Wrap target words in double braces, e.g. <code>{'{{photosynthesis}}'}</code>.</p>
 							<textarea
 								rows="5"
-								value={activeLesson.content.text ?? ''}
-								oninput={(e) => {
-									const txt = (e.currentTarget as HTMLTextAreaElement).value;
-									const found = Array.from(txt.matchAll(/\{\{([^}]+)\}\}/g)).map((m) => m[1].trim());
-									activeLesson.content = { ...activeLesson.content, text: txt, blanks: found };
-								}}
+								value={String(activeLesson.content.text ?? '')}
+								oninput={(e) => (activeLesson.content = { ...activeLesson.content, text: (e.currentTarget as HTMLTextAreaElement).value })}
 								class="nu-input text-[12.5px]"
 							></textarea>
-							{#if Array.isArray(activeLesson.content.blanks) && activeLesson.content.blanks.length > 0}
-								<div class="flex flex-wrap gap-1.5 text-[11px]">
-									<span class="font-bold text-[var(--nu-muted)]">Detected Blanks:</span>
-									{#each activeLesson.content.blanks as b}
-										<span class="rounded-full bg-[var(--nu-primary)]/12 px-2 py-0.5 font-bold text-[var(--nu-primary)]">{b}</span>
-									{/each}
-								</div>
-							{/if}
+							<input
+								type="text"
+								value={String(activeLesson.content.explanation ?? '')}
+								oninput={(e) => (activeLesson.content = { ...activeLesson.content, explanation: (e.currentTarget as HTMLInputElement).value })}
+								placeholder="Explanation shown after completion (optional)..."
+								class="nu-input h-9 text-[12px]"
+							/>
 						</div>
 
+					<!-- 11. CODE LAB (`language`, `instructions`, `starter_code`, `solution_code`, `setup_sql`) -->
 					{:else if activeLesson.type === 'code_lab'}
 						<div class="space-y-2.5">
+							<label class="block space-y-1 text-[12px] font-bold">
+								<span>Language</span>
+								<select
+									value={String(activeLesson.content.language ?? 'python')}
+									onchange={(e) => (activeLesson.content = { ...activeLesson.content, language: (e.currentTarget as HTMLSelectElement).value })}
+									class="nu-input h-9 text-[12.5px]"
+								>
+									<option value="python">Python</option>
+									<option value="javascript">JavaScript</option>
+									<option value="sql">SQL</option>
+									<option value="html">HTML / CSS</option>
+								</select>
+							</label>
 							<label class="block space-y-1 text-[12px] font-bold">
 								<span>Lab Instructions</span>
 								<textarea
 									rows="3"
-									value={activeLesson.content.prompt ?? ''}
-									oninput={(e) => (activeLesson.content = { ...activeLesson.content, prompt: (e.currentTarget as HTMLTextAreaElement).value })}
+									value={String(activeLesson.content.instructions ?? activeLesson.content.prompt ?? '')}
+									oninput={(e) => (activeLesson.content = { ...activeLesson.content, instructions: (e.currentTarget as HTMLTextAreaElement).value })}
 									class="nu-input text-[12.5px]"
 								></textarea>
 							</label>
 							<label class="block space-y-1 text-[12px] font-bold">
-								<span>Starter Python Code</span>
+								<span>Starter Code</span>
 								<textarea
 									rows="7"
-									value={activeLesson.content.starter_code ?? ''}
+									value={String(activeLesson.content.starter_code ?? '')}
 									oninput={(e) => (activeLesson.content = { ...activeLesson.content, starter_code: (e.currentTarget as HTMLTextAreaElement).value })}
 									class="nu-input font-mono text-[12px]"
 								></textarea>
 							</label>
 							<label class="block space-y-1 text-[12px] font-bold">
-								<span>Expected Stdout (Optional verification)</span>
-								<input
-									type="text"
-									value={activeLesson.content.expected_output ?? ''}
-									oninput={(e) => (activeLesson.content = { ...activeLesson.content, expected_output: (e.currentTarget as HTMLInputElement).value })}
-									class="nu-input h-9 font-mono text-[12px]"
-								/>
+								<span>Solution Code (Optional)</span>
+								<textarea
+									rows="5"
+									value={String(activeLesson.content.solution_code ?? '')}
+									oninput={(e) => (activeLesson.content = { ...activeLesson.content, solution_code: (e.currentTarget as HTMLTextAreaElement).value })}
+									class="nu-input font-mono text-[12px]"
+								></textarea>
 							</label>
 						</div>
 					{/if}

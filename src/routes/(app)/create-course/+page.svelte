@@ -504,7 +504,7 @@
 						<div class="flex items-center gap-1.5">
 							<a href="/courses/{c.id}/manage" class="nu-btn-primary h-8 flex-1 text-[11.5px] no-underline">Curriculum</a>
 							<a href="/courses/{c.id}/settings?org_id={encodeURIComponent(effectiveOrgId)}" class="nu-btn-outline h-8 px-2.5 text-[11.5px] no-underline"><Settings size={13} /></a>
-							<a href="/courses/{c.id}/stats" class="nu-btn-outline h-8 px-2.5 text-[11.5px] no-underline"><BarChart3 size={13} /></a>
+							<a href="/courses/{c.id}/analytics?org_id={encodeURIComponent(effectiveOrgId)}" class="nu-btn-outline h-8 px-2.5 text-[11.5px] no-underline"><BarChart3 size={13} /></a>
 						</div>
 					</div>
 				{/each}

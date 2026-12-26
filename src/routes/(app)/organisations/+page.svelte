@@ -25,7 +25,11 @@
 		Share2,
 		Search,
 		Eye,
-		ShieldCheck
+		ShieldCheck,
+		CheckCircle2,
+		Receipt,
+		ExternalLink,
+		Copy
 	} from '@lucide/svelte';
 	import {
 		get_my_organisation,
@@ -44,6 +48,11 @@
 	import { get_org_playlists, create_playlist } from '$lib/api/generated/playlists.generated';
 	import { get_organisation_spaces } from '$lib/api/generated/course-spaces.generated';
 	import { get_cohorts } from '$lib/api/generated/cohorts.generated';
+	import {
+		initialize_payment,
+		verify_payment,
+		get_org_payment_history
+	} from '$lib/api/generated/payments.generated';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
@@ -119,8 +128,20 @@
 	let eLogoName = $state<string | null>(null);
 	let savingOrg = $state(false);
 
-	// Plans Modal
+	// Plans & Billing History Modal (1:1 with NU-Front/src/components/org/org_plan_modal.py)
 	let plansModalOpen = $state(false);
+	let plansModalTab = $state<'plans' | 'history'>('plans');
+	let orgBillingHistory = $state<any[]>([]);
+	let loadingBillingHistory = $state(false);
+	let upgradingPlanId = $state<string | null>(null);
+	let verifyUpgradeModal = $state<{
+		plan: any;
+		reference: string;
+		authUrl: string;
+		amount: number;
+		statusMsg: string;
+	} | null>(null);
+	let verifyingUpgrade = $state(false);
 
 	// Invite Member Form
 	let inviteEmail = $state('');
@@ -384,11 +405,90 @@
 
 	async function openPlansModal() {
 		plansModalOpen = true;
+		plansModalTab = 'plans';
 		if (orgPlans.length === 0) {
 			const res = await get_org_plans();
 			if (res.ok) {
 				orgPlans = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.plans) ? res.data.plans : [];
 			}
+		}
+	}
+
+	async function loadOrgBillingHistory() {
+		if (!activeOrg?.id || loadingBillingHistory) return;
+		loadingBillingHistory = true;
+		try {
+			const res = await get_org_payment_history(undefined, String(activeOrg.id));
+			if (res.ok) {
+				const d = res.data;
+				orgBillingHistory = Array.isArray(d) ? d : Array.isArray(d?.transactions) ? d.transactions : [];
+			}
+		} finally {
+			loadingBillingHistory = false;
+		}
+	}
+
+	async function handleStartPlanUpgrade(plan: any) {
+		if (!activeOrg?.id || upgradingPlanId) return;
+		const amount = Number(plan.price ?? 0);
+		if (amount <= 0) {
+			notificationStore.showToast(`You are already eligible for ${plan.name}.`, 'info');
+			return;
+		}
+		upgradingPlanId = String(plan.id);
+		try {
+			const res = await initialize_payment(
+				undefined,
+				amount,
+				'org_plan',
+				String(activeOrg.id),
+				null,
+				{ plan_id: String(plan.id) }
+			);
+			if (res.ok && res.data?.authorization_url) {
+				const authUrl = String(res.data.authorization_url);
+				const reference = String(res.data.reference);
+				window.open(authUrl, '_blank', 'noopener,noreferrer');
+				plansModalOpen = false;
+				verifyUpgradeModal = {
+					plan,
+					reference,
+					authUrl,
+					amount,
+					statusMsg: ''
+				};
+			} else {
+				notificationStore.showToast(
+					res.data?.detail || res.data?.error || 'Failed to initialize Paystack checkout.',
+					'error'
+				);
+			}
+		} finally {
+			upgradingPlanId = null;
+		}
+	}
+
+	async function handleVerifyPlanUpgrade() {
+		if (!verifyUpgradeModal || verifyingUpgrade) return;
+		verifyingUpgrade = true;
+		try {
+			const res = await verify_payment(undefined, verifyUpgradeModal.reference);
+			if (res.ok && res.data?.status === 'success') {
+				const upgradedPlan = verifyUpgradeModal.plan;
+				verifyUpgradeModal = null;
+				if (activeOrg) {
+					activeOrg = { ...activeOrg, plan: upgradedPlan };
+				}
+				notificationStore.showToast(`Success! Workspace upgraded to ${upgradedPlan.name}.`, 'success');
+				await loadInitial();
+			} else {
+				verifyUpgradeModal = {
+					...verifyUpgradeModal,
+					statusMsg: res.data?.error || res.data?.detail || 'Transaction not yet confirmed. Complete Paystack checkout and try again.'
+				};
+			}
+		} finally {
+			verifyingUpgrade = false;
 		}
 	}
 
@@ -907,7 +1007,7 @@
 									<a href="/courses/{c.id}/settings?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Settings">
 										<Settings size={13} />
 									</a>
-									<a href="/courses/{c.id}/stats" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Analytics">
+									<a href="/courses/{c.id}/analytics?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Analytics">
 										<BarChart3 size={13} />
 									</a>
 								</div>
@@ -1218,31 +1318,225 @@
 	</div>
 {/if}
 
-<!-- ORG PLANS MODAL -->
-{#if plansModalOpen}
+<!-- ORG PLANS & BILLING HISTORY MODAL (1:1 with org_plan_modal.py) -->
+{#if plansModalOpen && activeOrg}
+	{@const curPlanObj = typeof activeOrg.plan === 'object' && activeOrg.plan ? activeOrg.plan : {}}
+	{@const curPlanName = String(curPlanObj.name || 'Free Plan').trim().toLowerCase()}
+	{@const curPlanId = String(curPlanObj.id || '')}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs">
-		<div class="nu-card w-full max-w-2xl space-y-3.5 p-5 shadow-2xl">
-			<div class="flex items-center justify-between">
-				<h2 class="nu-heading text-[16px] font-extrabold">Organisation Plans</h2>
-				<button type="button" onclick={() => (plansModalOpen = false)} class="text-[var(--nu-muted)]"><X size={16} /></button>
-			</div>
-			{#if orgPlans.length === 0}
-				<p class="py-6 text-center text-[12.5px] text-[var(--nu-muted)]">Loading organisation plans...</p>
-			{:else}
-				<div class="grid gap-3 sm:grid-cols-2">
-					{#each orgPlans as pl}
-						<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-4 space-y-1.5">
-							<div class="text-[14px] font-extrabold">{pl.name}</div>
-							<div class="text-[18px] font-black text-[var(--nu-primary)]">
-								{Number(pl.price ?? 0) > 0 ? `₦${Number(pl.price).toLocaleString()}` : 'Free'}
-							</div>
-							<div class="text-[11.5px] text-[var(--nu-muted)]">
-								Max Members: {pl.max_members ?? 'Unlimited'}
-							</div>
-						</div>
-					{/each}
+		<div class="nu-card flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden shadow-2xl">
+			<div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--nu-outline)] px-5 py-3.5">
+				<div class="flex items-center gap-2">
+					<Crown size={18} class="text-[var(--nu-primary)]" />
+					<h2 class="nu-heading text-[16px] font-extrabold">Organisation Plans & Billing</h2>
 				</div>
+				<div class="flex items-center gap-1.5">
+					<button
+						type="button"
+						onclick={() => (plansModalTab = 'plans')}
+						class="rounded-full px-3 py-1 text-[11.5px] font-bold {plansModalTab === 'plans'
+							? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+							: 'text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]'}"
+					>
+						Tiers
+					</button>
+					<button
+						type="button"
+						onclick={() => {
+							plansModalTab = 'history';
+							void loadOrgBillingHistory();
+						}}
+						class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-bold {plansModalTab === 'history'
+							? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
+							: 'text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]'}"
+					>
+						<Receipt size={12} /> Billing History
+					</button>
+					<button type="button" onclick={() => (plansModalOpen = false)} class="ml-1 text-[var(--nu-muted)]"><X size={16} /></button>
+				</div>
+			</div>
+
+			<div class="flex-1 overflow-y-auto p-5">
+				{#if plansModalTab === 'plans'}
+					{#if orgPlans.length === 0}
+						<p class="py-8 text-center text-[12.5px] text-[var(--nu-muted)]">Loading academy tier catalog…</p>
+					{:else}
+						<div class="grid gap-3.5 sm:grid-cols-2">
+							{#each orgPlans as pl (pl.id ?? pl.name)}
+								{@const pName = String(pl.name || 'Tier')}
+								{@const pPrice = Number(pl.price ?? 0)}
+								{@const isCurrent = pName.trim().toLowerCase() === curPlanName || (curPlanId && String(pl.id) === curPlanId)}
+								{@const isUnlimited = pName.trim().toLowerCase() === 'unlimited'}
+								{@const isPopular = pName.toLowerCase().includes('pro') || pName.toLowerCase().includes('growth')}
+								{@const feats = Array.isArray(pl.features) ? pl.features : []}
+								<div
+									class="flex flex-col justify-between gap-3 rounded-2xl border p-4 {isCurrent
+										? 'border-emerald-500/50 bg-emerald-500/5'
+										: isPopular
+											? 'border-[var(--nu-primary)]/45 bg-[var(--nu-surface)]'
+											: 'border-[var(--nu-outline)] bg-[var(--nu-surface)]'}"
+								>
+									<div class="space-y-2">
+										<div class="flex items-center justify-between gap-2">
+											<span class="text-[15px] font-extrabold">{pName}</span>
+											{#if isCurrent}
+												<span class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-emerald-700 dark:text-emerald-400">
+													Current Plan
+												</span>
+											{:else if isPopular}
+												<span class="rounded-md bg-[var(--nu-primary)]/14 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-[var(--nu-primary)]">
+													Most Popular
+												</span>
+											{:else if isUnlimited}
+												<span class="rounded-md bg-purple-500/15 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-purple-600 dark:text-purple-400">
+													Flagship Tier
+												</span>
+											{/if}
+										</div>
+
+										<div class="text-[19px] font-black text-[var(--nu-primary)]">
+											{isUnlimited ? 'Perpetual Flagship' : pPrice <= 0 ? 'Free Forever' : `₦${pPrice.toLocaleString()} / month`}
+										</div>
+
+										{#if pl.description}
+											<p class="text-[11.5px] text-[var(--nu-muted)]">{pl.description}</p>
+										{/if}
+
+										<div class="flex flex-wrap gap-2 text-[11px] font-bold text-[var(--nu-muted)]">
+											<span>Max Members: {pl.max_members ?? 'Unlimited'}</span>
+											{#if pl.max_courses !== undefined && pl.max_courses !== null}
+												<span>· Max Courses: {pl.max_courses}</span>
+											{/if}
+										</div>
+
+										{#if feats.length > 0}
+											<ul class="space-y-1 pt-1">
+												{#each feats as feat}
+													<li class="flex items-center gap-1.5 text-[11.5px]">
+														<CheckCircle2 size={13} class="shrink-0 text-emerald-600" />
+														<span>{feat}</span>
+													</li>
+												{/each}
+											</ul>
+										{/if}
+									</div>
+
+									<div class="pt-1">
+										{#if isCurrent}
+											<button type="button" disabled class="nu-btn-outline h-9 w-full text-[12px] opacity-60">
+												Current Plan
+											</button>
+										{:else if isUnlimited}
+											<button type="button" disabled class="nu-btn-outline h-9 w-full text-[12px] opacity-60">
+												Ecosystem Partner
+											</button>
+										{:else}
+											<button
+												type="button"
+												disabled={upgradingPlanId === String(pl.id)}
+												onclick={() => void handleStartPlanUpgrade(pl)}
+												class="nu-btn-primary nu-tactile h-9 w-full text-[12px]"
+											>
+												{upgradingPlanId === String(pl.id)
+													? 'Opening Paystack…'
+													: pPrice > 0
+														? 'Upgrade Tier'
+														: 'Select Free'}
+											</button>
+										{/if}
+									</div>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				{:else}
+					{#if loadingBillingHistory}
+						<p class="py-8 text-center text-[12.5px] text-[var(--nu-muted)]">Fetching workspace transactions…</p>
+					{:else if orgBillingHistory.length === 0}
+						<div class="space-y-1.5 py-8 text-center">
+							<Receipt size={28} class="mx-auto text-[var(--nu-muted)] opacity-50" />
+							<div class="text-[13px] font-bold">No workspace transaction records yet.</div>
+							<p class="text-[11.5px] text-[var(--nu-muted)]">Plan upgrades and renewals will appear here.</p>
+						</div>
+					{:else}
+						<div class="space-y-2">
+							{#each orgBillingHistory as tx}
+								<div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3">
+									<div class="min-w-0">
+										<div class="truncate text-[13px] font-bold capitalize">
+											{String(tx.purpose || 'org_plan').replace(/_/g, ' ')}
+										</div>
+										<div class="flex items-center gap-1.5 text-[11px] text-[var(--nu-muted)]">
+											<span>{String(tx.created_at || '').slice(0, 10)}</span>
+											<span>·</span>
+											<span class="truncate font-mono">{tx.reference}</span>
+											{#if tx.reference}
+												<button
+													type="button"
+													onclick={async () => {
+														await safeSetClipboard(String(tx.reference));
+														notificationStore.showToast('Reference copied!', 'success');
+													}}
+													class="text-[var(--nu-primary)]"
+													title="Copy reference"
+												>
+													<Copy size={11} />
+												</button>
+											{/if}
+										</div>
+									</div>
+									<div class="text-right">
+										<div class="text-[13px] font-extrabold">₦{Number(tx.amount ?? 0).toLocaleString()}</div>
+										<span class="rounded px-1.5 py-0.5 text-[10px] font-bold capitalize {String(tx.status).toLowerCase() === 'success' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'}">
+											{tx.status || 'pending'}
+										</span>
+									</div>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				{/if}
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- PAYSTACK VERIFY UPGRADE MODAL -->
+{#if verifyUpgradeModal}
+	<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs">
+		<div class="nu-card w-full max-w-md space-y-3.5 p-5 shadow-2xl">
+			<div class="flex items-center justify-between">
+				<h3 class="nu-heading text-[16px] font-extrabold">Complete Upgrade</h3>
+				<button type="button" onclick={() => (verifyUpgradeModal = null)} class="text-[var(--nu-muted)]"><X size={16} /></button>
+			</div>
+			<p class="text-[13px]">
+				A Paystack checkout tab was opened for <strong>{verifyUpgradeModal.plan.name}</strong>.
+			</p>
+			<div class="text-[18px] font-black text-[var(--nu-primary)]">
+				₦{verifyUpgradeModal.amount.toLocaleString()}
+			</div>
+			<p class="text-[12px] text-[var(--nu-muted)]">
+				After completing payment on Paystack, click <strong>Verify Payment</strong> below to apply your new workspace limits immediately.
+			</p>
+			{#if verifyUpgradeModal.statusMsg}
+				<p class="rounded-lg bg-red-500/10 p-2.5 text-[12px] font-semibold text-red-600">{verifyUpgradeModal.statusMsg}</p>
 			{/if}
+			<div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+				<a
+					href={verifyUpgradeModal.authUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--nu-primary)] no-underline hover:underline"
+				>
+					<ExternalLink size={13} /> Reopen Paystack
+				</a>
+				<div class="flex items-center gap-2">
+					<button type="button" onclick={() => (verifyUpgradeModal = null)} class="nu-btn-outline h-9 px-3.5 text-[12px]">Cancel</button>
+					<button type="button" disabled={verifyingUpgrade} onclick={handleVerifyPlanUpgrade} class="nu-btn-primary h-9 px-4 text-[12px]">
+						{verifyingUpgrade ? 'Verifying…' : 'Verify Payment'}
+					</button>
+				</div>
+			</div>
 		</div>
 	</div>
 {/if}

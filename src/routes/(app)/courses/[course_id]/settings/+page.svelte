@@ -184,7 +184,7 @@
 					<a href="/courses/{courseId}/manage" class="rounded-xl bg-white/18 px-3 py-1.5 text-[12px] font-bold text-white no-underline hover:bg-white/28">
 						<BookOpen size={13} class="inline mr-1" /> Curriculum
 					</a>
-					<a href="/courses/{courseId}/stats" class="rounded-xl bg-white/18 px-3 py-1.5 text-[12px] font-bold text-white no-underline hover:bg-white/28">
+					<a href="/courses/{courseId}/analytics{orgId ? `?org_id=${encodeURIComponent(orgId)}` : ''}" class="rounded-xl bg-white/18 px-3 py-1.5 text-[12px] font-bold text-white no-underline hover:bg-white/28">
 						<BarChart3 size={13} class="inline mr-1" /> Analytics
 					</a>
 				</div>
