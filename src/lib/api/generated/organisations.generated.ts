@@ -33,7 +33,9 @@ export const getOrganisationMembers = get_organisation_members;
 
 // @flet-parity: {"source": "src/requests/organisations.py::get_organisation_courses", "method": "GET", "path": "/organisations/courses?id={id}", "transport": "none", "params": ["token", "id", "teacher_id", "is_freelance"]}
 export async function get_organisation_courses<T = any>(token?: string | null, id?: any, teacher_id?: any, is_freelance?: any, options: Omit<NuRequestOptions, 'method'> = {}): Promise<NuResponseTuple<T>> {
-  const url = `/organisations/courses?id=${encodeURIComponent(String(id ?? ''))}`;
+  let url = `/organisations/courses?id=${encodeURIComponent(String(id ?? ''))}`;
+  if (teacher_id !== undefined && teacher_id !== null) url += `&teacher_id=${encodeURIComponent(String(teacher_id))}`;
+  if (is_freelance !== undefined && is_freelance !== null) url += `&is_freelance=${is_freelance ? 'true' : 'false'}`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'GET' };
   if (token !== undefined) reqOpts.token = token;
   return nuRequest<T>(url, reqOpts);
@@ -82,7 +84,7 @@ export async function send_org_invite<T = any>(token?: string | null, org_id?: a
   const url = `/organisations/invite`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'POST' };
   if (token !== undefined) reqOpts.token = token;
-  if (reqOpts.json === undefined) reqOpts.json = { "role": role };
+  if (reqOpts.json === undefined) reqOpts.json = { "organisation_id": org_id, "target_email": email, "role": role };
   return nuRequest<T>(url, reqOpts);
 }
 export const sendOrgInvite = send_org_invite;
