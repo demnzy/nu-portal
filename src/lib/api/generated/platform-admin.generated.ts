@@ -50,7 +50,14 @@ export async function update_user_attributes<T = any>(token?: string | null, use
   const url = `/platform-admin/users/${encodeURIComponent(String(user_id ?? ''))}`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'PATCH' };
   if (token !== undefined) reqOpts.token = token;
-  if (reqOpts.json === undefined) reqOpts.json = { "is_verified": is_verified, "role": role, "streak": streak, "university": university };
+  if (reqOpts.json === undefined) {
+    const _b: Record<string, any> = {};
+    if (role !== undefined && role !== null) _b.role = role;
+    if (is_verified !== undefined && is_verified !== null) _b.is_verified = is_verified;
+    if (streak !== undefined && streak !== null) _b.streak = streak;
+    if (university !== undefined && university !== null) _b.university = university;
+    reqOpts.json = _b;
+  }
   return nuRequest<T>(url, reqOpts);
 }
 export const updateUserAttributes = update_user_attributes;
@@ -254,6 +261,10 @@ export async function get_engine_preview_admin<T = any>(token?: string | null, p
   const url = `/notifications/engine/preview`;
   const reqOpts: NuRequestOptions = { timeoutMs: 15000, ...options, method: 'GET' };
   if (token !== undefined) reqOpts.token = token;
+  const _q: Record<string, any> = {};
+  if (preferred_tier !== undefined && preferred_tier !== null && preferred_tier !== '') _q.preferred_tier = preferred_tier;
+  if (category !== undefined && category !== null && category !== '') _q.category = category;
+  if (Object.keys(_q).length > 0) reqOpts.params = { ..._q, ...reqOpts.params };
   return nuRequest<T>(url, reqOpts);
 }
 export const getEnginePreviewAdmin = get_engine_preview_admin;
