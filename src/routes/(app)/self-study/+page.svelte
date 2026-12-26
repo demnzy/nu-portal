@@ -69,6 +69,7 @@
 	} from '$lib/api/marketplace';
 	import { nuRequest } from '$lib/api/client';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { generationTracker } from '$lib/services/generation-tracker.svelte';
 	import { renderMarkdown } from '$lib/utils/markdown';
 
 	type HubTab = 'vault' | 'journals' | 'duo' | 'marketplace';
@@ -235,6 +236,15 @@
 		return parts.length ? `?${parts.join('&')}` : '';
 	}
 
+	let lastSeenGenTick = $state(generationTracker.lastCompletedTick);
+	$effect(() => {
+		const t = generationTracker.lastCompletedTick;
+		if (t > lastSeenGenTick) {
+			lastSeenGenTick = t;
+			void loadVaultAndJournals();
+		}
+	});
+
 	async function loadVaultAndJournals() {
 		loading = true;
 		try {
@@ -247,6 +257,13 @@
 			if (mRes.status === 'fulfilled' && mRes.value.ok) {
 				const d = mRes.value.data;
 				materials = Array.isArray(d) ? d : Array.isArray(d?.materials) ? d.materials : [];
+				// Auto-track any materials currently generating so completion pops globally
+				for (const mat of materials) {
+					const st = String(mat.status || '').toLowerCase();
+					if (['generating', 'processing', 'queued', 'pending', 'in_progress'].includes(st) || mat.is_generating) {
+						generationTracker.trackMaterial(String(mat.id), mat.title || 'Study Material');
+					}
+				}
 			}
 			if (jRes.status === 'fulfilled' && jRes.value.ok) {
 				const d = jRes.value.data;
@@ -357,8 +374,12 @@
 		try {
 			const res = await generate_from_materials(undefined, genTargetIds, types);
 			if (res.ok) {
+				for (const id of genTargetIds) {
+					const found = materials.find((m) => String(m.id) === String(id));
+					generationTracker.trackMaterial(String(id), found?.title || 'Study Material', types);
+				}
 				notificationStore.showToast(
-					`AI generating ${types.join(', ')} for ${genTargetIds.length} material(s)!`,
+					`AI generating ${types.join(', ')} for ${genTargetIds.length} material(s) — we'll notify you when it's ready!`,
 					'success'
 				);
 				genStudioOpen = false;
@@ -499,7 +520,9 @@
 		try {
 			const res = await generate_from_materials(undefined, [matId], ['flashcards', 'quiz']);
 			if (res.ok) {
-				notificationStore.showToast('AI Flashcards & Quiz generation started!', 'success');
+				const found = materials.find((m) => String(m.id) === String(matId));
+				generationTracker.trackMaterial(String(matId), found?.title || 'Study Material', ['flashcards', 'quiz']);
+				notificationStore.showToast("AI Flashcards & Quiz generation started — we'll notify you when it's done!", 'success');
 				await loadVaultAndJournals();
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Generation failed.', 'error');
@@ -564,8 +587,9 @@
 		try {
 			const res = await generate_journal_content_api(undefined, jid, ['flashcards', 'quiz'], false);
 			if (res.ok) {
+				generationTracker.trackJournal(jid, j.title || 'Course Journal', ['flashcards', 'quiz']);
 				notificationStore.showToast(
-					res.data?.message || `AI generating Flashcards & Quiz for "${j.title}"!`,
+					res.data?.message || `AI generating Flashcards & Quiz for "${j.title}" — we'll notify you when it's ready!`,
 					'success'
 				);
 				await loadVaultAndJournals();

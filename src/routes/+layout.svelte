@@ -11,6 +11,7 @@
 	import ThemeSwitcherModal from '$lib/components/modals/ThemeSwitcherModal.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { generationTracker } from '$lib/services/generation-tracker.svelte';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -58,6 +59,7 @@
 				void authSession.validateOrRefreshSilent();
 			}
 			void notificationStore.sync(false);
+			generationTracker.hydrate();
 		}
 	});
 

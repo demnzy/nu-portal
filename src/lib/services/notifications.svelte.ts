@@ -17,6 +17,8 @@ export interface ToastMessage {
 	id: string;
 	message: string;
 	kind: 'info' | 'success' | 'warning' | 'error';
+	actionLabel?: string;
+	actionHref?: string;
 }
 
 class NotificationStore {
@@ -32,9 +34,17 @@ class NotificationStore {
 	private lastSyncTs = 0;
 	private syncing = false;
 
-	showToast(message: string, kind: ToastMessage['kind'] = 'info', durationMs = 3600) {
+	showToast(
+		message: string,
+		kind: ToastMessage['kind'] = 'info',
+		durationMs = 3600,
+		action?: { label: string; href: string }
+	) {
 		const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-		this.toasts = [...this.toasts, { id, message, kind }];
+		this.toasts = [
+			...this.toasts,
+			{ id, message, kind, actionLabel: action?.label, actionHref: action?.href }
+		];
 		if (browser) {
 			setTimeout(() => {
 				this.dismissToast(id);
