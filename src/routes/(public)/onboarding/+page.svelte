@@ -43,9 +43,9 @@
 		{
 			stepLabel: 'Self-Study Hub',
 			routeKey: '/self-study',
-			title: 'Notes to Decks & Quizzes',
-			desc: 'Turn lecture notes and PDFs into active-recall flashcards and timed mock exams in seconds.',
-			bullets: ['Active Recall Decks', 'Practice Quizzes', 'Timed CBT Exams', '1-Tap Dashboard Launch'],
+			title: 'Turn Notes into Study Prep',
+			desc: 'Upload your lecture slides or PDFs to generate flashcards, practice quizzes, and timed mock exams.',
+			bullets: ['Flashcard Decks', 'Practice Quizzes', 'Timed CBT Exams', 'AI Tutor & Videos'],
 			image: '/onboarding_1.jpg',
 			accent: '#16A34A',
 			btnText: 'Explore Courses'
@@ -53,40 +53,40 @@
 		{
 			stepLabel: 'Courses & Spaces',
 			routeKey: '/courses',
-			title: 'Course Tracks & Spaces',
-			desc: 'Structured syllabus roadmaps with interactive drills, flashcards, and cohort study spaces.',
-			bullets: ['Tracked Modules', 'Course Spaces', 'Interactive Drills', 'Verified Certificates'],
+			title: 'Courses & Study Spaces',
+			desc: 'Follow lessons module by module, listen with audio narration, and revise with your class.',
+			bullets: ['Step-by-Step Modules', 'Audio Narration', 'Class Study Spaces', 'Course Certificates'],
 			image: '/onboarding_2.jpg',
 			accent: '#2563EB',
-			btnText: 'Discover Nu Chat'
+			btnText: 'Explore Nu Chat'
 		},
 		{
-			stepLabel: 'Nu Chat & AI',
+			stepLabel: 'Nu Chat',
 			routeKey: '/nu-chat',
-			title: 'Peer Chat & Nu Owl AI',
-			desc: 'Study in course channels and get 24/7 instant homework explanations from Nu Owl AI.',
-			bullets: ['Classmate Channels', '24/7 AI Homework Tutor', 'Encrypted Messaging', 'Notes & Code Sharing'],
+			title: 'Study Chat & Nu Owl',
+			desc: 'Message coursemates in group channels or ask Nu Owl when you get stuck on a tough question.',
+			bullets: ['Course Group Chats', 'Direct Messages', 'Ask Nu Owl Anytime', 'Polls & File Sharing'],
 			image: '/onboarding_3.jpg',
 			accent: '#4F46E5',
-			btnText: 'Meet Study Duos'
+			btnText: 'See Study Duos'
 		},
 		{
 			stepLabel: 'Study Duos',
 			routeKey: '/self-study',
-			title: 'Accountability & Duo Streaks',
-			desc: 'Pair up with coursemates, track dual daily study minutes, and challenge each other in head-to-head CBT duels.',
-			bullets: ['Duo Study Streaks', 'Dual Daily Goal Meters', 'Peer CBT & Quiz Duels', 'Shared Study Packs'],
+			title: 'Study With a Partner',
+			desc: 'Pair up with a friend, keep your daily study streak alive together, and challenge each other to quizzes.',
+			bullets: ['Shared Daily Streaks', 'Daily Study Progress', 'Quiz Duels', 'Share Study Packs'],
 			image: null,
 			visualType: 'duo',
 			accent: '#D97706',
-			btnText: "See What's New"
+			btnText: 'See More Tools'
 		},
 		{
-			stepLabel: "What's New",
+			stepLabel: 'More in Nu Age',
 			routeKey: '/dashboard',
-			title: "What's New in Nu Age",
-			desc: 'Fresh tools to help you stay consistent, study with friends, and learn at your own pace.',
-			bullets: ['Duo Streaks & Duels', 'Course Spaces & Vaults', 'Custom Themes & Fonts', 'Coins & Leaderboards'],
+			title: 'More Ways to Stay Consistent',
+			desc: 'Customize how Nu Age looks, earn Nu-Coins as you study, and see how you rank on campus.',
+			bullets: ['Study Streaks & Duels', 'Course Study Spaces', 'Themes & Fonts', 'Nu-Coins & Rankings'],
 			image: null,
 			visualType: 'whatsnew',
 			accent: '#0D9488',
@@ -312,22 +312,22 @@
 												<div class="flex items-center justify-between">
 													<div class="flex items-center gap-1.5">
 														<Zap size={14} class="text-teal-500" />
-														<span class="text-[13px] font-extrabold">Nu Age 2.0 Highlights</span>
+														<span class="text-[13px] font-extrabold">Built for Daily Study</span>
 													</div>
-													<span class="rounded-md bg-teal-500/15 px-2 py-0.5 text-[8.5px] font-extrabold text-teal-500">Latest</span>
+													<span class="rounded-md bg-teal-500/15 px-2 py-0.5 text-[8.5px] font-extrabold text-teal-500">Nu Age</span>
 												</div>
 												<p class="mt-0.5 text-[9px] text-[var(--nu-muted)]">
-													Everything you need for study routines and exam preparation.
+													Small habits that add up before exam week.
 												</p>
 											</div>
 											<div class="grid grid-cols-2 gap-1.5">
 												{#each [
-													{ icon: Flame, title: 'Duo Streaks', desc: 'Study habits with a partner', cls: 'bg-amber-500/15 text-amber-500' },
-													{ icon: BookOpen, title: 'Course Spaces', desc: 'Lecture notes & live classes', cls: 'bg-blue-500/15 text-blue-500' },
-													{ icon: Palette, title: 'Themes & Fonts', desc: 'Custom colors & clean text', cls: 'bg-purple-500/15 text-purple-500' },
-													{ icon: Trophy, title: 'Leaderboards', desc: 'Weekly rank among peers', cls: 'bg-orange-500/15 text-orange-500' },
-													{ icon: Coins, title: 'Nu-Coins', desc: 'Earn rewards from quizzes', cls: 'bg-amber-500/15 text-amber-400' },
-													{ icon: Zap, title: 'In-Chat AI', desc: 'Nu Owl answers in channels', cls: 'bg-emerald-500/15 text-emerald-500' }
+													{ icon: Flame, title: 'Duo Streaks', desc: 'Keep each other consistent', cls: 'bg-amber-500/15 text-amber-500' },
+													{ icon: BookOpen, title: 'Course Spaces', desc: 'Notes, drills & live classes', cls: 'bg-blue-500/15 text-blue-500' },
+													{ icon: Palette, title: 'Themes & Fonts', desc: 'Pick your reading style', cls: 'bg-purple-500/15 text-purple-500' },
+													{ icon: Trophy, title: 'Leaderboards', desc: 'Weekly campus rankings', cls: 'bg-orange-500/15 text-orange-500' },
+													{ icon: Coins, title: 'Nu-Coins', desc: 'Earn coins as you learn', cls: 'bg-amber-500/15 text-amber-400' },
+													{ icon: Zap, title: 'Nu Owl in Chat', desc: 'Quick help in any channel', cls: 'bg-emerald-500/15 text-emerald-500' }
 												] as feat}
 													{@const FIcon = feat.icon}
 													<div class="flex items-center gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-1.5">
