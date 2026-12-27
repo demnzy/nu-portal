@@ -13,6 +13,7 @@
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { generationTracker } from '$lib/services/generation-tracker.svelte';
 	import { parseOAuthCallbackUrl } from '$lib/services/oauth-callback';
+	import { chatUi } from '$lib/services/chat-ui.svelte';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -77,6 +78,7 @@
 
 	function handleTouchEnd(e: TouchEvent) {
 		if (e.changedTouches.length !== 1) return;
+		if (chatUi.inMobileRoom) return;
 		const dx = e.changedTouches[0].clientX - touchStartX;
 		const dy = e.changedTouches[0].clientY - touchStartY;
 		if (Math.abs(dx) < 88 || Math.abs(dx) < Math.abs(dy) * 1.8) return;

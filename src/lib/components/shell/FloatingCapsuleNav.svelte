@@ -5,6 +5,7 @@
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { themeManager } from '$lib/theme/theme.svelte';
+	import { chatUi } from '$lib/services/chat-ui.svelte';
 
 	interface NavSpec {
 		id: string;
@@ -94,7 +95,9 @@
 	<nav
 		aria-label="Primary Bottom Navigation"
 		data-testid="floating-capsule-nav"
-		class="pointer-events-none fixed right-0 bottom-0 left-0 z-40 flex justify-center px-2 pb-2.5 md:px-3.5 md:pb-3"
+		class="pointer-events-none fixed right-0 bottom-0 left-0 z-40 justify-center px-2 pb-2.5 md:px-3.5 md:pb-3 {chatUi.inMobileRoom
+			? 'hidden md:flex'
+			: 'flex'}"
 	>
 		<div
 			class="pointer-events-auto flex h-[58px] w-full items-center justify-between rounded-[29px] border px-2.5 py-1 transition-colors duration-200 md:h-[60px] md:rounded-[30px] md:px-4.5"

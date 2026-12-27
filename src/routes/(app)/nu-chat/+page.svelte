@@ -45,6 +45,7 @@
 	import { nuRequest } from '$lib/api/client';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { chatUi } from '$lib/services/chat-ui.svelte';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 
@@ -316,6 +317,7 @@
 	let lightboxUrl = $state<string | null>(null);
 	let headerMenuOpen = $state(false);
 	let activeMsgMenuId = $state<string | null>(null);
+	let selectedMsgId = $state<string | null>(null);
 	let msgScrollEl = $state<HTMLDivElement | null>(null);
 	let fileInputEl = $state<HTMLInputElement | null>(null);
 
@@ -1043,12 +1045,17 @@
 		void ensureUsersLoaded();
 	}
 
+	$effect(() => {
+		chatUi.inMobileRoom = Boolean(activeChannelId);
+	});
+
 	onMount(() => {
 		void loadChannels();
 		connectWs();
 	});
 
 	onDestroy(() => {
+		chatUi.inMobileRoom = false;
 		if (ws) {
 			ws.close();
 			ws = null;
@@ -1060,13 +1067,17 @@
 	<title>Nu Chat — Nu Age</title>
 </svelte:head>
 
-<div class="mx-auto flex h-[calc(100dvh-82px)] w-full max-w-6xl overflow-hidden md:p-4">
-	<div class="flex h-full w-full overflow-hidden border-[var(--nu-outline)] bg-[var(--nu-card)] md:rounded-2xl md:border md:shadow-sm">
+<div
+	class="{activeChannelId
+		? 'fixed inset-0 z-30 flex h-dvh w-full flex-col overflow-hidden bg-[var(--nu-surface)] md:static md:z-auto md:mx-auto md:h-[calc(100dvh-82px)] md:max-w-6xl md:flex-row md:bg-transparent md:p-4'
+		: 'mx-auto flex h-[calc(100dvh-76px)] w-full max-w-6xl overflow-hidden md:h-[calc(100dvh-82px)] md:p-4'}"
+>
+	<div class="flex h-full w-full min-w-0 overflow-hidden bg-[var(--nu-card)] md:rounded-2xl md:border md:border-[var(--nu-outline)] md:shadow-sm">
 		<!-- ═══════════════ LEFT SIDEBAR: CHANNEL LIST ═══════════════ -->
 		<aside
-			class="flex h-full w-full flex-col border-r border-[var(--nu-outline)] md:w-80 lg:w-[340px] {activeChannelId
+			class="{activeChannelId
 				? 'hidden md:flex'
-				: 'flex'}"
+				: 'flex'} h-full w-full min-w-0 flex-col md:w-80 md:border-r md:border-[var(--nu-outline)] lg:w-[340px]"
 		>
 			<div class="space-y-2.5 border-b border-[var(--nu-outline)] p-3.5">
 				<div class="flex items-center justify-between">
@@ -1092,7 +1103,7 @@
 						type="text"
 						bind:value={searchQuery}
 						placeholder="Search conversations…"
-						class="nu-input h-9 w-full rounded-xl pl-8.5 pr-3 text-[12.5px]"
+						class="nu-input h-9.5 w-full min-w-0 rounded-xl pl-8.5 pr-3 text-[16px] md:h-9 md:text-[12.5px]"
 					/>
 				</div>
 
@@ -1183,7 +1194,7 @@
 		</aside>
 
 		<!-- ═══════════════ RIGHT PANEL: ACTIVE CHAT ROOM ═══════════════ -->
-		<section class="flex h-full flex-1 flex-col bg-[var(--nu-surface)] {activeChannelId ? 'flex' : 'hidden md:flex'}">
+		<section class="{activeChannelId ? 'flex' : 'hidden md:flex'} h-full w-full min-w-0 flex-1 flex-col bg-[var(--nu-surface)]">
 			{#if !activeChannel}
 				<div class="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
 					<div class="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nu-primary)]/10 text-[var(--nu-primary)]">
@@ -1204,16 +1215,20 @@
 				{@const isDm = isDirectChannel(activeChannel)}
 
 				<!-- Room Header -->
-				<header class="border-b border-[var(--nu-outline)] bg-[var(--nu-card)]">
-					<div class="flex h-[58px] items-center justify-between gap-2 px-3">
-						<div class="flex min-w-0 flex-1 items-center gap-2.5">
+				<header class="shrink-0 border-b border-[var(--nu-outline)] bg-[var(--nu-card)] pt-[env(safe-area-inset-top)] md:pt-0">
+					<div class="mx-auto flex h-[56px] w-full max-w-3xl items-center justify-between gap-2 px-2.5 sm:px-4 md:h-[58px] md:max-w-none md:px-3">
+						<div class="flex min-w-0 flex-1 items-center gap-2">
 							<button
 								type="button"
-								onclick={() => (activeChannelId = null)}
+								onclick={() => {
+									activeChannelId = null;
+									selectedMsgId = null;
+									activeMsgMenuId = null;
+								}}
 								aria-label="Back to chats"
-								class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--nu-surface-variant)] md:hidden"
+								class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl hover:bg-[var(--nu-surface-variant)] md:hidden"
 							>
-								<ArrowLeft size={17} />
+								<ArrowLeft size={18} />
 							</button>
 
 							{#if isDm && activeChannel.other_user_id}
@@ -1308,12 +1323,12 @@
 
 					{#if roomSearchOpen}
 						<div class="flex items-center gap-2 border-t border-[var(--nu-outline)] px-3 py-2">
-							<Search size={14} class="text-[var(--nu-muted)]" />
+							<Search size={14} class="shrink-0 text-[var(--nu-muted)]" />
 							<input
 								type="text"
 								bind:value={roomSearchQuery}
 								placeholder="Search messages in this room…"
-								class="flex-1 bg-transparent text-[12.5px] outline-none"
+								class="min-w-0 flex-1 bg-transparent text-[16px] outline-none md:text-[12.5px]"
 							/>
 							{#if roomSearchQuery}
 								<span class="text-[11px] font-bold text-[var(--nu-muted)]">{visibleMessages.length} found</span>
@@ -1338,7 +1353,17 @@
 				</header>
 
 				<!-- Message History -->
-				<div bind:this={msgScrollEl} class="flex-1 overflow-y-auto bg-[var(--nu-surface-variant)]/40 px-3 py-3 sm:px-5">
+				<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+				<div
+					bind:this={msgScrollEl}
+					onclick={() => {
+						selectedMsgId = null;
+						activeMsgMenuId = null;
+						headerMenuOpen = false;
+					}}
+					class="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--nu-surface-variant)]/40 px-3 py-3 sm:px-5"
+				>
+					<div class="mx-auto flex w-full max-w-3xl flex-col">
 					{#if loadingMessages}
 						<div class="flex justify-center py-10">
 							<div class="h-6 w-6 animate-spin rounded-full border-2 border-[var(--nu-primary)] border-t-transparent"></div>
@@ -1398,11 +1423,14 @@
 										</div>
 									{/if}
 
-									<div class="relative max-w-[82%] sm:max-w-[68%]">
-										<!-- Floating Hover Action Pill (zero vertical dead space) -->
+									<div class="relative min-w-0 max-w-[84%] sm:max-w-[70%]">
+										<!-- Floating Hover / Tap Action Pill -->
 										{#if !isDeleted && msg.id && !String(msg.id).startsWith('client_')}
 											<div
-												class="pointer-events-none absolute -top-3.5 z-10 flex items-center gap-0.5 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-1.5 py-0.5 opacity-0 shadow-md transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 {isMe ? 'right-1' : 'left-1'}"
+												onclick={(e) => e.stopPropagation()}
+												class="absolute -top-3.5 z-10 flex items-center gap-0.5 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-card)] px-1.5 py-0.5 shadow-md transition-opacity {selectedMsgId === String(msg.id)
+													? 'pointer-events-auto opacity-100'
+													: 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'} {isMe ? 'right-1' : 'left-1'}"
 											>
 												<button
 													type="button"
@@ -1444,7 +1472,14 @@
 											</div>
 										{/if}
 
+										<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 										<div
+											onclick={(e) => {
+												e.stopPropagation();
+												if (!isDeleted && msg.id && !String(msg.id).startsWith('client_')) {
+													selectedMsgId = selectedMsgId === String(msg.id) ? null : String(msg.id);
+												}
+											}}
 											class="rounded-2xl px-3 py-1.5 text-[13.5px] shadow-2xs {isMe
 												? 'rounded-br-sm bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 												: 'rounded-bl-sm border border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-on-surface)]'}"
@@ -1513,7 +1548,7 @@
 													</button>
 												{/if}
 												{#if msg.content && !(mediaUrl && (msg.content.toLowerCase() === 'shared an image' || msg.content === mediaUrl))}
-													<div class="nu-prose prose-sm break-words leading-snug [&_p]:my-0 {isMe ? '[&_a]:text-white [&_code]:bg-black/20 [&_code]:text-white' : ''}">
+													<div class="nu-prose prose-sm min-w-0 overflow-x-auto break-words leading-snug [&_p]:my-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto {isMe ? '[&_a]:text-white [&_code]:bg-black/20 [&_code]:text-white' : ''}">
 														{@html renderMarkdown(String(msg.content))}
 													</div>
 												{/if}
@@ -1573,10 +1608,12 @@
 							{/if}
 						{/each}
 					{/if}
+					</div>
 				</div>
 
 				<!-- Composer Footer with Slash Commands, @Mentions & Reply Bar -->
-				<div class="relative border-t border-[var(--nu-outline)] bg-[var(--nu-card)] p-2.5">
+				<div class="relative shrink-0 border-t border-[var(--nu-outline)] bg-[var(--nu-card)] px-2.5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:p-2.5">
+					<div class="mx-auto w-full max-w-3xl">
 					<!-- Slash Command Autocomplete Tray -->
 					{#if slashSuggestions.length > 0}
 						<div class="absolute right-3 bottom-full left-3 z-20 mb-1.5 max-h-64 overflow-y-auto rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-1.5 shadow-xl">
@@ -1672,9 +1709,9 @@
 									void handleSend();
 								}
 							}}
-							placeholder={uploadingMedia ? 'Uploading image…' : 'Message, @mention, or type / for commands…'}
+							placeholder={uploadingMedia ? 'Uploading image…' : 'Message, @mention, or /commands…'}
 							disabled={uploadingMedia}
-							class="nu-input h-10 flex-1 rounded-full px-4 text-[13px]"
+							class="nu-input h-10 min-w-0 flex-1 rounded-full px-4 text-[16px] md:text-[13px]"
 						/>
 
 						<button
@@ -1724,6 +1761,7 @@
 							</button>
 						</div>
 					{/if}
+					</div>
 				</div>
 			{/if}
 		</section>
@@ -1766,7 +1804,7 @@
 						type="text"
 						bind:value={newGroupName}
 						placeholder="Group name (e.g. CSC 301 Study Group)"
-						class="nu-input h-10 w-full px-3 text-[13px]"
+						class="nu-input h-10 w-full px-3 text-[16px] md:text-[13px]"
 					/>
 				{/if}
 
@@ -1776,7 +1814,7 @@
 						type="text"
 						bind:value={userSearch}
 						placeholder="Search students or tutors…"
-						class="nu-input h-9.5 w-full pl-8.5 pr-3 text-[12.5px]"
+						class="nu-input h-9.5 w-full pl-8.5 pr-3 text-[16px] md:text-[12.5px]"
 					/>
 				</div>
 			</div>
@@ -1847,7 +1885,7 @@
 				<h3 class="nu-heading text-[16px] font-extrabold">Create In-Chat Poll</h3>
 				<button type="button" onclick={() => (pollModalOpen = false)} class="text-[var(--nu-muted)]"><X size={18} /></button>
 			</div>
-			<input type="text" bind:value={pollQuestion} placeholder="Ask a question…" class="nu-input h-10 w-full px-3 text-[13px]" />
+			<input type="text" bind:value={pollQuestion} placeholder="Ask a question…" class="nu-input h-10 w-full px-3 text-[16px] md:text-[13px]" />
 			<div class="space-y-2">
 				{#each pollOptions as _, idx}
 					<div class="flex items-center gap-2">
@@ -1855,7 +1893,7 @@
 							type="text"
 							bind:value={pollOptions[idx]}
 							placeholder="Option {idx + 1}"
-							class="nu-input h-9 flex-1 px-3 text-[12.5px]"
+							class="nu-input h-9 min-w-0 flex-1 px-3 text-[16px] md:text-[12.5px]"
 						/>
 						{#if pollOptions.length > 2}
 							<button type="button" onclick={() => (pollOptions = pollOptions.filter((__, i) => i !== idx))} class="text-red-500">
@@ -1900,7 +1938,7 @@
 
 			{#if addMembersMode}
 				<div class="p-3">
-					<input type="text" bind:value={addMemberSearch} placeholder="Search users to add…" class="nu-input h-9 w-full px-3 text-[12.5px]" />
+					<input type="text" bind:value={addMemberSearch} placeholder="Search users to add…" class="nu-input h-9.5 w-full px-3 text-[16px] md:h-9 md:text-[12.5px]" />
 				</div>
 				<div class="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
 					{#each filteredAddableUsers as u (u.id ?? u.user_id)}
