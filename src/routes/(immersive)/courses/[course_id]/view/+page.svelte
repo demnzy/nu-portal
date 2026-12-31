@@ -41,13 +41,18 @@
 		Lightbulb,
 		Loader2,
 		Trophy,
-		XCircle
+		XCircle,
+		Linkedin,
+		ShieldCheck,
+		Copy
 	} from '@lucide/svelte';
 	import 'katex/dist/katex.min.css';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { nuruStore } from '$lib/services/nuru.svelte';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
+	import { buildLinkedInAddCertUrl, buildVerifyUrl } from '$lib/utils/certificates';
+	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import {
 		get_course_curriculum,
 		mark_complete,
@@ -614,6 +619,28 @@
 		}
 	}
 
+	let certCredentialId = $state<string | null>(null);
+	let certVerifyUrl = $state<string | null>(null);
+	let linkedinLoading = $state(false);
+
+	async function ensureCertificateMinted(): Promise<{ url: string | null; credId: string | null; verifyUrl: string | null }> {
+		if (certUrl && certCredentialId) {
+			return { url: certUrl, credId: certCredentialId, verifyUrl: certVerifyUrl || buildVerifyUrl(certCredentialId) };
+		}
+		const res = await generate_course_certificate(undefined, courseId);
+		if (res.ok && res.data) {
+			const url = res.data.certificate_url || res.data.certificate_download_url || res.data.url || null;
+			const credId = res.data.credential_id ? String(res.data.credential_id) : null;
+			const vUrl = res.data.verify_url || (credId ? buildVerifyUrl(credId) : null);
+			if (url) certUrl = url;
+			if (credId) certCredentialId = credId;
+			if (vUrl) certVerifyUrl = vUrl;
+			return { url, credId, verifyUrl: vUrl };
+		}
+		notificationStore.showToast(res.data?.detail || 'Complete all lessons to unlock your certificate.', 'error');
+		return { url: null, credId: null, verifyUrl: null };
+	}
+
 	async function handleCertificate() {
 		if (certUrl) {
 			window.open(certUrl, '_blank', 'noopener');
@@ -622,19 +649,34 @@
 		if (certLoading) return;
 		certLoading = true;
 		try {
-			const res = await generate_course_certificate(undefined, courseId);
-			if (res.ok) {
-				const url = res.data?.certificate_url || res.data?.certificate_download_url || res.data?.url;
-				if (url) {
-					certUrl = url;
-					window.open(url, '_blank', 'noopener');
-				}
-				notificationStore.showToast('Certificate ready!', 'success');
-			} else {
-				notificationStore.showToast(res.data?.detail || 'Complete all lessons to unlock your certificate.', 'error');
+			const minted = await ensureCertificateMinted();
+			if (minted.url) {
+				window.open(minted.url, '_blank', 'noopener');
+				notificationStore.showToast('Verified Certificate ready!', 'success');
 			}
 		} finally {
 			certLoading = false;
+		}
+	}
+
+	async function handleAddToLinkedIn() {
+		if (linkedinLoading) return;
+		linkedinLoading = true;
+		try {
+			const minted = await ensureCertificateMinted();
+			if (!minted.credId) return;
+			const now = new Date();
+			const url = buildLinkedInAddCertUrl({
+				name: courseData?.course_title || courseData?.name || courseData?.title || 'Nu Age Course',
+				orgName: courseData?.organisation_name || courseData?.org_name || 'Nu Age',
+				issueYear: now.getFullYear(),
+				issueMonth: now.getMonth() + 1,
+				credentialId: minted.credId,
+				verifyUrl: minted.verifyUrl || buildVerifyUrl(minted.credId)
+			});
+			window.open(url, '_blank', 'noopener');
+		} finally {
+			linkedinLoading = false;
 		}
 	}
 
@@ -1850,13 +1892,25 @@
 											<div class="text-[12px] text-white/85">Claim your verified certificate, rate this course, and view stats.</div>
 										</div>
 									</div>
-									<button
-										type="button"
-										onclick={() => (completionModalOpen = true)}
-										class="nu-tactile rounded-xl bg-white px-4 py-2 text-[12.5px] font-extrabold text-orange-700 shadow-sm"
-									>
-										View Celebration & Certificate
-									</button>
+									<div class="flex flex-wrap items-center gap-2">
+										{#if courseData?.auto_certificate !== false}
+											<button
+												type="button"
+												disabled={linkedinLoading}
+												onclick={handleAddToLinkedIn}
+												class="nu-tactile inline-flex items-center gap-1.5 rounded-xl bg-[#0A66C2] px-3.5 py-2 text-[12px] font-extrabold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
+											>
+												<Linkedin size={14} /> {linkedinLoading ? 'Preparing...' : 'Add to LinkedIn'}
+											</button>
+										{/if}
+										<button
+											type="button"
+											onclick={() => (completionModalOpen = true)}
+											class="nu-tactile rounded-xl bg-white px-4 py-2 text-[12.5px] font-extrabold text-orange-700 shadow-sm"
+										>
+											View Celebration &amp; Certificate
+										</button>
+									</div>
 								</div>
 							{/if}
 						{/if}
@@ -2378,16 +2432,49 @@
 			<!-- Body: Certificate + Course Rating (compact so all fits cleanly without cramped scroll) -->
 			<div class="flex-1 space-y-3 overflow-y-auto px-5 py-3.5">
 				{#if courseData?.auto_certificate !== false}
-					<div class="nu-card space-y-2 p-3.5 text-center">
+					<div class="nu-card space-y-2.5 p-3.5 text-center">
 						<div class="text-[13px] font-extrabold">Verified Certificate Ready</div>
-						<button
-							type="button"
-							disabled={certLoading}
-							onclick={handleCertificate}
-							class="nu-btn-primary nu-tactile h-9.5 w-full text-[12.5px]"
-						>
-							<Award size={14} /> {certLoading ? 'Generating Certificate...' : 'Download Certificate'}
-						</button>
+						{#if certCredentialId}
+							<div class="flex items-center justify-center gap-2 text-[11px] font-bold text-[var(--nu-muted)]">
+								<ShieldCheck size={13} class="text-emerald-500" />
+								<span class="font-mono text-[var(--nu-on-surface)]">{certCredentialId}</span>
+								<button
+									type="button"
+									onclick={() => certVerifyUrl && safeSetClipboard(certVerifyUrl, 'Verification link copied!')}
+									class="inline-flex items-center gap-1 text-[var(--nu-primary)] hover:underline"
+								>
+									<Copy size={11} /> Copy Verify Link
+								</button>
+							</div>
+						{/if}
+						<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+							<button
+								type="button"
+								disabled={certLoading}
+								onclick={handleCertificate}
+								class="nu-btn-primary nu-tactile h-9.5 w-full text-[12px]"
+							>
+								<Award size={14} /> {certLoading ? 'Generating...' : 'Download PDF'}
+							</button>
+							<button
+								type="button"
+								disabled={linkedinLoading}
+								onclick={handleAddToLinkedIn}
+								class="nu-tactile inline-flex h-9.5 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0A66C2] px-3 text-[12px] font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
+							>
+								<Linkedin size={14} /> {linkedinLoading ? 'Preparing...' : 'Add to LinkedIn'}
+							</button>
+						</div>
+						{#if certCredentialId}
+							<a
+								href="/verify/{certCredentialId}"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:underline"
+							>
+								Open Public Verification Page <ExternalLink size={11} />
+							</a>
+						{/if}
 					</div>
 				{/if}
 
