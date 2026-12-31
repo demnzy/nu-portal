@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { X, Delete, GripHorizontal } from '@lucide/svelte';
 
-	let { open = false, onClose }: { open: boolean; onClose?: () => void } = $props();
+	let {
+		open = false,
+		mode = 'scientific',
+		onClose
+	}: {
+		open: boolean;
+		mode?: 'basic' | 'scientific';
+		onClose?: () => void;
+	} = $props();
 
 	let expr = $state('');
 	let result = $state('0');
@@ -81,7 +89,7 @@
 		}
 	}
 
-	const keys = [
+	const scientificKeys = [
 		['sin(', 'cos(', 'tan(', '√('],
 		['(', ')', '^', '÷'],
 		['7', '8', '9', '×'],
@@ -89,6 +97,15 @@
 		['1', '2', '3', '+'],
 		['0', '.', 'π', '=']
 	];
+
+	const basicKeys = [
+		['7', '8', '9', '÷'],
+		['4', '5', '6', '×'],
+		['1', '2', '3', '-'],
+		['0', '.', '=', '+']
+	];
+
+	let activeKeys = $derived(mode === 'basic' ? basicKeys : scientificKeys);
 </script>
 
 {#if open}
@@ -110,7 +127,7 @@
 			>
 				<div class="flex items-center gap-1.5 text-[12px] font-extrabold">
 					<GripHorizontal size={14} class="text-[var(--nu-muted)]" />
-					<span>Scientific Calculator</span>
+					<span>{mode === 'basic' ? 'Basic Calculator' : 'Scientific Calculator'}</span>
 				</div>
 				<button
 					type="button"
@@ -148,7 +165,7 @@
 			</div>
 
 			<div class="grid grid-cols-4 gap-1.5">
-				{#each keys.flat() as k}
+				{#each activeKeys.flat() as k}
 					<button
 						type="button"
 						onclick={() => (k === '=' ? evaluate() : append(k))}
