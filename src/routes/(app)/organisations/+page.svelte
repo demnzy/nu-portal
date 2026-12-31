@@ -539,11 +539,9 @@
 	async function openPlansModal() {
 		plansModalOpen = true;
 		plansModalTab = 'plans';
-		if (orgPlans.length === 0) {
-			const res = await get_org_plans();
-			if (res.ok) {
-				orgPlans = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.plans) ? res.data.plans : [];
-			}
+		const res = await get_org_plans();
+		if (res.ok) {
+			orgPlans = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.plans) ? res.data.plans : [];
 		}
 	}
 
