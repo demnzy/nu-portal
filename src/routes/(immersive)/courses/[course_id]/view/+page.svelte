@@ -767,23 +767,25 @@
 		</div>
 	</header>
 
-	<!-- Mobile compact tab strip -->
-	<div class="flex border-b border-[var(--nu-outline)] bg-[var(--nu-card)] px-2 py-1 sm:hidden">
-		{#each [
-			{ id: 'learn', label: 'Learn' },
-			{ id: 'practice', label: 'Practice' },
-			{ id: 'discuss', label: 'Discuss' }
-		] as t}
-			<button
-				type="button"
-				onclick={() => (activeTab = t.id as any)}
-				class="flex-1 rounded-lg py-1 text-[11.5px] font-bold {activeTab === t.id
-					? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
-					: 'text-[var(--nu-muted)]'}"
-			>
-				{t.label}
-			</button>
-		{/each}
+	<!-- Mobile segmented 3-pill tab strip -->
+	<div class="border-b border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2 sm:hidden">
+		<div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)] p-1">
+			{#each [
+				{ id: 'learn', label: 'Learn' },
+				{ id: 'practice', label: 'Practice' },
+				{ id: 'discuss', label: 'Discuss' }
+			] as t}
+				<button
+					type="button"
+					onclick={() => (activeTab = t.id as any)}
+					class="nu-tactile rounded-lg py-1.5 text-[12px] font-bold transition-all {activeTab === t.id
+						? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)] shadow-xs'
+						: 'text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]'}"
+				>
+					{t.label}
+				</button>
+			{/each}
+		</div>
 	</div>
 
 	<!-- Main Workspace Split: Left Sidebar + Center Stage + Right AI Sidebar -->
@@ -1030,7 +1032,7 @@
 								{@const mdRaw = String(
 									lessonContentObj.accompanying_text || lessonContentObj.text || ''
 								)}
-								<article class="nu-card nu-prose p-4 sm:p-5">
+								<article class="nu-card nu-prose p-3.5 sm:p-5">
 									{@html renderMarkdown(mdRaw)}
 								</article>
 							{/if}

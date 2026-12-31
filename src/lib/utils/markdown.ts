@@ -152,7 +152,33 @@ renderer.image = function ({ href, title, text }: Tokens.Image): string {
 	const safeHref = escapeHtml(href || '');
 	const safeAlt = escapeHtml(text || '');
 	const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-	return `<img src="${safeHref}" alt="${safeAlt}"${titleAttr} loading="lazy" referrerpolicy="no-referrer" />`;
+	return (
+		`<figure class="nu-md-figure">` +
+		`<img src="${safeHref}" alt="${safeAlt}"${titleAttr} loading="lazy" referrerpolicy="no-referrer" data-nu-zoomable="true" />` +
+		`<span class="nu-md-zoom-hint" aria-hidden="true">Tap to zoom</span>` +
+		`</figure>`
+	);
+};
+
+renderer.table = function (token: Tokens.Table): string {
+	let header = '';
+	let cell = '';
+	for (let j = 0; j < token.header.length; j++) {
+		cell += this.tablecell(token.header[j]);
+	}
+	header += this.tablerow({ text: cell });
+
+	let body = '';
+	for (let j = 0; j < token.rows.length; j++) {
+		const row = token.rows[j];
+		cell = '';
+		for (let k = 0; k < row.length; k++) {
+			cell += this.tablecell(row[k]);
+		}
+		body += this.tablerow({ text: cell });
+	}
+	if (body) body = `<tbody>${body}</tbody>`;
+	return `<div class="nu-table-wrap"><table><thead>${header}</thead>${body}</table></div>`;
 };
 
 renderer.blockquote = function (token: Tokens.Blockquote): string {
@@ -265,6 +291,8 @@ export function renderMarkdown(raw: string): string {
 		return DOMPurify.sanitize(html, {
 			ADD_TAGS: [
 				'button',
+				'figure',
+				'figcaption',
 				'math',
 				'semantics',
 				'mrow',
@@ -294,6 +322,7 @@ export function renderMarkdown(raw: string): string {
 				'aria-label',
 				'data-lang',
 				'data-nu-copy-code',
+				'data-nu-zoomable',
 				'loading',
 				'referrerpolicy',
 				'xmlns',

@@ -10,6 +10,7 @@
 	import OfflineAppUpsellModal from '$lib/components/modals/OfflineAppUpsellModal.svelte';
 	import NotificationsDrawer from '$lib/components/modals/NotificationsDrawer.svelte';
 	import ThemeSwitcherModal from '$lib/components/modals/ThemeSwitcherModal.svelte';
+	import ImageLightboxModal from '$lib/components/modals/ImageLightboxModal.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { generationTracker } from '$lib/services/generation-tracker.svelte';
@@ -29,6 +30,8 @@
 
 	let showShimmer = $state(false);
 	let shimmerTargetRoute = $state('/dashboard');
+	let lightboxSrc = $state<string | null>(null);
+	let lightboxAlt = $state('');
 	let touchStartX = 0;
 	let touchStartY = 0;
 
@@ -80,25 +83,34 @@
 		}
 	});
 
-	// Global copy-code handler for rendered markdown code blocks
+	// Global click handlers for rendered markdown code copy & zoomable images
 	$effect(() => {
 		if (typeof document === 'undefined') return;
 		const onClick = (e: MouseEvent) => {
 			const target = e.target as HTMLElement | null;
 			const btn = target?.closest<HTMLButtonElement>('button[data-nu-copy-code]');
-			if (!btn) return;
-			const block = btn.closest('.nu-code-block');
-			const codeEl = block?.querySelector('pre code');
-			const text = codeEl?.textContent ?? '';
-			if (!text || !navigator.clipboard) return;
-			void navigator.clipboard.writeText(text).then(() => {
-				btn.textContent = 'Copied';
-				btn.dataset.copied = 'true';
-				setTimeout(() => {
-					btn.textContent = 'Copy';
-					delete btn.dataset.copied;
-				}, 1800);
-			});
+			if (btn) {
+				const block = btn.closest('.nu-code-block');
+				const codeEl = block?.querySelector('pre code');
+				const text = codeEl?.textContent ?? '';
+				if (!text || !navigator.clipboard) return;
+				void navigator.clipboard.writeText(text).then(() => {
+					btn.textContent = 'Copied';
+					btn.dataset.copied = 'true';
+					setTimeout(() => {
+						btn.textContent = 'Copy';
+						delete btn.dataset.copied;
+					}, 1800);
+				});
+				return;
+			}
+
+			const img = target?.closest<HTMLImageElement>('.nu-prose img');
+			if (img && img.src) {
+				e.preventDefault();
+				lightboxSrc = img.src;
+				lightboxAlt = img.alt || '';
+			}
 		};
 		document.addEventListener('click', onClick);
 		return () => document.removeEventListener('click', onClick);
@@ -162,6 +174,14 @@
 	<OfflineAppUpsellModal />
 	<NotificationsDrawer />
 	<ThemeSwitcherModal />
+	<ImageLightboxModal
+		src={lightboxSrc}
+		alt={lightboxAlt}
+		onClose={() => {
+			lightboxSrc = null;
+			lightboxAlt = '';
+		}}
+	/>
 
 	{#if showShimmer}
 		<RouteShimmerSkeleton route={shimmerTargetRoute} />

@@ -471,13 +471,54 @@ html[data-theme='sepia'] {
 	--callout-accent: #dc2626;
 }
 
-.nu-prose img {
+.nu-prose .nu-md-figure {
+	position: relative;
 	display: block;
+	width: 100%;
+	margin: 0.9em 0;
+	overflow: hidden;
+	border-radius: 12px;
+	border: 1px solid var(--nu-outline);
+	background: var(--nu-surface-container);
+}
+.nu-prose .nu-md-figure img {
+	display: block;
+	width: 100%;
 	max-width: 100%;
+	max-height: 520px;
 	height: auto;
+	margin: 0;
+	border: none;
+	border-radius: 0;
+	object-fit: contain;
+	cursor: zoom-in;
+}
+.nu-prose .nu-md-zoom-hint {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	pointer-events: none;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.62);
+	color: #ffffff;
+	padding: 0.2rem 0.55rem;
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	backdrop-filter: blur(4px);
+}
+.nu-prose > img {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	max-height: 520px;
+	height: auto;
+	object-fit: contain;
 	border-radius: 12px;
 	margin: 0.85em 0;
 	border: 1px solid var(--nu-outline);
+	background: var(--nu-surface-container);
+	cursor: zoom-in;
 }
 .nu-prose a {
 	color: var(--nu-primary);
@@ -488,6 +529,48 @@ html[data-theme='sepia'] {
 	margin: 0.85em 0;
 	border: none;
 	border-top: 1px solid var(--nu-outline);
+}
+.nu-prose .nu-table-wrap {
+	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	margin: 0.85em 0;
+	border-radius: 10px;
+	border: 1px solid var(--nu-outline);
+	background: var(--nu-card);
+}
+.nu-prose .nu-table-wrap table {
+	width: 100%;
+	min-width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	font-size: 0.88em;
+}
+.nu-prose .nu-table-wrap th,
+.nu-prose .nu-table-wrap td {
+	border: none;
+	border-bottom: 1px solid var(--nu-outline);
+	border-right: 1px solid var(--nu-outline);
+	padding: 0.55em 0.75em;
+	text-align: left;
+	vertical-align: top;
+	word-break: normal;
+	overflow-wrap: break-word;
+}
+.nu-prose .nu-table-wrap th:last-child,
+.nu-prose .nu-table-wrap td:last-child {
+	border-right: none;
+}
+.nu-prose .nu-table-wrap tbody tr:last-child td {
+	border-bottom: none;
+}
+.nu-prose .nu-table-wrap th {
+	white-space: nowrap;
+	font-weight: 700;
+	background: color-mix(in srgb, var(--nu-on-surface) 5%, transparent);
+}
+.nu-prose .nu-table-wrap td {
+	min-width: 110px;
 }
 .nu-prose table {
 	width: 100%;
