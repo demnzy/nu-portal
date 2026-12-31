@@ -425,6 +425,17 @@
 			if (first?.id) {
 				await loadOrgCollections(String(first.id));
 			}
+
+			// Land newly signed-up Admins directly in the Create Organisation sequence
+			if (typeof window !== 'undefined') {
+				const sp = new URLSearchParams(window.location.search);
+				if (sp.get('create') === '1' && !ownedOrg?.id) {
+					showCreateForm = true;
+					sp.delete('create');
+					const qs = sp.toString();
+					window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
+				}
+			}
 		} finally {
 			loading = false;
 		}

@@ -147,6 +147,9 @@
 				if (selectedPersona !== 'admin' && cleanOrgId && res.data?.id) {
 					void joinOrg(cleanOrgId, String(res.data.id));
 				}
+				if (selectedPersona === 'admin') {
+					setPostAuthRedirect('/organisations?create=1');
+				}
 				otpCode = '';
 				stage = 'otp';
 				startCooldown(60);
@@ -339,10 +342,23 @@
 						<div class="h-px flex-1 bg-[var(--nu-outline)]"></div>
 					</div>
 
-					<GoogleAuthButton
-						text="Sign up with Google"
-						persona={selectedPersona === 'student' ? 'student' : 'tutor'}
-					/>
+					<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+					<div
+						onclick={() => {
+							if (selectedPersona === 'admin') {
+								setPostAuthRedirect('/organisations?create=1');
+							}
+						}}
+					>
+						<GoogleAuthButton
+							text="Sign up with Google"
+							persona={selectedPersona === 'student'
+								? 'student'
+								: selectedPersona === 'admin'
+									? 'admin'
+									: 'tutor'}
+						/>
+					</div>
 
 					<p class="mt-3 text-center text-[12px] text-[var(--nu-muted)]">
 						Already have an account?
