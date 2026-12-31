@@ -25,6 +25,7 @@
 	} from '$lib/api/generated/courses.generated';
 	import { get_organisation_members } from '$lib/api/generated/organisations.generated';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
+	import CertificateStudioPanel from '$lib/components/org/CertificateStudioPanel.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 
 	let courseId = $derived(String(page.params.course_id ?? ''));
@@ -446,6 +447,16 @@
 				</button>
 			</div>
 		</form>
+
+		<!-- Card 2B: Course Certificate Studio (when auto_certificate enabled) -->
+		{#if autoCertificate}
+			<CertificateStudioPanel
+				scope="course"
+				{courseId}
+				orgId={orgId || String(course.org_id || '')}
+				courseName={name || 'Course'}
+			/>
+		{/if}
 
 		<!-- Card 3: Danger Zone -->
 		<div class="nu-card space-y-3 border-red-500/35 p-5">

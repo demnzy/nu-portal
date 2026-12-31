@@ -57,6 +57,7 @@
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import OrgSpacesTab from '$lib/components/org/OrgSpacesTab.svelte';
 	import OrgCohortsTab from '$lib/components/org/OrgCohortsTab.svelte';
+	import CertificateStudioPanel from '$lib/components/org/CertificateStudioPanel.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { notificationStore } from '$lib/services/notifications.svelte';
@@ -1661,23 +1662,34 @@
 				onReload={() => loadOrgCollections(orgId)}
 			/>
 
-		<!-- TAB 6: WORKSPACE INFO -->
+		<!-- TAB 6: WORKSPACE INFO & CERTIFICATE STUDIO -->
 		{:else}
-			<div class="nu-card space-y-3 p-5">
-				<div class="flex items-center justify-between">
-					<h3 class="nu-heading text-[15px] font-extrabold">Organisation Profile</h3>
-					{#if isOrgAdmin}
-						<button type="button" onclick={openEditModal} class="nu-btn-outline h-8 px-3 text-[12px]">
-							<Pencil size={12} /> Edit Details
-						</button>
-					{/if}
+			<div class="space-y-4">
+				<div class="nu-card space-y-3 p-5">
+					<div class="flex items-center justify-between">
+						<h3 class="nu-heading text-[15px] font-extrabold">Organisation Profile</h3>
+						{#if isOrgAdmin}
+							<button type="button" onclick={openEditModal} class="nu-btn-outline h-8 px-3 text-[12px]">
+								<Pencil size={12} /> Edit Details
+							</button>
+						{/if}
+					</div>
+					<div class="grid gap-3 text-[12.5px] sm:grid-cols-2">
+						<div class="flex items-center gap-2"><Mail size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.email || '—'}</span></div>
+						<div class="flex items-center gap-2"><Phone size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.number || '—'}</span></div>
+						<div class="flex items-center gap-2"><Globe size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.website || '—'}</span></div>
+						<div class="flex items-center gap-2"><MapPin size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.address || '—'}</span></div>
+					</div>
 				</div>
-				<div class="grid gap-3 text-[12.5px] sm:grid-cols-2">
-					<div class="flex items-center gap-2"><Mail size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.email || '—'}</span></div>
-					<div class="flex items-center gap-2"><Phone size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.number || '—'}</span></div>
-					<div class="flex items-center gap-2"><Globe size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.website || '—'}</span></div>
-					<div class="flex items-center gap-2"><MapPin size={14} class="text-[var(--nu-muted)]" /> <span>{activeOrg.address || '—'}</span></div>
-				</div>
+
+				{#key orgId}
+					<CertificateStudioPanel
+						scope="org"
+						{orgId}
+						orgName={activeOrg.name || 'Organisation'}
+						readOnly={!isOrgAdmin}
+					/>
+				{/key}
 			</div>
 		{/if}
 	{/if}
