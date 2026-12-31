@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -51,7 +51,8 @@
 		get_ai_tutor_quota_api
 	} from '$lib/api/study';
 	import { get_subscription_status } from '$lib/api/generated/subscription.generated';
-	import { get_store_catalog, initialize_payment } from '$lib/api/generated/payments.generated';
+	import { get_store_catalog, initialize_payment, verify_payment } from '$lib/api/generated/payments.generated';
+	import { authSession } from '$lib/services/auth-session.svelte';
 	import {
 		get_active_partnership,
 		get_partner_recommendations,
@@ -311,6 +312,50 @@
 		}
 	}
 
+	let verifyPayModal = $state<{
+		reference: string;
+		itemName: string;
+		price: number;
+		authUrl: string;
+		statusMsg: string;
+	} | null>(null);
+	let verifyingPay = $state(false);
+	let payPollTimer: ReturnType<typeof setInterval> | null = null;
+
+	function stopPayPolling() {
+		if (payPollTimer) {
+			clearInterval(payPollTimer);
+			payPollTimer = null;
+		}
+	}
+
+	async function verifySelfStudyPayment(silent = false) {
+		if (!verifyPayModal || verifyingPay) return;
+		verifyingPay = true;
+		try {
+			const res = await verify_payment(undefined, verifyPayModal.reference);
+			const st = res.data?.status;
+			if (res.ok && st === 'success') {
+				const name = verifyPayModal.itemName;
+				stopPayPolling();
+				verifyPayModal = null;
+				studioModalOpen = false;
+				notificationStore.showToast(`Payment confirmed! "${name}" activated.`, 'success');
+				await Promise.all([loadVaultAndJournals(), authSession.fetchCurrentUser()]);
+			} else if (st === 'failed' || st === 'abandoned') {
+				stopPayPolling();
+				verifyPayModal = { ...verifyPayModal, statusMsg: `Transaction marked as ${st}. You may retry.` };
+			} else if (!silent) {
+				verifyPayModal = {
+					...verifyPayModal,
+					statusMsg: 'Payment is still processing. Complete checkout in the Paystack tab, then click Verify.'
+				};
+			}
+		} finally {
+			verifyingPay = false;
+		}
+	}
+
 	async function handleUpgradeCheckout(product: any) {
 		const pid = String(product.id || product.slug || product.name);
 		const isBooster = Boolean(product.is_booster || product._itemType === 'booster');
@@ -337,11 +382,32 @@
 						bonus_generations: product.bonus_generations ?? 0,
 						bonus_coins: product.bonus_coins ?? 0
 					};
-			const res = await initialize_payment(undefined, price, purpose, null, null, metadata);
+			const callbackUrl =
+				typeof window !== 'undefined' ? `${window.location.origin}/self-study` : null;
+			const res = await initialize_payment(undefined, price, purpose, null, callbackUrl, metadata);
 			const authUrl = res.data?.authorization_url || res.data?.checkout_url || res.data?.url;
-			if (res.ok && authUrl) {
-				window.open(authUrl, '_blank', 'noopener,noreferrer');
-				notificationStore.showToast('Paystack checkout opened in a new tab.', 'success');
+			const reference = res.data?.reference ? String(res.data.reference) : '';
+			if (res.ok && authUrl && reference) {
+				const popup = window.open(authUrl, '_blank', 'noopener,noreferrer');
+				verifyPayModal = {
+					reference,
+					itemName: product.name || product.title || 'Nu Age Upgrade',
+					price,
+					authUrl: String(authUrl),
+					statusMsg: popup
+						? 'Waiting for payment confirmation in your browser…'
+						: 'Popup blocked — tap "Open Paystack Checkout" below to complete payment.'
+				};
+				stopPayPolling();
+				let ticks = 0;
+				payPollTimer = setInterval(() => {
+					ticks += 1;
+					if (ticks > 30 || !verifyPayModal) {
+						stopPayPolling();
+						return;
+					}
+					void verifySelfStudyPayment(true);
+				}, 4000);
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Could not start checkout.', 'error');
 			}
@@ -736,12 +802,36 @@
 		}
 	}
 
+	async function verifySelfStudyCallbackRef(ref: string) {
+		const res = await verify_payment(undefined, ref);
+		if (res.ok && res.data?.status === 'success') {
+			notificationStore.showToast('Payment confirmed and quotas updated!', 'success');
+			await Promise.all([loadVaultAndJournals(), authSession.fetchCurrentUser()]);
+		}
+		if (typeof window !== 'undefined') {
+			const cleanUrl = new URL(window.location.href);
+			cleanUrl.searchParams.delete('reference');
+			cleanUrl.searchParams.delete('trxref');
+			window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search);
+		}
+	}
+
 	onMount(() => {
 		const tabParam = page.url.searchParams.get('tab') as HubTab | null;
 		if (tabParam && ['vault', 'journals', 'duo', 'marketplace'].includes(tabParam)) {
 			activeTab = tabParam;
 		}
 		void loadVaultAndJournals();
+
+		const callbackRef =
+			page.url.searchParams.get('reference') || page.url.searchParams.get('trxref');
+		if (callbackRef) {
+			void verifySelfStudyCallbackRef(callbackRef);
+		}
+	});
+
+	onDestroy(() => {
+		stopPayPolling();
 	});
 
 	$effect(() => {
@@ -1997,3 +2087,53 @@
 	initialTab={tutorInitialTab}
 	onClose={() => (tutorModalOpen = false)}
 />
+
+{#if verifyPayModal}
+	<div
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+		role="dialog"
+		aria-modal="true"
+	>
+		<div class="nu-card w-full max-w-md space-y-4 p-5 shadow-2xl">
+			<div class="space-y-1">
+				<h3 class="nu-heading text-[17px] font-extrabold">Complete Paystack Checkout</h3>
+				<p class="text-[12.5px] text-[var(--nu-muted)]">
+					{verifyPayModal.itemName} · ₦{verifyPayModal.price.toLocaleString()}
+				</p>
+			</div>
+
+			<p class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)] p-3 text-[12px] text-[var(--nu-on-surface)]">
+				{verifyPayModal.statusMsg}
+			</p>
+
+			<div class="flex flex-col gap-2">
+				<button
+					type="button"
+					disabled={verifyingPay}
+					onclick={() => verifySelfStudyPayment(false)}
+					class="nu-btn-primary nu-tactile h-10 w-full text-[13px]"
+				>
+					{verifyingPay ? 'Verifying…' : 'I Have Paid — Verify Now'}
+				</button>
+				<a
+					href={verifyPayModal.authUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="nu-btn-outline nu-tactile h-9 w-full text-[12.5px] no-underline"
+				>
+					Open Paystack Checkout
+				</a>
+				<button
+					type="button"
+					onclick={() => {
+						stopPayPolling();
+						verifyPayModal = null;
+					}}
+					class="nu-tactile h-8 w-full text-[12px] text-[var(--nu-muted)]"
+				>
+					Cancel
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}

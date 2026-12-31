@@ -44,6 +44,18 @@
 		data.preview?.modules?.[0]?.id ? { [String(data.preview.modules[0].id)]: true } : {}
 	);
 
+	// Keep state in sync on client-side navigation between courses
+	$effect(() => {
+		const p = data.preview;
+		if (p && String(course?.id ?? '') !== String(data.courseId)) {
+			course = p;
+			modules = Array.isArray(p.modules) ? p.modules : [];
+			coverFailed = false;
+			expandedModules = p.modules?.[0]?.id ? { [String(p.modules[0].id)]: true } : {};
+			loading = false;
+		}
+	});
+
 	let orgName = $derived<string | null>(
 		course?.organisation?.name || course?.org_name || data.preview?.org_name || null
 	);
@@ -295,7 +307,9 @@
 		<section class="nu-card space-y-2.5 p-5">
 			<div class="flex items-center justify-between">
 				<h2 class="nu-heading text-[16px] font-bold">Course Syllabus</h2>
-				<span class="text-[12px] text-[var(--nu-muted)]">{modules.length} Modules</span>
+				<span class="text-[12px] text-[var(--nu-muted)]">
+					{modules.length || course.modules_count || 0} Modules
+				</span>
 			</div>
 
 			{#if modules.length === 0}

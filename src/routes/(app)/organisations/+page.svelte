@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import {
 		Building2,
 		BookOpen,
@@ -513,6 +513,15 @@
 		}
 	}
 
+	let upgradePollTimer: ReturnType<typeof setInterval> | null = null;
+
+	function stopUpgradePolling() {
+		if (upgradePollTimer) {
+			clearInterval(upgradePollTimer);
+			upgradePollTimer = null;
+		}
+	}
+
 	async function handleStartPlanUpgrade(plan: any) {
 		if (!activeOrg?.id || upgradingPlanId) return;
 		const amount = Number(plan.price ?? 0);
@@ -522,26 +531,40 @@
 		}
 		upgradingPlanId = String(plan.id);
 		try {
+			const callbackUrl =
+				typeof window !== 'undefined' ? `${window.location.origin}/organisations` : null;
 			const res = await initialize_payment(
 				undefined,
 				amount,
 				'org_plan',
 				String(activeOrg.id),
-				null,
+				callbackUrl,
 				{ plan_id: String(plan.id) }
 			);
 			if (res.ok && res.data?.authorization_url) {
 				const authUrl = String(res.data.authorization_url);
 				const reference = String(res.data.reference);
-				window.open(authUrl, '_blank', 'noopener,noreferrer');
+				const popup = window.open(authUrl, '_blank', 'noopener,noreferrer');
 				plansModalOpen = false;
 				verifyUpgradeModal = {
 					plan,
 					reference,
 					authUrl,
 					amount,
-					statusMsg: ''
+					statusMsg: popup
+						? 'Waiting for payment confirmation…'
+						: 'Popup blocked — tap "Re-open Checkout" below to complete payment.'
 				};
+				stopUpgradePolling();
+				let ticks = 0;
+				upgradePollTimer = setInterval(() => {
+					ticks += 1;
+					if (ticks > 30 || !verifyUpgradeModal) {
+						stopUpgradePolling();
+						return;
+					}
+					void handleVerifyPlanUpgrade(true);
+				}, 4000);
 			} else {
 				notificationStore.showToast(
 					res.data?.detail || res.data?.error || 'Failed to initialize Paystack checkout.',
@@ -553,20 +576,28 @@
 		}
 	}
 
-	async function handleVerifyPlanUpgrade() {
+	async function handleVerifyPlanUpgrade(silent = false) {
 		if (!verifyUpgradeModal || verifyingUpgrade) return;
 		verifyingUpgrade = true;
 		try {
 			const res = await verify_payment(undefined, verifyUpgradeModal.reference);
-			if (res.ok && res.data?.status === 'success') {
+			const st = res.data?.status;
+			if (res.ok && st === 'success') {
 				const upgradedPlan = verifyUpgradeModal.plan;
+				stopUpgradePolling();
 				verifyUpgradeModal = null;
 				if (activeOrg) {
 					activeOrg = { ...activeOrg, plan: upgradedPlan };
 				}
 				notificationStore.showToast(`Success! Workspace upgraded to ${upgradedPlan.name}.`, 'success');
 				await loadInitial();
-			} else {
+			} else if (st === 'failed' || st === 'abandoned') {
+				stopUpgradePolling();
+				verifyUpgradeModal = {
+					...verifyUpgradeModal,
+					statusMsg: `Transaction marked as ${st}. You may retry.`
+				};
+			} else if (!silent) {
 				verifyUpgradeModal = {
 					...verifyUpgradeModal,
 					statusMsg: res.data?.error || res.data?.detail || 'Transaction not yet confirmed. Complete Paystack checkout and try again.'
@@ -656,8 +687,31 @@
 		}
 	}
 
+	async function verifyOrgCallbackReference(ref: string) {
+		const res = await verify_payment(undefined, ref);
+		if (res.ok && res.data?.status === 'success') {
+			notificationStore.showToast('Workspace upgrade payment confirmed!', 'success');
+			await loadInitial();
+		}
+		if (typeof window !== 'undefined') {
+			const cleanUrl = new URL(window.location.href);
+			cleanUrl.searchParams.delete('reference');
+			cleanUrl.searchParams.delete('trxref');
+			window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search);
+		}
+	}
+
 	onMount(() => {
 		void loadInitial();
+		if (typeof window !== 'undefined') {
+			const sp = new URLSearchParams(window.location.search);
+			const callbackRef = sp.get('reference') || sp.get('trxref');
+			if (callbackRef) void verifyOrgCallbackReference(callbackRef);
+		}
+	});
+
+	onDestroy(() => {
+		stopUpgradePolling();
 	});
 </script>
 
@@ -1803,7 +1857,7 @@
 		<div class="nu-card w-full max-w-md space-y-3.5 p-5 shadow-2xl">
 			<div class="flex items-center justify-between">
 				<h3 class="nu-heading text-[16px] font-extrabold">Complete Upgrade</h3>
-				<button type="button" onclick={() => (verifyUpgradeModal = null)} class="text-[var(--nu-muted)]"><X size={16} /></button>
+				<button type="button" onclick={() => { stopUpgradePolling(); verifyUpgradeModal = null; }} class="text-[var(--nu-muted)]"><X size={16} /></button>
 			</div>
 			<p class="text-[13px]">
 				A Paystack checkout tab was opened for <strong>{verifyUpgradeModal.plan.name}</strong>.
@@ -1815,7 +1869,7 @@
 				After completing payment on Paystack, click <strong>Verify Payment</strong> below to apply your new workspace limits immediately.
 			</p>
 			{#if verifyUpgradeModal.statusMsg}
-				<p class="rounded-lg bg-red-500/10 p-2.5 text-[12px] font-semibold text-red-600">{verifyUpgradeModal.statusMsg}</p>
+				<p class="rounded-lg bg-amber-500/10 p-2.5 text-[12px] font-semibold text-amber-600 dark:text-amber-400">{verifyUpgradeModal.statusMsg}</p>
 			{/if}
 			<div class="flex flex-wrap items-center justify-between gap-2 pt-2">
 				<a
@@ -1827,8 +1881,8 @@
 					<ExternalLink size={13} /> Reopen Paystack
 				</a>
 				<div class="flex items-center gap-2">
-					<button type="button" onclick={() => (verifyUpgradeModal = null)} class="nu-btn-outline h-9 px-3.5 text-[12px]">Cancel</button>
-					<button type="button" disabled={verifyingUpgrade} onclick={handleVerifyPlanUpgrade} class="nu-btn-primary h-9 px-4 text-[12px]">
+					<button type="button" onclick={() => { stopUpgradePolling(); verifyUpgradeModal = null; }} class="nu-btn-outline h-9 px-3.5 text-[12px]">Cancel</button>
+					<button type="button" disabled={verifyingUpgrade} onclick={() => handleVerifyPlanUpgrade(false)} class="nu-btn-primary h-9 px-4 text-[12px]">
 						{verifyingUpgrade ? 'Verifying…' : 'Verify Payment'}
 					</button>
 				</div>

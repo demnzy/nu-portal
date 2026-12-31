@@ -209,17 +209,21 @@
 				};
 			}
 
-			const res = await initialize_payment(undefined, price, purpose, null, null, metadata);
+			const callbackUrl =
+				typeof window !== 'undefined' ? `${window.location.origin}/store` : null;
+			const res = await initialize_payment(undefined, price, purpose, null, callbackUrl, metadata);
 			if (res.ok && res.data?.authorization_url) {
 				const authUrl = String(res.data.authorization_url);
 				const reference = String(res.data.reference);
-				window.open(authUrl, '_blank', 'noopener,noreferrer');
+				const popup = window.open(authUrl, '_blank', 'noopener,noreferrer');
 				verifyModal = {
 					reference,
 					itemName: item.name || 'Nu Age Purchase',
 					price,
 					authUrl,
-					statusMsg: 'Waiting for payment completion in your browser…'
+					statusMsg: popup
+						? 'Waiting for payment completion in your browser…'
+						: 'Popup blocked — tap "Open Paystack Checkout" below to complete payment.'
 				};
 				stopPolling();
 				let ticks = 0;
@@ -275,12 +279,34 @@
 		}
 	}
 
+	async function verifyCallbackReference(ref: string) {
+		const res = await verify_payment(undefined, ref);
+		if (res.ok && res.data?.status === 'success') {
+			notificationStore.showToast('Payment confirmed and activated!', 'success');
+			await Promise.all([loadCatalogAndSub(), loadHistory(), authSession.fetchCurrentUser()]);
+		} else if (res.data?.status === 'failed' || res.data?.status === 'abandoned') {
+			notificationStore.showToast(`Payment ${res.data.status}. You may retry anytime.`, 'warning');
+		}
+		if (typeof window !== 'undefined') {
+			const cleanUrl = new URL(window.location.href);
+			cleanUrl.searchParams.delete('reference');
+			cleanUrl.searchParams.delete('trxref');
+			window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search);
+		}
+	}
+
 	onMount(() => {
 		const initTab = page.url.searchParams.get('tab')?.toLowerCase() ?? '';
 		if (initTab === 'boosters' || initTab === 'coins') activeTab = 'boosters';
 		else if (initTab === 'exchange') activeTab = 'exchange';
 		else if (initTab === 'history') activeTab = 'history';
 		void loadCatalogAndSub();
+
+		const callbackRef =
+			page.url.searchParams.get('reference') || page.url.searchParams.get('trxref');
+		if (callbackRef) {
+			void verifyCallbackReference(callbackRef);
+		}
 	});
 
 	onDestroy(() => {

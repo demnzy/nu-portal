@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { X, UserPlus, LogIn, GraduationCap } from '@lucide/svelte';
+	import { X, UserPlus, LogIn } from '@lucide/svelte';
 	import GoogleAuthButton from '$lib/components/ui/GoogleAuthButton.svelte';
 	import { setPostAuthRedirect } from '$lib/services/oauth-callback';
 
@@ -21,6 +21,12 @@
 	} = $props();
 
 	let logoFailed = $state(false);
+
+	$effect(() => {
+		// Reset error state if orgLogo changes
+		void orgLogo;
+		logoFailed = false;
+	});
 
 	function rememberReturnPath() {
 		setPostAuthRedirect(returnPath);
@@ -75,20 +81,21 @@
 
 			<div class="flex flex-col items-center space-y-3 pt-1 text-center">
 				{#if orgLogo && !logoFailed}
+					<div class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-[var(--nu-outline)] bg-white p-1.5 shadow-sm">
+						<img
+							src={orgLogo}
+							alt={cleanOrg || 'Organisation'}
+							referrerpolicy="no-referrer"
+							onerror={() => (logoFailed = true)}
+							class="h-full w-full rounded-xl object-contain"
+						/>
+					</div>
+				{:else}
 					<img
-						src={orgLogo}
-						alt={cleanOrg || 'Nu Age'}
-						referrerpolicy="no-referrer"
-						onerror={() => (logoFailed = true)}
+						src="/icon.png"
+						alt="Nu Age"
 						class="h-14 w-14 rounded-2xl border border-[var(--nu-outline)] object-cover shadow-sm"
 					/>
-				{:else}
-					<div
-						class="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--nu-outline)]"
-						style="background: color-mix(in srgb, var(--nu-primary) 12%, var(--nu-card)); color: var(--nu-primary);"
-					>
-						<GraduationCap size={26} />
-					</div>
 				{/if}
 
 				<div class="space-y-1.5">
