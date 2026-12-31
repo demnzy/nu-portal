@@ -2357,26 +2357,6 @@
 	:global(.nu-prose ol) {
 		list-style-type: decimal;
 	}
-	:global(.nu-prose pre) {
-		overflow-x: auto;
-		border-radius: 0.625rem;
-		background: #0d1117;
-		color: #e6edf3;
-		padding: 0.75rem 1rem;
-		margin: 0.65rem 0;
-		font-size: 12.5px;
-	}
-	:global(.nu-prose code) {
-		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-		font-size: 0.88em;
-		border-radius: 0.25rem;
-		padding: 0.1rem 0.3rem;
-		background: color-mix(in srgb, var(--nu-on-surface) 8%, transparent);
-	}
-	:global(.nu-prose pre code) {
-		background: transparent;
-		padding: 0;
-	}
 	:global(.nu-prose blockquote) {
 		border-left: 3px solid var(--nu-primary);
 		background: color-mix(in srgb, var(--nu-primary) 7%, transparent);

@@ -247,22 +247,237 @@ pre,
 	border-radius: 0 10px 10px 0;
 }
 .nu-prose code {
-	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-	font-size: 0.88em;
-	padding: 0.12em 0.38em;
+	font-family: var(--nu-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+	font-size: 0.87em;
+	padding: 0.14em 0.42em;
 	border-radius: 6px;
 	background: color-mix(in srgb, var(--nu-on-surface) 8%, transparent);
+	border: 1px solid color-mix(in srgb, var(--nu-on-surface) 8%, transparent);
 }
-.nu-prose pre {
-	margin: 0.7em 0;
-	padding: 0.75em 0.95em;
-	border-radius: 10px;
-	background: color-mix(in srgb, var(--nu-on-surface) 7%, transparent);
+
+/* ── Theme-Aware Syntax Highlighting Tokens ── */
+:root,
+html[data-theme='dark'],
+html[data-theme='midnight'],
+html[data-theme='slate'] {
+	--nu-code-bg: color-mix(in srgb, var(--nu-surface) 58%, var(--nu-surface-container));
+	--nu-code-header-bg: color-mix(in srgb, var(--nu-on-surface) 5%, var(--nu-card));
+	--nu-code-text: #e6edf3;
+	--nu-hl-keyword: #c084fc;
+	--nu-hl-string: #4ade80;
+	--nu-hl-number: #fbbf24;
+	--nu-hl-function: #60a5fa;
+	--nu-hl-builtin: #2dd4bf;
+	--nu-hl-comment: #8b949e;
+	--nu-hl-operator: #fb7185;
+	--nu-hl-attr: #38bdf8;
+}
+
+html[data-theme='light'],
+html[data-theme='sepia'] {
+	--nu-code-bg: color-mix(in srgb, var(--nu-surface-container) 72%, var(--nu-card));
+	--nu-code-header-bg: color-mix(in srgb, var(--nu-on-surface) 4%, var(--nu-surface-container));
+	--nu-code-text: var(--nu-on-surface);
+	--nu-hl-keyword: #7c3aed;
+	--nu-hl-string: #047857;
+	--nu-hl-number: #b45309;
+	--nu-hl-function: #1d4ed8;
+	--nu-hl-builtin: #0f766e;
+	--nu-hl-comment: #6b7280;
+	--nu-hl-operator: #be123c;
+	--nu-hl-attr: #0369a1;
+}
+
+.nu-prose .nu-code-block {
+	margin: 0.85em 0;
+	border-radius: 12px;
+	overflow: hidden;
+	border: 1px solid var(--nu-outline);
+	background: var(--nu-code-bg);
+	box-shadow: 0 2px 8px color-mix(in srgb, var(--nu-on-surface) 4%, transparent);
+}
+
+.nu-prose .nu-code-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.45rem 0.85rem;
+	background: var(--nu-code-header-bg);
+	border-bottom: 1px solid var(--nu-outline);
+	font-family: var(--nu-font-body);
+}
+
+.nu-prose .nu-code-lang {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--nu-muted);
+}
+
+.nu-prose .nu-code-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 999px;
+	background: var(--nu-primary);
+	flex-shrink: 0;
+}
+
+.nu-prose .nu-code-copy {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.2rem 0.55rem;
+	border-radius: 6px;
+	border: 1px solid var(--nu-outline);
+	background: var(--nu-card);
+	color: var(--nu-on-surface);
+	font-size: 0.72rem;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	transition:
+		background-color 140ms ease,
+		border-color 140ms ease,
+		color 140ms ease;
+}
+
+.nu-prose .nu-code-copy:hover {
+	border-color: var(--nu-primary);
+	color: var(--nu-primary);
+}
+
+.nu-prose .nu-code-copy[data-copied='true'] {
+	border-color: var(--nu-primary);
+	background: color-mix(in srgb, var(--nu-primary) 12%, var(--nu-card));
+	color: var(--nu-primary);
+}
+
+.nu-prose pre,
+.nu-prose .nu-code-pre {
+	margin: 0;
+	padding: 0.85rem 1rem;
+	background: var(--nu-code-bg);
+	color: var(--nu-code-text);
 	overflow-x: auto;
+	font-size: 0.84rem;
+	line-height: 1.6;
+	tab-size: 4;
 }
-.nu-prose pre code {
+
+.nu-prose > pre {
+	margin: 0.75em 0;
+	border-radius: 12px;
+	border: 1px solid var(--nu-outline);
+}
+
+.nu-prose pre code,
+.nu-prose .nu-code-pre code {
+	display: block;
 	padding: 0;
+	border: none;
+	border-radius: 0;
 	background: transparent;
+	color: inherit;
+	font-size: inherit;
+	line-height: inherit;
+	white-space: pre;
+}
+
+/* Highlight.js token mappings */
+.nu-prose .hljs-keyword,
+.nu-prose .hljs-selector-tag,
+.nu-prose .hljs-meta .hljs-keyword {
+	color: var(--nu-hl-keyword);
+	font-weight: 600;
+}
+.nu-prose .hljs-string,
+.nu-prose .hljs-regexp,
+.nu-prose .hljs-addition {
+	color: var(--nu-hl-string);
+}
+.nu-prose .hljs-number,
+.nu-prose .hljs-literal {
+	color: var(--nu-hl-number);
+}
+.nu-prose .hljs-title,
+.nu-prose .hljs-title\.function_,
+.nu-prose .hljs-title\.class_,
+.nu-prose .hljs-section {
+	color: var(--nu-hl-function);
+	font-weight: 600;
+}
+.nu-prose .hljs-built_in,
+.nu-prose .hljs-type,
+.nu-prose .hljs-class .hljs-title {
+	color: var(--nu-hl-builtin);
+}
+.nu-prose .hljs-comment,
+.nu-prose .hljs-quote {
+	color: var(--nu-hl-comment);
+	font-style: italic;
+}
+.nu-prose .hljs-operator,
+.nu-prose .hljs-deletion {
+	color: var(--nu-hl-operator);
+}
+.nu-prose .hljs-attr,
+.nu-prose .hljs-attribute,
+.nu-prose .hljs-params,
+.nu-prose .hljs-property {
+	color: var(--nu-hl-attr);
+}
+
+/* Theme-Aware GitHub-style Callouts (> [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]) */
+.nu-prose .nu-callout {
+	margin: 0.85em 0;
+	padding: 0.7rem 0.95rem;
+	border-radius: 10px;
+	border: 1px solid color-mix(in srgb, var(--callout-accent, var(--nu-primary)) 26%, var(--nu-outline));
+	border-left: 3.5px solid var(--callout-accent, var(--nu-primary));
+	background: color-mix(in srgb, var(--callout-accent, var(--nu-primary)) 7%, var(--nu-card));
+}
+.nu-prose .nu-callout-title {
+	font-size: 0.74rem;
+	font-weight: 800;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--callout-accent, var(--nu-primary));
+	margin-bottom: 0.3rem;
+}
+.nu-prose .nu-callout-body > p:first-child {
+	margin-top: 0;
+}
+.nu-prose .nu-callout-body > p:last-child {
+	margin-bottom: 0;
+}
+.nu-prose .nu-callout-note {
+	--callout-accent: #2563eb;
+}
+.nu-prose .nu-callout-tip {
+	--callout-accent: var(--nu-primary);
+}
+.nu-prose .nu-callout-important {
+	--callout-accent: #7c3aed;
+}
+.nu-prose .nu-callout-warning {
+	--callout-accent: #d97706;
+}
+.nu-prose .nu-callout-caution {
+	--callout-accent: #dc2626;
+}
+
+.nu-prose img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border-radius: 12px;
+	margin: 0.85em 0;
+	border: 1px solid var(--nu-outline);
 }
 .nu-prose a {
 	color: var(--nu-primary);

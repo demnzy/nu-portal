@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import 'katex/dist/katex.min.css';
 	import { navigating, page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import type { Snippet } from 'svelte';
@@ -65,6 +66,30 @@
 			void notificationStore.sync(false);
 			generationTracker.hydrate();
 		}
+	});
+
+	// Global copy-code handler for rendered markdown code blocks
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		const onClick = (e: MouseEvent) => {
+			const target = e.target as HTMLElement | null;
+			const btn = target?.closest<HTMLButtonElement>('button[data-nu-copy-code]');
+			if (!btn) return;
+			const block = btn.closest('.nu-code-block');
+			const codeEl = block?.querySelector('pre code');
+			const text = codeEl?.textContent ?? '';
+			if (!text || !navigator.clipboard) return;
+			void navigator.clipboard.writeText(text).then(() => {
+				btn.textContent = 'Copied';
+				btn.dataset.copied = 'true';
+				setTimeout(() => {
+					btn.textContent = 'Copy';
+					delete btn.dataset.copied;
+				}, 1800);
+			});
+		};
+		document.addEventListener('click', onClick);
+		return () => document.removeEventListener('click', onClick);
 	});
 
 	// Mobile horizontal swipe between primary capsule tabs matching main.py shell_gesture_wrapper
