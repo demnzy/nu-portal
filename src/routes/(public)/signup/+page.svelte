@@ -35,7 +35,7 @@
 	let email = $state('');
 	let gender = $state('Male');
 	let university = $state('');
-	let orgName = $state('');
+	let orgId = $state('');
 	let password = $state('');
 	let confirmPassword = $state('');
 	let showPassword = $state(false);
@@ -117,6 +117,13 @@
 			return;
 		}
 
+		const cleanOrgId = orgId.trim();
+		const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+		if (selectedPersona !== 'admin' && cleanOrgId && !uuidRe.test(cleanOrgId)) {
+			errorMessage = 'Organisation ID must be a valid ID from your institution (or leave it blank).';
+			return;
+		}
+
 		isProcessing = true;
 		try {
 			const roleValue =
@@ -133,16 +140,12 @@
 				password,
 				gender,
 				role: roleValue,
-				university: selectedPersona === 'student' ? university.trim() || null : null,
-				organisation:
-					selectedPersona === 'teacher' && orgName.trim()
-						? { name: orgName.trim(), description: `${orgName.trim()} learning hub` }
-						: null
+				university: selectedPersona !== 'admin' ? university.trim() || null : null
 			});
 
 			if (res.status === 200 || res.status === 201) {
-				if (selectedPersona === 'admin' && orgName.trim() && res.data?.id) {
-					void joinOrg(orgName.trim(), String(res.data.id));
+				if (selectedPersona !== 'admin' && cleanOrgId && res.data?.id) {
+					void joinOrg(cleanOrgId, String(res.data.id));
 				}
 				otpCode = '';
 				stage = 'otp';
@@ -348,16 +351,31 @@
 						</a>
 					</p>
 				{:else if stage === 'form'}
-					<div class="mb-2 flex items-center justify-between">
-						<h1 class="nu-heading text-[20px] font-bold">Create Account</h1>
+					<div class="mb-2 flex items-center justify-between gap-2">
+						<div class="flex items-center gap-2">
+							<h1 class="nu-heading text-[20px] font-bold">Create Account</h1>
+							<span class="rounded-full bg-[var(--nu-primary)]/12 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]">
+								{selectedPersona === 'student'
+									? 'Student'
+									: selectedPersona === 'teacher'
+										? 'Instructor'
+										: 'Institution Admin'}
+							</span>
+						</div>
 						<button
 							type="button"
 							onclick={() => (stage = 'persona')}
 							class="nu-tactile inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--nu-muted)]"
 						>
-							<ArrowLeft size={13} /> Role
+							<ArrowLeft size={13} /> Change Role
 						</button>
 					</div>
+
+					{#if selectedPersona === 'admin'}
+						<div class="mb-2.5 rounded-xl border border-[var(--nu-primary)]/25 bg-[var(--nu-primary)]/8 px-3 py-2 text-[11.5px] text-[var(--nu-on-surface)]">
+							You'll create and configure your Organisation workspace right after verifying your email.
+						</div>
+					{/if}
 
 					<form onsubmit={handleCreateAccount} class="space-y-2.5" novalidate>
 						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
@@ -391,13 +409,13 @@
 						</div>
 
 						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
-							<select bind:value={gender} class="nu-input h-9.5 text-[13px]">
+							<select bind:value={gender} class="nu-input h-9.5 text-[13px] {selectedPersona === 'admin' ? 'min-[920px]:col-span-2' : ''}">
 								<option value="Male">Male</option>
 								<option value="Female">Female</option>
 								<option value="Rather not say">Rather not say</option>
 							</select>
 
-							{#if selectedPersona === 'student'}
+							{#if selectedPersona !== 'admin'}
 								<div class="relative">
 									<input
 										type="text"
@@ -469,15 +487,17 @@
 										</div>
 									{/if}
 								</div>
-							{:else}
-								<input
-									type="text"
-									bind:value={orgName}
-									placeholder="Organisation Name"
-									class="nu-input h-9.5 text-[13px]"
-								/>
 							{/if}
 						</div>
+
+						{#if selectedPersona !== 'admin'}
+							<input
+								type="text"
+								bind:value={orgId}
+								placeholder="Organisation ID (optional — if affiliated with an org)"
+								class="nu-input h-9.5 text-[13px]"
+							/>
+						{/if}
 
 						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
 							<div class="relative">
