@@ -84,6 +84,8 @@
 	} | null>(null);
 	let showSecondSignatory = $state(false);
 	let showPlaceholderGuide = $state(false);
+	let previewBoxWidth = $state(0);
+	let certScale = $derived(previewBoxWidth > 0 ? previewBoxWidth / 1122.52 : 0.42);
 
 	let previewTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -638,14 +640,17 @@
 						</button>
 					</div>
 
-					<div class="relative aspect-[297/210] w-full overflow-hidden rounded-xl border border-[var(--nu-outline)] bg-neutral-900/10 shadow-inner">
+					<div
+						bind:clientWidth={previewBoxWidth}
+						class="relative aspect-[297/210] w-full overflow-hidden rounded-xl border border-[var(--nu-outline)] bg-neutral-900/10 shadow-inner"
+					>
 						{#if previewHtml}
 							<iframe
 								srcdoc={previewHtml}
 								title="Live Certificate Preview"
 								sandbox="allow-same-origin"
-								class="pointer-events-none origin-top-left border-0"
-								style="width: 1123px; height: 794px; transform: scale(var(--cert-scale, 0.42));"
+								class="pointer-events-none block origin-top-left border-0"
+								style="width: 1122.52px; height: 793.7px; transform: scale({certScale});"
 							></iframe>
 						{:else}
 							<div class="flex h-full items-center justify-center text-[12px] text-[var(--nu-muted)]">
@@ -661,22 +666,3 @@
 		{/if}
 	{/if}
 </section>
-
-<style>
-	/* Responsive A4 (1123px) scale inside preview container */
-	.aspect-\[297\/210\] {
-		container-type: inline-size;
-	}
-	@container (max-width: 360px) {
-		iframe { --cert-scale: 0.30; }
-	}
-	@container (min-width: 361px) and (max-width: 460px) {
-		iframe { --cert-scale: 0.38; }
-	}
-	@container (min-width: 461px) and (max-width: 580px) {
-		iframe { --cert-scale: 0.48; }
-	}
-	@container (min-width: 581px) {
-		iframe { --cert-scale: 0.56; }
-	}
-</style>
