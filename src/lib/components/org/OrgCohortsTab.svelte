@@ -143,6 +143,15 @@
 	let gradebookExam = $state<any | null>(null);
 	let gradebookLoading = $state(false);
 	let gradebookRows = $state<any[]>([]);
+	let gradebookSummary = $state<{
+		total_candidates: number;
+		attempted_count: number;
+		passed_count: number;
+		pass_rate: number;
+		average_score: number;
+		top_score: number;
+		pass_percentage: number;
+	} | null>(null);
 
 	function getEffectiveCohortStatus(cohort: any): string {
 		const raw = String(cohort?.status || '').toLowerCase();
@@ -734,11 +743,23 @@
 		if (!activeCohort?.id) return;
 		gradebookExam = ex;
 		gradebookLoading = true;
+		gradebookSummary = null;
 		try {
 			const res = await get_exam_gradebook(undefined, orgId, String(activeCohort.id), String(ex.id));
 			if (res.ok && res.data) {
 				const d = res.data;
-				gradebookRows = Array.isArray(d) ? d : d.submissions || d.results || d.items || [];
+				gradebookRows = Array.isArray(d) ? d : d.roster || d.submissions || d.results || d.items || [];
+				if (!Array.isArray(d)) {
+					gradebookSummary = {
+						total_candidates: Number(d.total_candidates ?? gradebookRows.length),
+						attempted_count: Number(d.attempted_count ?? 0),
+						passed_count: Number(d.passed_count ?? 0),
+						pass_rate: Number(d.pass_rate ?? 0),
+						average_score: Number(d.average_score ?? 0),
+						top_score: Number(d.top_score ?? 0),
+						pass_percentage: Number(d.pass_percentage ?? ex.pass_percentage ?? 70)
+					};
+				}
 			} else {
 				gradebookRows = [];
 			}
@@ -1712,7 +1733,13 @@
 			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-5 py-3.5">
 				<div>
 					<h3 class="text-[15.5px] font-extrabold">Gradebook: {gradebookExam.title}</h3>
-					<p class="text-[11px] text-[var(--nu-muted)]">{gradebookRows.length} submissions</p>
+					<p class="text-[11px] text-[var(--nu-muted)]">
+						{#if gradebookSummary}
+							{gradebookSummary.attempted_count} of {gradebookSummary.total_candidates} attempted · Pass mark {gradebookSummary.pass_percentage}%
+						{:else}
+							{gradebookRows.length} candidates
+						{/if}
+					</p>
 				</div>
 				<div class="flex items-center gap-2">
 					<button type="button" onclick={handleExportGradebook} class="nu-btn-outline h-8 px-3 text-[11.5px]">
@@ -1727,22 +1754,78 @@
 						<Loader2 size={16} class="animate-spin" /> Loading gradebook...
 					</div>
 				{:else if gradebookRows.length === 0}
-					<p class="py-8 text-center text-[12.5px] text-[var(--nu-muted)]">No candidate submissions yet.</p>
+					<p class="py-8 text-center text-[12.5px] text-[var(--nu-muted)]">No candidates enrolled in this cohort yet.</p>
 				{:else}
+					{#if gradebookSummary}
+						<div class="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/40 p-2.5">
+								<div class="text-[10px] font-bold uppercase tracking-wider text-[var(--nu-muted)]">Attempted</div>
+								<div class="mt-0.5 text-[16px] font-extrabold">{gradebookSummary.attempted_count}/{gradebookSummary.total_candidates}</div>
+							</div>
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/40 p-2.5">
+								<div class="text-[10px] font-bold uppercase tracking-wider text-[var(--nu-muted)]">Pass Rate</div>
+								<div class="mt-0.5 text-[16px] font-extrabold text-emerald-600">{gradebookSummary.pass_rate}%</div>
+							</div>
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/40 p-2.5">
+								<div class="text-[10px] font-bold uppercase tracking-wider text-[var(--nu-muted)]">Average</div>
+								<div class="mt-0.5 text-[16px] font-extrabold">{gradebookSummary.average_score}%</div>
+							</div>
+							<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/40 p-2.5">
+								<div class="text-[10px] font-bold uppercase tracking-wider text-[var(--nu-muted)]">Top Score</div>
+								<div class="mt-0.5 text-[16px] font-extrabold text-[var(--nu-primary)]">{gradebookSummary.top_score}%</div>
+							</div>
+						</div>
+					{/if}
 					<div class="divide-y divide-[var(--nu-outline)]">
-						{#each gradebookRows as row}
-							<div class="flex items-center justify-between gap-3 py-2.5">
-								<div>
-									<p class="text-[13px] font-bold">{row.student_name || row.user_name || row.email || 'Candidate'}</p>
-									<p class="text-[11px] text-[var(--nu-muted)]">{row.status || 'submitted'}</p>
+						{#each gradebookRows as row (row.user_id || row.submission_id || row.email)}
+							{@const st = String(row.status || 'NOT_ATTEMPTED').toUpperCase()}
+							{@const isCompleted = st === 'PASSED' || st === 'FAILED' || st === 'FLAGGED_VIOLATION'}
+							{@const mins = row.duration_seconds ? Math.max(1, Math.round(Number(row.duration_seconds) / 60)) : null}
+							<div class="flex flex-wrap items-center justify-between gap-3 py-2.5">
+								<div class="flex min-w-0 items-center gap-2.5">
+									<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--nu-surface-container)] text-[11px] font-extrabold text-[var(--nu-muted)]">
+										{row.rank && row.rank !== '-' ? `#${row.rank}` : '—'}
+									</span>
+									<div class="min-w-0">
+										<p class="truncate text-[13px] font-bold">{row.name || row.student_name || row.user_name || row.email || 'Candidate'}</p>
+										<p class="truncate text-[11px] text-[var(--nu-muted)]">
+											{row.email || ''}
+											{#if isCompleted && row.max_score}
+												· {row.score ?? 0}/{row.max_score} pts
+											{/if}
+											{#if mins}
+												· {mins}m
+											{/if}
+											{#if row.total_attempts && row.total_attempts > 1}
+												· {row.total_attempts} attempts
+											{/if}
+											{#if row.violations_count > 0}
+												· <span class="font-bold text-amber-600">{row.violations_count} flag{row.violations_count === 1 ? '' : 's'}</span>
+											{/if}
+										</p>
+									</div>
 								</div>
-								<span
-									class="rounded-md px-2.5 py-1 text-[11.5px] font-extrabold {row.passed
-										? 'bg-emerald-500/12 text-emerald-700'
-										: 'bg-red-500/12 text-red-600'}"
-								>
-									{row.percentage ?? row.score ?? 0}% {row.passed ? 'PASSED' : 'FAILED'}
-								</span>
+								{#if st === 'PASSED'}
+									<span class="rounded-md bg-emerald-500/12 px-2.5 py-1 text-[11.5px] font-extrabold text-emerald-700 dark:text-emerald-400">
+										{Math.round(Number(row.percentage ?? 0))}% PASSED
+									</span>
+								{:else if st === 'FLAGGED_VIOLATION'}
+									<span class="rounded-md bg-amber-500/15 px-2.5 py-1 text-[11.5px] font-extrabold text-amber-700 dark:text-amber-400">
+										{Math.round(Number(row.percentage ?? 0))}% FLAGGED
+									</span>
+								{:else if st === 'FAILED'}
+									<span class="rounded-md bg-red-500/12 px-2.5 py-1 text-[11.5px] font-extrabold text-red-600">
+										{Math.round(Number(row.percentage ?? 0))}% FAILED
+									</span>
+								{:else if st === 'IN_PROGRESS'}
+									<span class="rounded-md bg-sky-500/12 px-2.5 py-1 text-[11px] font-extrabold text-sky-600">
+										IN PROGRESS
+									</span>
+								{:else}
+									<span class="rounded-md bg-[var(--nu-surface-container)] px-2.5 py-1 text-[11px] font-bold text-[var(--nu-muted)]">
+										NOT ATTEMPTED
+									</span>
+								{/if}
 							</div>
 						{/each}
 					</div>

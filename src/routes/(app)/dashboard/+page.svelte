@@ -541,6 +541,7 @@
 				</div>
 				<div class="space-y-2">
 					{#each cohortsData.cohorts.slice(0, 3) as cohort (cohort.id)}
+						{@const cCount = Array.isArray(cohort.courses) ? cohort.courses.length : Number(cohort.courses_count ?? 0)}
 						<a
 							href="/cohorts/{cohort.id}"
 							class="nu-tactile flex items-center justify-between gap-3 rounded-xl border border-[var(--nu-outline)] p-3 no-underline"
@@ -557,7 +558,7 @@
 										{cohort.name || cohort.title || 'Cohort'}
 									</div>
 									<div class="truncate text-[11px] text-[var(--nu-muted)]">
-										{cohort.organisation_name || 'Organisation'} · {cohort.courses_count ?? 0} Courses
+										{cohort.organisation_name || 'Organisation'} · {cCount} {cCount === 1 ? 'Course' : 'Courses'}
 									</div>
 								</div>
 							</div>
