@@ -35,6 +35,7 @@
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import CbtSetupModal from '$lib/components/study/CbtSetupModal.svelte';
 	import MaterialTutorModal from '$lib/components/study/MaterialTutorModal.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import {
 		get_materials,
 		generate_from_materials,
@@ -908,7 +909,7 @@
 			</div>
 			{#if tutorQuota}
 				<div class="flex items-center gap-2">
-					<span class="font-bold text-[var(--nu-muted)]">AI Tutor Messages Today:</span>
+					<span class="font-bold text-[var(--nu-muted)]">Nuru Messages Today:</span>
 					<span class="font-extrabold">
 						{tutorQuota.is_unlimited ? 'Unlimited' : `${tutorQuota.used ?? 0} / ${tutorQuota.limit ?? 15}`}
 					</span>
@@ -1205,10 +1206,10 @@
 										type="button"
 										onclick={() => openMaterialTutor(mat, 'tutor')}
 										class="nu-tactile inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--nu-primary)]/35 bg-[var(--nu-primary)]/10 px-2.5 text-[11px] font-bold text-[var(--nu-primary)] hover:bg-[var(--nu-primary)]/18"
-										title="Chat with Nu Owl AI Tutor grounded on this material"
+										title="Chat with Nuru grounded on this material"
 									>
-										<img src="/study_owl_mascot.png" alt="" class="h-3.5 w-3.5 object-contain" />
-										<span>Nu Owl Tutor</span>
+										<NuruMascot mood="reading" size={20} />
+										<span>Ask Nuru</span>
 									</button>
 									<button
 										type="button"
@@ -1393,9 +1394,12 @@
 					</div>
 				{/if}
 
-				<!-- Journal Grounded AI Tutor -->
+				<!-- Journal Grounded Nuru Companion -->
 				<div class="space-y-2">
-					<div class="text-[12px] font-bold text-[var(--nu-muted)]">Journal AI Tutor</div>
+					<div class="flex items-center gap-1.5 text-[12px] font-bold text-[var(--nu-muted)]">
+						<NuruMascot mood="writing" size={22} />
+						<span>Ask Nuru About This Journal</span>
+					</div>
 					<div class="max-h-60 space-y-2 overflow-y-auto rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3">
 						{#if jTutorMessages.length === 0}
 							<p class="text-[12px] text-[var(--nu-muted)]">

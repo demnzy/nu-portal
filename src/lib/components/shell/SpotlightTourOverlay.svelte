@@ -2,6 +2,7 @@
 	import { browser } from '$app/environment';
 	import { ChevronLeft, ChevronRight, X, Compass } from '@lucide/svelte';
 	import { tourStore } from '$lib/services/tour.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 
 	interface SpotRect {
 		top: number;
@@ -157,9 +158,16 @@
 			style={cardStyle}
 		>
 			<div class="flex items-start justify-between gap-2">
-				<div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">
-					<Compass size={13} />
-					<span>{tourStore.activeTour?.label || 'Guide'} · {idx + 1}/{total}</span>
+				<div class="flex items-center gap-2">
+					<NuruMascot mood={idx === 0 ? 'wave' : idx === total - 1 ? 'happy' : 'idea'} size={38} interactive />
+					<div class="flex flex-col">
+						<span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">
+							Nuru Guide · {idx + 1}/{total}
+						</span>
+						<span class="text-[11px] font-semibold text-[var(--nu-muted)]">
+							{tourStore.activeTour?.label || 'Walkthrough'}
+						</span>
+					</div>
 				</div>
 				<button
 					type="button"

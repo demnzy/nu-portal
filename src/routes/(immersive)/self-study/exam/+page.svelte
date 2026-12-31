@@ -22,6 +22,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import ExamCalculatorModal from '$lib/components/study/ExamCalculatorModal.svelte';
 	import ImageLightboxModal from '$lib/components/modals/ImageLightboxModal.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import { saveDraft, loadDraft, clearDraft } from '$lib/services/draft-persistence';
 	import 'katex/dist/katex.min.css';
 
@@ -401,12 +402,19 @@
 							</div>
 
 							<div class="space-y-1">
-								<span
-									class="inline-block rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider"
-									style="background: color-mix(in srgb, {ringColor} 15%, transparent); color: {ringColor};"
-								>
-									CBT Result · {analytics.gradeLabel}
-								</span>
+								<div class="flex items-center gap-2">
+									<NuruMascot
+										mood={analytics.pct >= 70 ? 'celebrating' : analytics.pct >= 50 ? 'happy' : 'encouraging'}
+										size={44}
+										interactive
+									/>
+									<span
+										class="inline-block rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider"
+										style="background: color-mix(in srgb, {ringColor} 15%, transparent); color: {ringColor};"
+									>
+										CBT Result · {analytics.gradeLabel}
+									</span>
+								</div>
 								<h1 class="nu-heading text-[21px] font-extrabold sm:text-[24px]">
 									{analytics.correct} of {analytics.total} Correct
 								</h1>

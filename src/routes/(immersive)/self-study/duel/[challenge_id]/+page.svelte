@@ -24,6 +24,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 
 	const challengeId = $derived(page.params.challenge_id ?? '');
 
@@ -255,7 +256,7 @@
 			<div class="nu-shimmer h-64 rounded-2xl"></div>
 		{:else if loadError || !challenge}
 			<div class="nu-card mx-auto max-w-md space-y-3 p-6 text-center">
-				<Swords size={36} class="mx-auto text-orange-500" />
+				<NuruMascot mood="sleeping" size={68} interactive class="mx-auto" />
 				<h1 class="nu-heading text-[18px] font-extrabold">Duel Unavailable</h1>
 				<p class="text-[13px] text-[var(--nu-muted)]">{loadError || 'Challenge could not be loaded.'}</p>
 				<a href="/self-study?tab=duo" class="nu-btn-primary h-10 px-5 text-[13px] no-underline">
@@ -266,7 +267,8 @@
 			{@const opts = normalizeOptions(currQ)}
 			<div class="nu-card space-y-4 p-5">
 				<div class="flex items-center justify-between text-[12px]">
-					<span class="font-extrabold text-orange-500">
+					<span class="inline-flex items-center gap-2 font-extrabold text-orange-500">
+						<NuruMascot mood="focused" size={30} />
 						⚔️ Question {idx + 1} of {questions.length}
 					</span>
 					<span class="font-semibold text-[var(--nu-muted)]">

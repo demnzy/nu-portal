@@ -20,6 +20,7 @@
 	import { get_quiz_questions, get_journal_questions_api, log_study_session_api } from '$lib/api/study';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import ExamCalculatorModal from '$lib/components/study/ExamCalculatorModal.svelte';
+	import { nuruStore } from '$lib/services/nuru.svelte';
 	import 'katex/dist/katex.min.css';
 
 	interface QuizRecord {
@@ -170,8 +171,14 @@
 		if (isRight) {
 			streak += 1;
 			if (streak > bestStreak) bestStreak = streak;
+			if (streak >= 3) {
+				nuruStore.react('celebrating', `${streak} in a row! You're on fire!`, { durationMs: 2400 });
+			} else {
+				nuruStore.react('happy', 'Spot on! Keep that momentum.', { durationMs: 2000 });
+			}
 		} else {
 			streak = 0;
+			nuruStore.react('encouraging', 'Close one! Check the explanation below.', { durationMs: 2400 });
 		}
 
 		const topicParts = [currQ.exam_type, currQ.exam_year, currQ.topic].filter(Boolean);
@@ -201,6 +208,16 @@
 			totalElapsedSec = Math.max(1, Math.round((Date.now() - startTs) / 1000));
 			const mins = Math.max(1, Math.round(totalElapsedSec / 60));
 			void log_study_session_api(undefined, mins, questions.length);
+			if (accuracyPct >= 70) {
+				nuruStore.react('celebrating', `Quiz complete — ${accuracyPct}% accuracy!`, {
+					subtext: `Best streak: ${bestStreak}`,
+					durationMs: 4200
+				});
+			} else {
+				nuruStore.react('encouraging', `Finished with ${accuracyPct}% — review the missed ones!`, {
+					durationMs: 4200
+				});
+			}
 		}
 	}
 

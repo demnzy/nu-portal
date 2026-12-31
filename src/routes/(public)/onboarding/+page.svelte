@@ -58,9 +58,9 @@
 		{
 			stepLabel: 'Nu Chat',
 			routeKey: '/nu-chat',
-			title: 'Study Chat & Nu Owl',
-			desc: 'Message coursemates in group channels or ask Nu Owl when you get stuck on a tough question.',
-			bullets: ['Course Group Chats', 'Direct Messages', 'Ask Nu Owl Anytime', 'Polls & File Sharing'],
+			title: 'Study Chat & Nuru',
+			desc: 'Message coursemates in group channels or ask Nuru when you get stuck on a tough question.',
+			bullets: ['Course Group Chats', 'Direct Messages', 'Ask Nuru Anytime', 'Polls & File Sharing'],
 			image: '/onboarding_3.jpg',
 			accent: '#4F46E5',
 			btnText: 'See More Tools'
@@ -211,7 +211,7 @@
 													{ icon: Palette, title: 'Themes & Fonts', desc: 'Pick your reading style', cls: 'bg-purple-500/15 text-purple-500' },
 													{ icon: Trophy, title: 'Leaderboards', desc: 'Weekly campus rankings', cls: 'bg-orange-500/15 text-orange-500' },
 													{ icon: Coins, title: 'Nu-Coins', desc: 'Earn coins as you learn', cls: 'bg-amber-500/15 text-amber-400' },
-													{ icon: Zap, title: 'Nu Owl in Chat', desc: 'Quick help in any channel', cls: 'bg-emerald-500/15 text-emerald-500' }
+													{ icon: Zap, title: 'Nuru in Chat', desc: 'Quick help in any channel', cls: 'bg-emerald-500/15 text-emerald-500' }
 												] as feat}
 													{@const FIcon = feat.icon}
 													<div class="flex items-center gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-1.5">

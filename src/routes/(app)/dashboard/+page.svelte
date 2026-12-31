@@ -21,6 +21,7 @@
 		BookOpen
 	} from '@lucide/svelte';
 	import NuCoinIcon from '$lib/components/ui/NuCoinIcon.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import ErrorDiagnosticCard from '$lib/components/shell/ErrorDiagnosticCard.svelte';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
@@ -192,10 +193,11 @@
 					</h1>
 					<p class="line-clamp-2 text-[12px] italic text-white/90">{quote}</p>
 					<div
-						class="inline-block rounded-xl px-3 py-1.5 text-[11px] text-white"
+						class="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[11px] text-white"
 						style="background: rgba(0, 0, 0, 0.2);"
 					>
-						💡 {tip}
+						<NuruMascot mood="idea" size={26} interactive />
+						<span>{tip}</span>
 					</div>
 				</div>
 
@@ -229,9 +231,7 @@
 				class="nu-fade-up flex flex-col items-start justify-between gap-3 rounded-2xl border border-orange-500/40 bg-orange-500/12 px-4 py-3 sm:flex-row sm:items-center"
 			>
 				<div class="flex items-center gap-3 min-w-0">
-					<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-700 text-white">
-						<Swords size={18} />
-					</div>
+					<NuruMascot mood="surprised" size={44} />
 					<div class="min-w-0">
 						<div class="truncate text-[13px] font-extrabold text-orange-400">
 							⚔️ {pendingDuel.challenger_name || 'Partner'} challenged you to a 15-Q Duel!
@@ -256,12 +256,7 @@
 				class="nu-fade-up flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 sm:flex-row sm:items-center"
 			>
 				<div class="flex items-center gap-3 min-w-0">
-					<div
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-						style="background: linear-gradient(135deg, #f59e0b, #ea580c);"
-					>
-						<Flame size={20} />
-					</div>
+					<NuruMascot mood="encouraging" size={44} />
 					<div class="min-w-0">
 						<div class="flex items-center gap-2">
 							<span class="truncate text-[13px] font-extrabold">Day 1 Complete! Reach Day 2 Today</span>
@@ -353,8 +348,8 @@
 				</div>
 			{:else}
 				<div class="nu-card flex flex-col items-center justify-center py-5 text-center">
-					<GraduationCap size={30} class="mb-1 text-[var(--nu-muted)] opacity-50" />
-					<p class="text-[12.5px] text-[var(--nu-muted)]">No courses in progress.</p>
+					<NuruMascot mood="sleeping" size={58} interactive class="mb-1" />
+					<p class="text-[12.5px] text-[var(--nu-muted)]">No courses in progress yet.</p>
 					<a href="/courses" class="mt-1 text-[12.5px] font-semibold text-[var(--nu-primary)] no-underline hover:underline">
 						Find a course →
 					</a>

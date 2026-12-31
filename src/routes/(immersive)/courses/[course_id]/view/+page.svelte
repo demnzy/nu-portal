@@ -46,6 +46,8 @@
 	import 'katex/dist/katex.min.css';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { nuruStore } from '$lib/services/nuru.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import {
 		get_course_curriculum,
 		mark_complete,
@@ -455,7 +457,10 @@
 		assessmentModalOpen = true;
 
 		if (passed) {
+			nuruStore.react('celebrating', `Awesome! You scored ${pct}%!`, { subtext: 'Lesson marked complete.' });
 			await handleMarkComplete(false);
+		} else {
+			nuruStore.react('encouraging', `You scored ${pct}% — almost there!`, { subtext: 'Review the breakdown or tap Ask Nuru for a hint.' });
 		}
 	}
 
@@ -484,8 +489,10 @@
 		});
 		sequencerStatus = status;
 		if (allRight) {
+			nuruStore.react('happy', 'Spot on! Every step is in the right order.');
 			await handleMarkComplete(false);
 		} else {
+			nuruStore.react('encouraging', 'Close! Adjust the highlighted steps and check again.');
 			notificationStore.showToast('Some items are out of order. Adjust and check again.', 'info');
 		}
 	}
@@ -510,8 +517,10 @@
 			(b) => (clozeAnswers[b.index] || '').trim().toLowerCase() === b.answer.trim().toLowerCase()
 		);
 		if (allRight) {
+			nuruStore.react('happy', 'Nailed every blank!');
 			await handleMarkComplete(false);
 		} else {
+			nuruStore.react('encouraging', 'Almost! Double-check the highlighted blanks.');
 			notificationStore.showToast('Check the highlighted blanks and try again.', 'info');
 		}
 	}
@@ -760,9 +769,11 @@
 					? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 					: 'border border-[var(--nu-outline)] text-[var(--nu-on-surface)] hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)]'}"
 			>
-				<Zap size={14} />
-				<span class="hidden sm:inline">Need Help?</span>
-				<span class="sm:hidden">AI</span>
+				<span class="-my-1 overflow-hidden">
+					<NuruMascot mood={aiOpen ? 'happy' : 'peek'} size={22} />
+				</span>
+				<span class="hidden sm:inline">Ask Nuru</span>
+				<span class="sm:hidden">Nuru</span>
 			</button>
 		</div>
 	</header>

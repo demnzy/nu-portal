@@ -71,7 +71,7 @@ export const TOURS: Record<string, TourDefinition> = {
 				target: '[data-testid="nav-pill-chat"]',
 				requireTarget: true,
 				title: 'Nu-Chat',
-				body: 'Message coursemates, join course group chats, run polls, or mention @Nu-AI for quick study help.'
+				body: 'Message coursemates, join course group chats, run polls, or summon Nuru (@Nu-AI) for quick study help.'
 			},
 			{
 				target: '[data-testid="nav-pill-learn"]',
@@ -178,8 +178,8 @@ export const TOURS: Record<string, TourDefinition> = {
 		label: 'Nu-Chat Guide',
 		steps: [
 			{
-				title: 'Study Messaging & @Nu-AI',
-				body: 'Chat directly with coursemates, collaborate in group channels, create polls, or type / commands and @Nu-AI inside any room.'
+				title: 'Study Messaging & Nuru',
+				body: 'Chat directly with coursemates, collaborate in group channels, create polls, or type / commands and mention Nuru (@Nu-AI) inside any room.'
 			},
 			{
 				target: '[data-testid="floating-capsule-nav"]',

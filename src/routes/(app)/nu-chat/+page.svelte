@@ -43,6 +43,7 @@
 	} from '$lib/api/generated/chats.generated';
 	import { get_active_partnership, invite_study_partner } from '$lib/api/generated/study-partners.generated';
 	import { nuRequest } from '$lib/api/client';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { chatUi } from '$lib/services/chat-ui.svelte';
@@ -1748,8 +1749,10 @@
 								onclick={() => { actionsSheetOpen = false; draft = '/ai '; }}
 								class="flex items-center gap-2 rounded-lg p-2 text-left text-[12px] font-bold hover:bg-[var(--nu-surface-variant)]"
 							>
-								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/12 text-purple-500"><Zap size={15} /></span>
-								Ask Nu AI
+								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--nu-primary)]/12">
+									<NuruMascot mood="wave" size={24} />
+								</span>
+								Ask Nuru
 							</button>
 							<button
 								type="button"

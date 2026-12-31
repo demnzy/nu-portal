@@ -11,6 +11,8 @@
 	} from '$lib/api/study';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { nuruStore } from '$lib/services/nuru.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import 'katex/dist/katex.min.css';
 
 	let loading = $state(true);
@@ -58,6 +60,11 @@
 			}
 			reviewedCount += 1;
 			if (idx < cards.length - 1) {
+				if (quality === 1) {
+					nuruStore.react('encouraging', 'No worries — we will revisit that one soon.', { durationMs: 2200 });
+				} else if (quality >= 3 && reviewedCount % 3 === 0) {
+					nuruStore.react('happy', `${reviewedCount} cards mastered so far!`, { durationMs: 2200 });
+				}
 				dir = 1;
 				idx += 1;
 				flipped = false;
@@ -65,6 +72,7 @@
 				sessionDone = true;
 				const mins = Math.max(1, Math.round((Date.now() - startTs) / 60000));
 				void log_study_session_api(undefined, mins, reviewedCount);
+				nuruStore.react('celebrating', `Deck complete! ${reviewedCount} cards reviewed.`, { durationMs: 4000 });
 				notificationStore.showToast(`Reviewed ${reviewedCount} flashcards!`, 'success');
 			}
 		} finally {
@@ -100,12 +108,15 @@
 			<ArrowLeft size={16} /> Back to Study Hub
 		</a>
 		{#if cards.length > 0 && !sessionDone}
-			<span
-				class="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11.5px] font-extrabold"
-				style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
-			>
-				<Layers size={12} /> {idx + 1} / {cards.length}
-			</span>
+			<div class="flex items-center gap-2">
+				<NuruMascot mood={flipped ? 'idea' : 'reading'} size={32} interactive />
+				<span
+					class="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11.5px] font-extrabold"
+					style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
+				>
+					<Layers size={12} /> {idx + 1} / {cards.length}
+				</span>
+			</div>
 		{/if}
 	</header>
 
@@ -117,7 +128,7 @@
 			</div>
 		{:else if cards.length === 0}
 			<div class="nu-card space-y-3 p-8 text-center">
-				<Zap size={32} class="mx-auto text-[var(--nu-primary)]" />
+				<NuruMascot mood="sleeping" size={72} interactive class="mx-auto" />
 				<h2 class="nu-heading text-[18px] font-extrabold">All caught up!</h2>
 				<p class="text-[13px] text-[var(--nu-muted)]">
 					No flashcards are due right now. Upload a handout or generate flashcards from your vault.
@@ -128,7 +139,7 @@
 			</div>
 		{:else if sessionDone}
 			<div in:scale={{ start: 0.94, duration: 260 }} class="nu-card space-y-4 p-8 text-center">
-				<CheckCircle2 size={44} class="mx-auto text-emerald-500" />
+				<NuruMascot mood="celebrating" size={88} interactive class="mx-auto" />
 				<h2 class="nu-heading text-[22px] font-extrabold">Deck Complete!</h2>
 				<p class="text-[13.5px] text-[var(--nu-muted)]">
 					You reviewed <strong>{reviewedCount}</strong> flashcards using SM-2 spaced repetition.

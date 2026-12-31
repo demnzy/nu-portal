@@ -5,6 +5,7 @@ import {
 } from '$lib/api/generated/study.generated';
 import { authSession } from '$lib/services/auth-session.svelte';
 import { notificationStore } from '$lib/services/notifications.svelte';
+import { nuruStore } from '$lib/services/nuru.svelte';
 
 export interface TrackedGenerationJob {
 	kind: 'material' | 'journal';
@@ -160,6 +161,10 @@ class GenerationTrackerStore {
 							anyCompleted = true;
 							const what =
 								job.types && job.types.length > 0 ? ` (${job.types.join(', ')})` : '';
+							nuruStore.react('happy', `"${job.title}" is ready to study!`, {
+								subtext: what ? `Generated${what}` : 'Jump back to Self-Study Hub.',
+								durationMs: 4500
+							});
 							notificationStore.showToast(
 								`"${job.title}"${what} is ready to study!`,
 								'success',

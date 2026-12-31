@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { Zap, Shield, Send, X, Copy, Trash2 } from '@lucide/svelte';
+	import { Shield, Send, X, Copy, Trash2 } from '@lucide/svelte';
 	import { raw_chats } from '$lib/api/chats';
 	import { getUserFriendlyAiError } from '$lib/utils/ai-error-sanitizer';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { renderMarkdown } from '$lib/utils/markdown';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 
 	interface TutorMsg {
 		role: 'user' | 'assistant';
@@ -88,19 +89,19 @@
 	<!-- Desktop docked right sidebar (380px) + Mobile clamped bottom sheet per GEMINI.md -->
 	<aside
 		class="fixed inset-x-2 bottom-2 z-40 flex h-[72dvh] flex-col overflow-hidden rounded-2xl border border-[var(--nu-outline)] bg-[var(--nu-card)] shadow-2xl md:static md:inset-auto md:h-full md:w-[360px] md:shrink-0 md:rounded-none md:border-t-0 md:border-r-0 md:border-b-0 md:shadow-none"
-		aria-label="Nu-AI Tutor Sidebar"
+		aria-label="Nuru Course Tutor Sidebar"
 	>
 		<!-- Header -->
 		<div class="flex items-center justify-between gap-2 border-b border-[var(--nu-outline)] px-3.5 py-2.5">
 			<div class="flex min-w-0 flex-1 items-center gap-2">
 				<span
-					class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+					class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold"
 					style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
 				>
 					{#if isAssessment}
-						<Shield size={12} class="shrink-0" /> Assessment Mode
+						<Shield size={12} class="shrink-0" /> Nuru · Hints Only
 					{:else}
-						<Zap size={12} class="shrink-0" /> Nu-AI Tutor
+						<NuruMascot mood={sending ? 'thinking' : 'idle'} size={20} /> Nuru
 					{/if}
 				</span>
 				<span class="min-w-0 flex-1 truncate text-[11px] text-[var(--nu-muted)]">{lessonTitle}</span>
@@ -120,7 +121,7 @@
 				<button
 					type="button"
 					onclick={() => onClose?.()}
-					aria-label="Close AI Tutor"
+					aria-label="Close Nuru"
 					class="nu-tactile flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
 				>
 					<X size={16} />
@@ -132,17 +133,15 @@
 		<div class="flex-1 space-y-2.5 overflow-y-auto p-3.5">
 			{#if messages.length === 0}
 				<div class="space-y-3 py-4 text-center">
-					<img
-						src="/study_owl_mascot.png"
-						alt="Nu Owl"
-						class="mx-auto h-16 w-16 object-contain"
-					/>
+					<div class="flex justify-center">
+						<NuruMascot mood={isAssessment ? 'focused' : 'fly-in'} size={84} interactive />
+					</div>
 					<div class="space-y-1">
-						<div class="text-[13.5px] font-bold">Stuck on "{lessonTitle}"?</div>
+						<div class="text-[13.5px] font-bold">Need help with "{lessonTitle}"?</div>
 						<p class="text-[11.5px] text-[var(--nu-muted)]">
 							{isAssessment
-								? 'Assessment Mode gives Socratic hints without spoiling direct answers.'
-								: 'Ask any question grounded in this lesson.'}
+								? 'Nuru gives Socratic hints without spoiling direct answers.'
+								: 'Ask Nuru anything grounded in this lesson.'}
 						</p>
 					</div>
 					<div class="flex flex-wrap justify-center gap-1.5">
@@ -186,9 +185,9 @@
 					</div>
 				{/each}
 				{#if sending}
-					<div class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--nu-surface-container)] px-3 py-2 text-[11.5px] text-[var(--nu-muted)]">
-						<span class="h-2 w-2 animate-bounce rounded-full bg-[var(--nu-primary)]"></span>
-						<span>Nu-AI is thinking...</span>
+					<div class="inline-flex items-center gap-2 rounded-xl bg-[var(--nu-surface-container)] px-3 py-1.5 text-[11.5px] text-[var(--nu-muted)]">
+						<NuruMascot mood="thinking" size={26} />
+						<span>Nuru is thinking...</span>
 					</div>
 				{/if}
 			{/if}

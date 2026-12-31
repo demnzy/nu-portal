@@ -13,6 +13,7 @@
 	import ImageLightboxModal from '$lib/components/modals/ImageLightboxModal.svelte';
 	import SpotlightTourOverlay from '$lib/components/shell/SpotlightTourOverlay.svelte';
 	import TourHelpButton from '$lib/components/shell/TourHelpButton.svelte';
+	import NuruCompanionToast from '$lib/components/brand/NuruCompanionToast.svelte';
 	import { tourStore } from '$lib/services/tour.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
@@ -196,6 +197,7 @@
 	{/if}
 
 	<FloatingCapsuleNav />
+	<NuruCompanionToast />
 	<TourHelpButton />
 	<SpotlightTourOverlay />
 </div>

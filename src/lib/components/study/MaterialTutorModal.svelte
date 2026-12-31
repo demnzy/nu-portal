@@ -19,6 +19,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import 'katex/dist/katex.min.css';
 
 	interface ChatMessage {
@@ -298,7 +299,7 @@
 				} else {
 					messages = [
 						...messages,
-						{ role: 'assistant', text: 'Nu Owl returned an empty response. Please try again.', isError: true }
+						{ role: 'assistant', text: 'Nuru returned an empty response. Please try again.', isError: true }
 					];
 				}
 			} else if (res.data?.quota_locked || res.status === 429) {
@@ -307,12 +308,12 @@
 					...messages,
 					{
 						role: 'assistant',
-						text: res.data?.detail || 'Daily AI Tutor limit reached (15/15). Upgrade to Pro Scholar for unlimited access.',
+						text: res.data?.detail || 'Daily Nuru limit reached (15/15). Upgrade to Pro Scholar for unlimited access.',
 						isError: true
 					}
 				];
 			} else {
-				const errMsg = res.data?.detail || res.data?.error || 'Nu Owl is temporarily unavailable. Please try again.';
+				const errMsg = res.data?.detail || res.data?.error || 'Nuru is temporarily unavailable. Please try again.';
 				messages = [...messages, { role: 'assistant', text: String(errMsg), isError: true }];
 			}
 		} finally {
@@ -363,11 +364,11 @@
 			<!-- Header -->
 			<div class="flex items-center justify-between gap-2 border-b border-[var(--nu-outline)] px-4 py-3">
 				<div class="flex min-w-0 items-center gap-2.5">
-					<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/14">
-						<img src="/study_owl_mascot.png" alt="Nu Owl" class="h-6 w-6 object-contain" />
+					<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--nu-primary)]/12">
+						<NuruMascot mood={sending ? 'thinking' : 'reading'} size={34} interactive />
 					</span>
 					<div class="min-w-0">
-						<h2 class="nu-heading truncate text-[15px] font-extrabold">Nu Owl Study Tutor</h2>
+						<h2 class="nu-heading truncate text-[15px] font-extrabold">Nuru Study Companion</h2>
 						<p class="truncate text-[11px] text-[var(--nu-muted)]">{matTitle}</p>
 					</div>
 				</div>
@@ -466,9 +467,9 @@
 				<div bind:this={chatScrollEl} class="flex-1 space-y-3 overflow-y-auto bg-[var(--nu-surface)] p-4">
 					{#if messages.length === 0}
 						<div class="rounded-2xl border border-[var(--nu-primary)]/20 bg-[var(--nu-primary)]/6 p-4 space-y-2">
-							<div class="flex items-center gap-2">
-								<img src="/study_owl_mascot.png" alt="Nu Owl" class="h-6 w-6 object-contain" />
-								<span class="text-[12px] font-extrabold text-[var(--nu-primary)]">Nu Owl · Grounded Tutor</span>
+							<div class="flex items-center gap-2.5">
+								<NuruMascot mood="fly-in" size={48} interactive />
+								<span class="text-[12.5px] font-extrabold text-[var(--nu-primary)]">Nuru · Grounded Study Guide</span>
 							</div>
 							<p class="text-[12.5px] leading-relaxed text-[var(--nu-on-surface)]">
 								I've loaded <strong>{matTitle}</strong>. Ask me to explain tough concepts, break down formulas, quiz you, or recommend YouTube tutorials!
@@ -491,9 +492,9 @@
 								>
 									<div class="flex items-center justify-between gap-2">
 										<div class="flex items-center gap-1.5">
-											<img src="/study_owl_mascot.png" alt="Nu Owl" class="h-4.5 w-4.5 object-contain" />
+											<NuruMascot mood={msg.isError ? 'encouraging' : 'idle'} size={22} />
 											<span class="text-[11px] font-extrabold {msg.isError ? 'text-amber-600' : 'text-[var(--nu-primary)]'}">
-												{msg.isError ? 'Nu Owl · Notice' : 'Nu Owl'}
+												{msg.isError ? 'Nuru · Notice' : 'Nuru'}
 											</span>
 										</div>
 										<button
@@ -563,8 +564,8 @@
 
 					{#if sending}
 						<div class="inline-flex items-center gap-2 rounded-xl border border-[var(--nu-primary)]/20 bg-[var(--nu-card)] px-3.5 py-2 text-[12px] font-semibold text-[var(--nu-muted)]">
-							<Loader2 size={14} class="animate-spin text-[var(--nu-primary)]" />
-							<span>Nu Owl is thinking...</span>
+							<NuruMascot mood="thinking" size={28} />
+							<span>Nuru is thinking...</span>
 						</div>
 					{/if}
 				</div>
