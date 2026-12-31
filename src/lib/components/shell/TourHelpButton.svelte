@@ -18,6 +18,7 @@
 		if (
 			['', '/', '/login', '/signup', '/onboarding', '/auth-callback'].includes(clean) ||
 			clean.startsWith('/accept-invite/') ||
+			clean.startsWith('/verify/') ||
 			clean.includes('/exams/') ||
 			clean.startsWith('/self-study/exam') ||
 			clean.startsWith('/self-study/duel')

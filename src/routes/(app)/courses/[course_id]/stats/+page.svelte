@@ -11,19 +11,26 @@
 		Trophy,
 		Users,
 		Calendar,
-		Share2
+		Share2,
+		ShieldCheck,
+		Linkedin,
+		Copy,
+		ExternalLink
 	} from '@lucide/svelte';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import { raw_enrollments } from '$lib/api/enrollments';
 	import { generate_course_certificate } from '$lib/api/courses';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
+	import { buildLinkedInAddCertUrl, buildVerifyUrl } from '$lib/utils/certificates';
 
 	let courseId = $derived(page.params.course_id ?? '');
 	let loading = $state(true);
 	let stats = $state<any>(null);
 	let mintingCert = $state(false);
 	let certUrl = $state<string | null>(null);
+	let credentialId = $state<string | null>(null);
 
 	/** 1:1 port of format_time_ascension in NU-Front/src/course_stats.py */
 	function formatTimeAscension(seconds: number): string {
@@ -60,6 +67,9 @@
 				if (res.data.certificate_download_url) {
 					certUrl = res.data.certificate_download_url;
 				}
+				if (res.data.credential_id) {
+					credentialId = String(res.data.credential_id);
+				}
 			}
 		} finally {
 			loading = false;
@@ -77,6 +87,9 @@
 			const res = await generate_course_certificate(undefined, courseId);
 			if (res.ok && res.data) {
 				const url = res.data.certificate_url || res.data.certificate_download_url || res.data.url;
+				if (res.data.credential_id) {
+					credentialId = String(res.data.credential_id);
+				}
 				if (url) {
 					certUrl = url;
 					notificationStore.showToast('Verified Certificate ready!', 'success');
@@ -115,6 +128,20 @@
 	);
 	let leaderboardRank = $derived(stats?.leaderboard_rank ?? null);
 	let totalCompleters = $derived(Number(stats?.total_completers ?? 0));
+	let issuesCertificate = $derived(stats?.auto_certificate !== false);
+	let verifyUrl = $derived(credentialId ? buildVerifyUrl(credentialId) : null);
+	let linkedInUrl = $derived.by(() => {
+		if (!credentialId) return null;
+		const dt = stats?.completed_at ? new Date(stats.completed_at) : new Date();
+		return buildLinkedInAddCertUrl({
+			name: stats?.course_title || 'Nu Age Course',
+			orgName: stats?.organisation_name || stats?.org_name || 'Nu Age',
+			issueYear: Number.isNaN(dt.getTime()) ? new Date().getFullYear() : dt.getFullYear(),
+			issueMonth: Number.isNaN(dt.getTime()) ? new Date().getMonth() + 1 : dt.getMonth() + 1,
+			credentialId,
+			verifyUrl: verifyUrl ?? undefined
+		});
+	});
 </script>
 
 <svelte:head>
@@ -150,23 +177,26 @@
 		{:else}
 			<!-- Celebratory Achievement Hero matching NU-Front/src/course_stats.py -->
 			<div
-				class="nu-card space-y-2 p-5"
+				class="nu-card flex items-center justify-between gap-3 p-5"
 				style="border-color: color-mix(in srgb, var(--nu-primary) 35%, var(--nu-outline));"
 			>
-				<span
-					class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400"
-					style="background: color-mix(in srgb, #10B981 14%, transparent);"
-				>
-					<CheckCircle2 size={12} /> Course Completed · 100%
-				</span>
-				<h1 class="nu-heading text-[20px] font-extrabold leading-snug">
-					{stats.course_title || 'Course Results & Stats'}
-				</h1>
-				{#if stats.completed_at}
-					<div class="inline-flex items-center gap-1.5 text-[12px] text-[var(--nu-muted)]">
-						<Calendar size={13} /> Completed on {fmtDate(stats.completed_at)}
-					</div>
-				{/if}
+				<div class="min-w-0 space-y-2">
+					<span
+						class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400"
+						style="background: color-mix(in srgb, #10B981 14%, transparent);"
+					>
+						<CheckCircle2 size={12} /> Course Completed · 100%
+					</span>
+					<h1 class="nu-heading text-[20px] font-extrabold leading-snug">
+						{stats.course_title || 'Course Results & Stats'}
+					</h1>
+					{#if stats.completed_at}
+						<div class="inline-flex items-center gap-1.5 text-[12px] text-[var(--nu-muted)]">
+							<Calendar size={13} /> Completed on {fmtDate(stats.completed_at)}
+						</div>
+					{/if}
+				</div>
+				<NuruMascot mood="celebrating" size={58} interactive class="shrink-0" />
 			</div>
 
 			<!-- Bento Performance Metrics Grid (1:1 keys from NU-Front/src/course_stats.py) -->
@@ -215,40 +245,88 @@
 			</div>
 
 			<!-- Verified Certificate Card -->
-			<div class="nu-card space-y-3 p-5">
-				<div class="flex items-start gap-3">
-					<div
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--nu-primary)]"
-						style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent);"
-					>
-						<Award size={22} />
+			{#if issuesCertificate}
+				<div class="nu-card space-y-3.5 p-5">
+					<div class="flex items-start gap-3">
+						<div
+							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--nu-primary)]"
+							style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent);"
+						>
+							<Award size={22} />
+						</div>
+						<div class="min-w-0 flex-1">
+							<h2 class="nu-heading text-[15px] font-bold">Verified Certificate of Completion</h2>
+							<p class="text-[12px] text-[var(--nu-muted)]">
+								Download your official PDF with an embedded QR code, share your verification link, or add it straight to LinkedIn.
+							</p>
+						</div>
 					</div>
-					<div class="min-w-0 flex-1">
-						<h2 class="nu-heading text-[15px] font-bold">Certificate of Completion</h2>
-						<p class="text-[12px] text-[var(--nu-muted)]">
-							Your official credential is authenticated and verifiable across the Nu Age network.
-						</p>
+
+					{#if credentialId}
+						<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3.5 py-2.5 text-[12px]">
+							<div class="flex items-center gap-2">
+								<ShieldCheck size={15} class="text-emerald-500" />
+								<span class="text-[var(--nu-muted)]">Credential ID:</span>
+								<span class="font-mono font-extrabold">{credentialId}</span>
+							</div>
+							<div class="flex items-center gap-2">
+								<button
+									type="button"
+									onclick={() => verifyUrl && safeSetClipboard(verifyUrl, 'Verification link copied!')}
+									class="nu-tactile inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--nu-primary)] hover:underline"
+								>
+									<Copy size={12} /> Copy Verify Link
+								</button>
+								<a
+									href="/verify/{credentialId}"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--nu-muted)] no-underline hover:text-[var(--nu-on-surface)]"
+								>
+									Verify <ExternalLink size={11} />
+								</a>
+							</div>
+						</div>
+					{/if}
+
+					<div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+						<button
+							type="button"
+							disabled={mintingCert}
+							onclick={handleGenerateCertificate}
+							class="nu-btn-primary nu-tactile h-10 w-full justify-center px-5 text-[13px] sm:w-auto"
+						>
+							<Download size={15} />
+							<span>{mintingCert ? 'Generating Certificate…' : certUrl ? 'Download Certificate PDF' : 'Generate Certificate'}</span>
+						</button>
+
+						{#if linkedInUrl}
+							<a
+								href={linkedInUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="nu-tactile inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0A66C2] px-4 text-[13px] font-bold text-white no-underline shadow-sm hover:opacity-95 sm:w-auto"
+							>
+								<Linkedin size={15} /> Add to LinkedIn
+							</a>
+						{/if}
+
+						<a
+							href="/courses/{courseId}/view"
+							class="nu-btn-outline nu-tactile h-10 w-full justify-center px-4 text-[12.5px] no-underline sm:w-auto"
+						>
+							Review Course
+						</a>
 					</div>
 				</div>
-
-				<div class="flex flex-wrap items-center gap-2">
-					<button
-						type="button"
-						disabled={mintingCert}
-						onclick={handleGenerateCertificate}
-						class="nu-btn-primary nu-tactile h-10 px-5 text-[13px]"
-					>
-						<Download size={15} />
-						<span>{mintingCert ? 'Generating Certificate…' : 'Download Certificate'}</span>
-					</button>
-					<a
-						href="/courses/{courseId}/view"
-						class="nu-btn-outline nu-tactile h-10 px-4 text-[12.5px] no-underline"
-					>
+			{:else}
+				<div class="nu-card flex items-center justify-between gap-3 p-4 text-[12.5px] text-[var(--nu-muted)]">
+					<span>This course does not issue a completion certificate.</span>
+					<a href="/courses/{courseId}/view" class="nu-btn-outline h-8.5 shrink-0 px-3 text-[12px] no-underline">
 						Review Course
 					</a>
 				</div>
-			</div>
+			{/if}
 		{/if}
 	</div>
 {/if}

@@ -752,7 +752,7 @@
 		</nav>
 
 		<div class="flex shrink-0 items-center gap-1.5">
-			{#if progressPct === 100}
+			{#if progressPct === 100 && courseData?.auto_certificate !== false}
 				<button
 					type="button"
 					onclick={handleCertificate}

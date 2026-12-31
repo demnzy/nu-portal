@@ -119,6 +119,7 @@
 	// Visibility & Instructor form
 	let visibility = $state<'false' | 'organisation' | 'true'>('false');
 	let teacherId = $state('none');
+	let autoCertificate = $state(true);
 	let savingAccess = $state(false);
 
 	// Delete confirmation
@@ -155,6 +156,7 @@
 				const rawCatId = course.category_id ?? (typeof course.category === 'object' ? course.category?.id : null);
 				categoryId = rawCatId ? String(rawCatId) : categories[0]?.id ? String(categories[0].id) : '';
 				teacherId = course.teacher_id ? String(course.teacher_id) : 'none';
+				autoCertificate = course.auto_certificate !== false;
 
 				const rawPub = String(course.public ?? 'false').toLowerCase();
 				if (['true', 'public', 'published'].includes(rawPub)) visibility = 'true';
@@ -193,7 +195,8 @@
 		try {
 			const res = await update_course_settings(undefined, courseId, {
 				public: visibility,
-				teacher_id: teacherId || 'none'
+				teacher_id: teacherId || 'none',
+				auto_certificate: autoCertificate
 			});
 			if (res.ok && !res.data?.error) {
 				notificationStore.showToast('Visibility & instructor settings saved!', 'success');
@@ -422,6 +425,20 @@
 					</select>
 				</label>
 			{/if}
+
+			<label class="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3.5">
+				<div class="space-y-0.5">
+					<div class="text-[13px] font-extrabold">Issue Verified Completion Certificate</div>
+					<p class="text-[11.5px] text-[var(--nu-muted)]">
+						Automatically issue a verifiable PDF certificate with Credential ID, QR code, and 1-click LinkedIn badge when learners reach 100%.
+					</p>
+				</div>
+				<input
+					type="checkbox"
+					bind:checked={autoCertificate}
+					class="mt-1 h-4.5 w-4.5 shrink-0 accent-[var(--nu-primary)]"
+				/>
+			</label>
 
 			<div class="flex justify-end">
 				<button type="submit" disabled={savingAccess} class="nu-btn-primary nu-tactile h-9.5 px-4 text-[12.5px]">

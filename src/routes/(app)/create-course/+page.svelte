@@ -375,7 +375,7 @@
 				image_filename: null,
 				image_url: aiDraft.recommended_cover_image || null,
 				public: 'false',
-				auto_certificate: true,
+				auto_certificate: autoCertificate,
 				supervised: false,
 				is_freelance: isFreelance,
 				teacher_id: isFreelance ? uid : null,
