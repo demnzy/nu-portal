@@ -104,9 +104,14 @@
 
 	let enrolledIdSet = $derived(new Set(enrollments.map((e) => String(e.course_id ?? e.id))));
 
-	// Explore MUST only show courses the learner has NOT enrolled in
+	// Explore MUST only show published/org-visible courses the learner has NOT enrolled in (never drafts)
 	let unenrolledCourses = $derived(
-		allCourses.filter((c) => !enrolledIdSet.has(String(c.id)))
+		allCourses.filter((c) => {
+			if (enrolledIdSet.has(String(c.id))) return false;
+			const vis = String(c.public ?? '').trim().toLowerCase();
+			if (vis === 'false' || vis === 'draft') return false;
+			return true;
+		})
 	);
 
 	let categories = $derived.by(() => {
@@ -145,16 +150,27 @@
 	async function loadAll() {
 		loading = true;
 		try {
-			const [coursesRes, enrolledRes, plRes, spRes] = await Promise.allSettled([
-				get_courses(),
+			// 1:1 with NU-Front/src/courses.py: fetch public courses + caller's organisation courses (never drafts)
+			const [publicRes, orgRes, enrolledRes, plRes, spRes] = await Promise.allSettled([
+				get_courses(undefined, { is_public: 'true' }),
+				get_courses(undefined, { is_public: 'organisation' }),
 				getEnrollments(),
 				get_all_playlists(),
 				get_my_spaces()
 			]);
 
-			if (coursesRes.status === 'fulfilled' && coursesRes.value.ok && Array.isArray(coursesRes.value.data)) {
-				allCourses = coursesRes.value.data;
+			const mergedMap = new Map<string, any>();
+			if (publicRes.status === 'fulfilled' && publicRes.value.ok && Array.isArray(publicRes.value.data)) {
+				for (const c of publicRes.value.data) {
+					if (c?.id) mergedMap.set(String(c.id), c);
+				}
 			}
+			if (orgRes.status === 'fulfilled' && orgRes.value.ok && Array.isArray(orgRes.value.data)) {
+				for (const c of orgRes.value.data) {
+					if (c?.id) mergedMap.set(String(c.id), c);
+				}
+			}
+			allCourses = Array.from(mergedMap.values());
 			if (enrolledRes.status === 'fulfilled' && Array.isArray(enrolledRes.value)) {
 				enrollments = enrolledRes.value;
 			}
