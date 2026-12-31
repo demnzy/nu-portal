@@ -79,15 +79,47 @@
 		}
 	});
 
-	let heroSubtitle = $derived(
-		stage === 'persona'
+	let heroSubtitle = $derived.by(() => {
+		if (stage === 'otp') return 'Secure 2-step verification keeps your account safe.';
+		if (stage === 'confirmation') {
+			return selectedPersona === 'admin'
+				? 'Your Nu Age admin account is ready. Set up your organisation next.'
+				: selectedPersona === 'teacher'
+					? 'Your Nu Age instructor account is ready to start publishing.'
+					: 'Your Nu Age account and 24/7 AI Study Tutor are ready.';
+		}
+		if (selectedPersona === 'admin') {
+			return 'Launch and manage your academy, faculty, and cohorts from one hub.';
+		}
+		if (selectedPersona === 'teacher') {
+			return 'Teach smarter with AI-assisted course authoring and live cohort tools.';
+		}
+		return stage === 'persona'
 			? 'Personalize your learning journey or institutional workspace from day one.'
-			: stage === 'form'
-				? 'Start learning today with interactive courses and smart study tools.'
-				: stage === 'otp'
-					? 'Secure 2-step verification keeps your account safe.'
-					: 'Your Nu Age account and 24/7 AI Study Tutor are ready.'
-	);
+			: 'Start learning today with interactive courses and smart study tools.';
+	});
+
+	let heroBullets = $derived.by(() => {
+		if (selectedPersona === 'admin') {
+			return [
+				'Create your branded academy & invite faculty',
+				'Manage cohorts, Course Spaces & proctored exams',
+				'Track student progress, seats & gradebook analytics'
+			];
+		}
+		if (selectedPersona === 'teacher') {
+			return [
+				'Publish structured courses, lessons & code labs',
+				'Run proctored cohort exams with auto-grading',
+				'Collaborate inside your school or academy workspace'
+			];
+		}
+		return [
+			'Free access to interactive courses & playlists',
+			'Smart flashcards, quizzes & timed CBT drills',
+			'Study partners, 1v1 duels & verifiable certificates'
+		];
+	});
 
 	function startCooldown(sec = 60) {
 		resendCooldown = sec;
@@ -242,18 +274,12 @@
 				<p class="text-[11px] leading-snug text-[var(--nu-muted)]">{heroSubtitle}</p>
 
 				<div class="mt-1 space-y-1.5 text-left text-[11px] text-[var(--nu-muted)]">
-					<div class="flex items-center gap-1.5">
-						<CheckCircle2 size={13} class="shrink-0 text-[var(--nu-primary)]" />
-						<span>Free access to interactive courses</span>
-					</div>
-					<div class="flex items-center gap-1.5">
-						<CheckCircle2 size={13} class="shrink-0 text-[var(--nu-primary)]" />
-						<span>Smart flashcards & timed CBT drills</span>
-					</div>
-					<div class="flex items-center gap-1.5">
-						<CheckCircle2 size={13} class="shrink-0 text-[var(--nu-primary)]" />
-						<span>Personalized quizzes and certificates</span>
-					</div>
+					{#each heroBullets as bullet}
+						<div class="flex items-center gap-1.5">
+							<CheckCircle2 size={13} class="shrink-0 text-[var(--nu-primary)]" />
+							<span>{bullet}</span>
+						</div>
+					{/each}
 				</div>
 			</div>
 

@@ -38,9 +38,21 @@ export const TOURS: Record<string, TourDefinition> = {
 				body: 'Pick up right where you left off in your enrolled courses, or jump into the full catalog.'
 			},
 			{
+				target: '[data-tour="dash-self-study"]',
+				requireTarget: true,
+				title: 'Self-Study Hub',
+				body: 'Access Self-Study right from your Dashboard. Upload lecture notes or PDFs to generate flashcards, quick quizzes, timed CBT exams, and 1v1 Quickfire Duels.'
+			},
+			{
+				target: '[data-tour="dash-network"]',
+				requireTarget: true,
+				title: 'Student Network',
+				body: 'Find coursemates from your campus, pair up as Study Partners to build daily Duo Streaks, and send 1v1 duel challenges right from here.'
+			},
+			{
 				target: '[data-testid="floating-capsule-nav"]',
 				title: 'Navigate the Portal',
-				body: 'Use this bottom bar to switch between Home, Nu-Chat, Courses & Self-Study, Alerts, Organisations, and your Profile.'
+				body: 'Use this bottom bar to switch between Home, Nu-Chat, Courses, Alerts, Organisations, and your Profile.'
 			}
 		]
 	},
@@ -64,8 +76,8 @@ export const TOURS: Record<string, TourDefinition> = {
 			{
 				target: '[data-testid="nav-pill-learn"]',
 				requireTarget: true,
-				title: 'Courses & Learning Hub',
-				body: 'Browse enrolled courses, explore new topics, follow curated playlists, join Course Spaces, or open the Self-Study Hub.'
+				title: 'Courses, Playlists & Spaces',
+				body: 'Browse enrolled courses, explore new topics, follow curated playlists, and join collaborative Course Spaces.'
 			},
 			{
 				target: '[data-testid="nav-pill-alerts"]',

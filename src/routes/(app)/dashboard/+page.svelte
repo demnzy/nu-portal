@@ -466,6 +466,7 @@
 			<!-- Self-Study Hub -->
 			<a
 				href="/self-study"
+				data-tour="dash-self-study"
 				class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline"
 			>
 				<div class="min-w-0 flex-1 space-y-2">
@@ -499,6 +500,7 @@
 			<!-- Student Network -->
 			<a
 				href="/network"
+				data-tour="dash-network"
 				class="nu-card nu-tactile flex items-center justify-between gap-3 p-4 no-underline"
 			>
 				<div class="min-w-0 flex-1 space-y-2">
