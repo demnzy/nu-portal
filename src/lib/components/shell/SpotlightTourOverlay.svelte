@@ -14,11 +14,20 @@
 	let spot = $state<SpotRect | null>(null);
 	let vw = $state(1024);
 	let vh = $state(768);
+	let cardHeight = $state(210);
+	let touchStartX = 0;
+
+	let isMobile = $derived(vw < 640);
+
+	function readViewport() {
+		if (!browser) return;
+		vw = window.visualViewport?.width ?? window.innerWidth;
+		vh = window.visualViewport?.height ?? window.innerHeight;
+	}
 
 	function measureTarget() {
 		if (!browser) return;
-		vw = window.innerWidth;
-		vh = window.innerHeight;
+		readViewport();
 		const step = tourStore.currentStep;
 		if (!step?.target) {
 			spot = null;
@@ -30,13 +39,18 @@
 			return;
 		}
 		const r = el.getBoundingClientRect();
-		const pad = 8;
-		spot = {
-			top: Math.max(6, r.top - pad),
-			left: Math.max(6, r.left - pad),
-			width: Math.min(vw - 12, r.width + pad * 2),
-			height: Math.min(vh - 12, r.height + pad * 2)
-		};
+		const pad = vw < 640 ? 6 : 8;
+		const top = Math.max(6, r.top - pad);
+		const bottom = Math.min(vh - 6, r.bottom + pad);
+		const left = Math.max(6, r.left - pad);
+		const right = Math.min(vw - 6, r.right + pad);
+		const width = Math.max(0, right - left);
+		const height = Math.max(0, bottom - top);
+		if (width < 4 || height < 4) {
+			spot = null;
+			return;
+		}
+		spot = { top, left, width, height };
 	}
 
 	$effect(() => {
@@ -44,46 +58,75 @@
 			spot = null;
 			return;
 		}
+		readViewport();
 		const step = tourStore.currentStep;
 		if (step?.target) {
 			const el = findVisibleTourTarget(step.target);
 			if (el) {
-				el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+				const r = el.getBoundingClientRect();
+				const isFixedBottom = r.bottom > vh - 110 && r.height < 110;
+				if (!isFixedBottom) {
+					el.scrollIntoView({
+						behavior: 'smooth',
+						block: vw < 640 ? 'start' : 'center',
+						inline: 'nearest'
+					});
+				}
 			}
 		}
-		// Measure immediately and after smooth scroll settles
 		measureTarget();
-		const t1 = setTimeout(measureTarget, 140);
-		const t2 = setTimeout(measureTarget, 360);
-		const t3 = setTimeout(measureTarget, 650);
+		const t1 = setTimeout(measureTarget, 150);
+		const t2 = setTimeout(measureTarget, 380);
+		const t3 = setTimeout(measureTarget, 680);
 
 		const onUpdate = () => measureTarget();
 		window.addEventListener('resize', onUpdate);
+		window.visualViewport?.addEventListener('resize', onUpdate);
+		window.visualViewport?.addEventListener('scroll', onUpdate);
 		document.addEventListener('scroll', onUpdate, true);
 		return () => {
 			clearTimeout(t1);
 			clearTimeout(t2);
 			clearTimeout(t3);
 			window.removeEventListener('resize', onUpdate);
+			window.visualViewport?.removeEventListener('resize', onUpdate);
+			window.visualViewport?.removeEventListener('scroll', onUpdate);
 			document.removeEventListener('scroll', onUpdate, true);
 		};
 	});
 
 	let cardStyle = $derived.by(() => {
-		const cardWidth = Math.min(340, vw - 24);
+		const h = Math.max(150, Math.min(cardHeight || 200, vh - 32));
+
+		// Mobile: clean edge-to-edge docked sheet (top or bottom so it NEVER covers the spotlight)
+		if (isMobile) {
+			if (!spot) {
+				return 'left: 12px; right: 12px; top: 50%; transform: translateY(-50%);';
+			}
+			const spotCenterY = spot.top + spot.height / 2;
+			const spotInLowerHalf = spotCenterY > vh * 0.52;
+			if (spotInLowerHalf) {
+				return 'left: 10px; right: 10px; top: max(12px, env(safe-area-inset-top));';
+			}
+			return 'left: 10px; right: 10px; bottom: max(12px, env(safe-area-inset-bottom));';
+		}
+
+		// Desktop: smart viewport-clamped floating tooltip using real measured height
+		const cardWidth = Math.min(352, vw - 24);
 		if (!spot) {
 			return `top: 50%; left: 50%; transform: translate(-50%, -50%); width: ${cardWidth}px;`;
 		}
-		const estCardHeight = 205;
 		const spaceBelow = vh - (spot.top + spot.height);
 		const spaceAbove = spot.top;
 		let top: number;
-		if (spaceBelow >= estCardHeight + 16) {
+		if (spaceBelow >= h + 18) {
 			top = spot.top + spot.height + 14;
-		} else if (spaceAbove >= estCardHeight + 16) {
-			top = spot.top - estCardHeight - 14;
+		} else if (spaceAbove >= h + 18) {
+			top = spot.top - h - 14;
+		} else if (spaceBelow >= spaceAbove) {
+			top = Math.max(12, vh - h - 14);
 		} else {
-			top = Math.max(14, Math.min(vh - estCardHeight - 14, (vh - estCardHeight) / 2));
+			top = 14;
 		}
 		const idealLeft = spot.left + spot.width / 2 - cardWidth / 2;
 		const left = Math.max(12, Math.min(vw - cardWidth - 12, idealLeft));
@@ -100,6 +143,18 @@
 			e.preventDefault();
 			tourStore.prev();
 		}
+	}
+
+	function onCardTouchStart(e: TouchEvent) {
+		if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+	}
+
+	function onCardTouchEnd(e: TouchEvent) {
+		if (e.changedTouches.length !== 1) return;
+		const dx = e.changedTouches[0].clientX - touchStartX;
+		if (Math.abs(dx) < 52) return;
+		if (dx < 0) tourStore.next();
+		else tourStore.prev();
 	}
 </script>
 
@@ -150,19 +205,23 @@
 			></div>
 		{/if}
 
-		<!-- Positioned Tour Card -->
+		<!-- Responsive Tour Card (Mobile Docked Sheet / Desktop Smart Tooltip) -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
-			class="nu-card nu-fade-up fixed z-[85] space-y-3 p-4 shadow-2xl transition-all duration-200"
+			bind:clientHeight={cardHeight}
+			ontouchstart={onCardTouchStart}
+			ontouchend={onCardTouchEnd}
+			class="nu-card nu-fade-up fixed z-[85] max-h-[46dvh] space-y-2.5 overflow-y-auto p-3.5 shadow-2xl transition-all duration-200 sm:max-h-none sm:space-y-3 sm:p-4"
 			style={cardStyle}
 		>
 			<div class="flex items-start justify-between gap-2">
-				<div class="flex items-center gap-2">
-					<NuruMascot mood={idx === 0 ? 'wave' : idx === total - 1 ? 'happy' : 'idea'} size={38} interactive />
-					<div class="flex flex-col">
+				<div class="flex min-w-0 items-center gap-2">
+					<NuruMascot mood={idx === 0 ? 'wave' : idx === total - 1 ? 'happy' : 'idea'} size={isMobile ? 32 : 38} interactive />
+					<div class="min-w-0 flex flex-col">
 						<span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">
 							Nuru Guide · {idx + 1}/{total}
 						</span>
-						<span class="text-[11px] font-semibold text-[var(--nu-muted)]">
+						<span class="truncate text-[11px] font-semibold text-[var(--nu-muted)]">
 							{tourStore.activeTour?.label || 'Walkthrough'}
 						</span>
 					</div>
@@ -171,20 +230,20 @@
 					type="button"
 					onclick={() => tourStore.close(true)}
 					aria-label="Skip walkthrough"
-					class="nu-tactile flex h-6 w-6 items-center justify-center rounded-md text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)] hover:text-[var(--nu-on-surface)]"
+					class="nu-tactile flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)] hover:text-[var(--nu-on-surface)]"
 				>
-					<X size={14} />
+					<X size={15} />
 				</button>
 			</div>
 
 			<div class="space-y-1">
-				<h3 class="nu-heading text-[16px] font-extrabold leading-snug">{step.title}</h3>
-				<p class="text-[12.5px] leading-relaxed text-[var(--nu-muted)]">{step.body}</p>
+				<h3 class="nu-heading text-[15px] font-extrabold leading-snug sm:text-[16px]">{step.title}</h3>
+				<p class="text-[12px] leading-relaxed text-[var(--nu-muted)] sm:text-[12.5px]">{step.body}</p>
 			</div>
 
 			<div class="flex items-center justify-between gap-2 pt-1">
 				<!-- Progress Dots -->
-				<div class="flex items-center gap-1">
+				<div class="flex flex-wrap items-center gap-1">
 					{#each tourStore.activeSteps as _, di}
 						<span
 							class="h-1.5 rounded-full transition-all {di === idx
@@ -194,7 +253,7 @@
 					{/each}
 				</div>
 
-				<div class="flex items-center gap-1.5">
+				<div class="flex shrink-0 items-center gap-1.5">
 					{#if idx > 0}
 						<button
 							type="button"

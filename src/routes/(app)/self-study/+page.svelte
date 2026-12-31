@@ -1609,12 +1609,12 @@
 								</div>
 								<div class="space-y-1.5">
 									{#each activePartnership.recent_challenges as ch (ch.id)}
-										<div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2">
-											<div class="min-w-0">
-												<div class="truncate text-[12.5px] font-bold">
+										<div class="flex flex-col items-stretch justify-between gap-2.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2.5 sm:flex-row sm:items-center">
+											<div class="min-w-0 flex-1 space-y-0.5">
+												<div class="line-clamp-2 text-[12.5px] font-bold leading-snug">
 													⚔️ {ch.title || `Quickfire Duel (${ch.total_questions ?? 10} Qs)`}
 												</div>
-												<div class="text-[11px] font-semibold {ch.needs_my_response ? 'text-orange-500' : ch.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--nu-muted)]'}">
+												<div class="text-[11px] font-semibold {ch.needs_my_response ? 'text-orange-600 dark:text-orange-400' : ch.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--nu-muted)]'}">
 													{ch.needs_my_response
 														? 'Your turn to play!'
 														: ch.status === 'completed'
@@ -1624,7 +1624,7 @@
 											</div>
 											<a
 												href="/self-study/duel/{ch.id}"
-												class="{ch.needs_my_response ? 'nu-btn-primary' : 'nu-btn-outline'} nu-tactile h-8 shrink-0 px-3 text-[11.5px] no-underline"
+												class="{ch.needs_my_response ? 'nu-btn-primary' : 'nu-btn-outline'} nu-tactile h-8.5 w-full shrink-0 justify-center px-3 text-[11.5px] no-underline sm:h-8 sm:w-auto"
 											>
 												{ch.needs_my_response ? 'Play Duel' : 'View'}
 											</a>

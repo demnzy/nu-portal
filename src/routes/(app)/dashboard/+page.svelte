@@ -228,22 +228,22 @@
 		<!-- ── 2. INCOMING DUEL BANNER (only if live pending challenge exists) ── -->
 		{#if pendingDuel}
 			<section
-				class="nu-fade-up flex flex-col items-start justify-between gap-3 rounded-2xl border border-orange-500/40 bg-orange-500/12 px-4 py-3 sm:flex-row sm:items-center"
+				class="nu-fade-up flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-orange-500/40 bg-orange-500/12 px-4 py-3.5 sm:flex-row sm:items-center"
 			>
-				<div class="flex items-center gap-3 min-w-0">
-					<NuruMascot mood="surprised" size={44} />
-					<div class="min-w-0">
-						<div class="truncate text-[13px] font-extrabold text-orange-400">
-							⚔️ {pendingDuel.challenger_name || 'Partner'} challenged you to a 15-Q Duel!
+				<div class="flex w-full min-w-0 items-start gap-3 sm:items-center">
+					<NuruMascot mood="surprised" size={44} class="shrink-0" />
+					<div class="min-w-0 flex-1 space-y-0.5">
+						<div class="text-[13px] font-extrabold leading-snug text-orange-600 dark:text-orange-400">
+							⚔️ {pendingDuel.challenger_name || 'Partner'} challenged you to a {pendingDuel.total_questions ?? 15}-Q Duel!
 						</div>
-						<div class="truncate text-[11.5px] text-[var(--nu-muted)]">
+						<div class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">
 							{pendingDuel.title || 'Quickfire Duel'} · Beat their score!
 						</div>
 					</div>
 				</div>
 				<a
 					href="/self-study/duel/{pendingDuel.id}"
-					class="nu-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-bold text-white no-underline"
+					class="nu-tactile inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-bold text-white no-underline sm:w-auto"
 				>
 					Play Duel Now <ArrowRight size={14} />
 				</a>
@@ -253,14 +253,14 @@
 		<!-- ── 3. STREAK RETENTION CARD (dashboard.py lines 813-900) ── -->
 		{#if streak <= 1}
 			<section
-				class="nu-fade-up flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 sm:flex-row sm:items-center"
+				class="nu-fade-up flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3.5 sm:flex-row sm:items-center"
 			>
-				<div class="flex items-center gap-3 min-w-0">
-					<NuruMascot mood="encouraging" size={44} />
-					<div class="min-w-0">
-						<div class="flex items-center gap-2">
-							<span class="truncate text-[13px] font-extrabold">Day 1 Complete! Reach Day 2 Today</span>
-							<span class="shrink-0 rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-400">
+				<div class="flex w-full min-w-0 items-start gap-3 sm:items-center">
+					<NuruMascot mood="encouraging" size={44} class="shrink-0" />
+					<div class="min-w-0 flex-1 space-y-0.5">
+						<div class="flex flex-wrap items-center gap-1.5">
+							<span class="text-[13px] font-extrabold leading-snug">Day 1 Complete! Reach Day 2 Today</span>
+							<span class="shrink-0 rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
 								🔥 Reach Day 2
 							</span>
 						</div>
@@ -271,7 +271,7 @@
 				</div>
 				<a
 					href="/self-study?tab=quizzes"
-					class="nu-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-extrabold text-white no-underline"
+					class="nu-tactile inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-extrabold text-white no-underline sm:w-auto"
 				>
 					<Zap size={14} />
 					<span>Quick Practice (60s) →</span>
