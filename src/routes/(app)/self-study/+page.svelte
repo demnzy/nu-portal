@@ -925,7 +925,7 @@
 	</div>
 
 	<!-- 4-Tab Bar -->
-	<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+	<div data-tour="self-study-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1">
 		{#each [
 			{ id: 'vault', label: 'Study Vault', icon: Brain, count: materials.length },
 			{ id: 'journals', label: 'Journals', icon: BookMarked, count: journals.length },

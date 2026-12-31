@@ -11,6 +11,9 @@
 	import NotificationsDrawer from '$lib/components/modals/NotificationsDrawer.svelte';
 	import ThemeSwitcherModal from '$lib/components/modals/ThemeSwitcherModal.svelte';
 	import ImageLightboxModal from '$lib/components/modals/ImageLightboxModal.svelte';
+	import SpotlightTourOverlay from '$lib/components/shell/SpotlightTourOverlay.svelte';
+	import TourHelpButton from '$lib/components/shell/TourHelpButton.svelte';
+	import { tourStore } from '$lib/services/tour.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { generationTracker } from '$lib/services/generation-tracker.svelte';
@@ -80,6 +83,9 @@
 			}
 			void notificationStore.sync(false);
 			generationTracker.hydrate();
+			if (path.replace(/\/+$/, '') === '/dashboard' && !tourStore.hasSeen('dashboard')) {
+				setTimeout(() => tourStore.startFirstLoginTourIfNeeded(page.url.pathname), 750);
+			}
 		}
 	});
 
@@ -190,4 +196,6 @@
 	{/if}
 
 	<FloatingCapsuleNav />
+	<TourHelpButton />
+	<SpotlightTourOverlay />
 </div>

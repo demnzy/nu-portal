@@ -884,7 +884,7 @@
 		{@const maxMembers = planObj.max_members ?? null}
 
 		{#if allOrgs.length > 1}
-			<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+			<div data-tour="org-switcher" class="flex items-center gap-1.5 overflow-x-auto pb-1">
 				{#each allOrgs as o (o.id)}
 					{@const oRole = resolveRoleInOrg(o)}
 					{@const oRoleLabel = oRole === 'OWNER' ? 'Owner' : oRole === 'ADMIN' ? 'Admin' : oRole === 'TEACHER' ? 'Teacher' : oRole === 'STAFF' ? 'Staff' : 'Member'}
@@ -1028,7 +1028,7 @@
 		</section>
 
 		<!-- 1:1 Interactive 4-Card Bento KPI Grid (org_bento_grid.py) -->
-		<div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+		<div data-tour="org-kpis" class="grid grid-cols-2 gap-3 md:grid-cols-4">
 			<button
 				type="button"
 				onclick={() => (activeTab = 'members')}
@@ -1092,7 +1092,7 @@
 		</div>
 
 		<!-- 6-Tab Navigation -->
-		<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+		<div data-tour="org-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1">
 			{#each [
 				{ id: 'courses', label: 'Courses', icon: BookOpen, count: courses.length },
 				{ id: 'members', label: 'Members', icon: Users, count: members.length },

@@ -181,6 +181,7 @@
 	>
 		<!-- ── 1. GREEN PRIMARY HERO BANNER (dashboard.py lines 333-397) ── -->
 		<section
+			data-tour="dash-hero"
 			class="nu-fade-up rounded-[20px] p-5 text-white shadow-md"
 			style="background-color: var(--nu-primary);"
 		>
@@ -284,7 +285,7 @@
 		{/if}
 
 		<!-- ── 3B. CAMPUS LEADERBOARDS & OBJECTIVES COMPACT BAR ── -->
-		<section class="nu-card flex flex-col items-stretch justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
+		<section data-tour="dash-leaderboards" class="nu-card flex flex-col items-stretch justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
 			<div class="flex w-full min-w-0 flex-1 items-start gap-3 sm:items-center">
 				<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500">
 					<Trophy size={20} />
@@ -308,7 +309,7 @@
 		</section>
 
 		<!-- ── 4. CONTINUE LEARNING (dashboard.py lines 1575-1698) ── -->
-		<section class="space-y-2.5">
+		<section data-tour="dash-continue" class="space-y-2.5">
 			{#if inProgressCourses.length > 0}
 				<div class="flex items-center justify-between">
 					<div class="flex items-center gap-2">
