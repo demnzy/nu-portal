@@ -17,13 +17,15 @@
 		initialCode = '',
 		expectedOutput = '',
 		lockLanguage = false,
-		onPassed
+		onPassed,
+		onAttempt
 	}: {
 		initialLanguage?: string;
 		initialCode?: string;
 		expectedOutput?: string;
 		lockLanguage?: boolean;
 		onPassed?: () => void;
+		onAttempt?: () => void;
 	} = $props();
 
 	let lang = $state('python');
@@ -53,6 +55,7 @@
 
 	async function runCode() {
 		if (running) return;
+		onAttempt?.();
 		running = true;
 		passedState = 'idle';
 		plotImages = [];

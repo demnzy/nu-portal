@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { Shield, Send, X, Copy, Trash2 } from '@lucide/svelte';
+	import { Shield, Send, X, Copy, Trash2, Lock, Crown } from '@lucide/svelte';
 	import { raw_chats } from '$lib/api/chats';
+	import { get_ai_tutor_quota_api } from '$lib/api/study';
 	import { getUserFriendlyAiError } from '$lib/utils/ai-error-sanitizer';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { renderMarkdown } from '$lib/utils/markdown';
@@ -9,6 +10,15 @@
 	interface TutorMsg {
 		role: 'user' | 'assistant';
 		content: string;
+	}
+
+	interface TutorQuota {
+		is_unlimited?: boolean;
+		used?: number;
+		limit?: number;
+		remaining?: number;
+		locked?: boolean;
+		plan_name?: string;
 	}
 
 	let {
@@ -32,6 +42,36 @@
 	let messages = $state<TutorMsg[]>([]);
 	let query = $state('');
 	let sending = $state(false);
+	let quota = $state<TutorQuota | null>(null);
+
+	let isQuotaLocked = $derived(
+		Boolean(quota && !quota.is_unlimited && (quota.locked || (quota.remaining !== undefined && quota.remaining <= 0)))
+	);
+
+	async function loadQuota() {
+		const res = await get_ai_tutor_quota_api();
+		if (res.ok && res.data) {
+			const d = res.data;
+			const isUnlim = Boolean(d.is_unlimited);
+			const limit = Number(d.limit ?? 15);
+			const used = Number(d.used ?? 0);
+			const remaining = isUnlim ? 9999 : Math.max(0, Number(d.remaining ?? limit - used));
+			quota = {
+				is_unlimited: isUnlim,
+				used,
+				limit,
+				remaining,
+				locked: !isUnlim && remaining <= 0,
+				plan_name: d.plan_name || (isUnlim ? 'Pro Scholar' : 'Free Plan')
+			};
+		}
+	}
+
+	$effect(() => {
+		if (open) {
+			void loadQuota();
+		}
+	});
 
 	const quickPrompts = [
 		'Explain this simply',
@@ -41,7 +81,7 @@
 
 	async function sendPrompt(text?: string) {
 		const q = (text ?? query).trim();
-		if (!q || sending) return;
+		if (!q || sending || isQuotaLocked) return;
 		query = '';
 		messages = [...messages, { role: 'user', content: q }];
 		sending = true;
@@ -59,6 +99,21 @@
 				isAssessment
 			);
 			if (res.ok && res.data) {
+				if (res.data.quota) {
+					const qd = res.data.quota;
+					const isUnlim = Boolean(qd.is_unlimited);
+					const limit = Number(qd.limit ?? quota?.limit ?? 15);
+					const used = Number(qd.used ?? (quota?.used ?? 0) + 1);
+					const remaining = isUnlim ? 9999 : Math.max(0, limit - used);
+					quota = {
+						...quota,
+						is_unlimited: isUnlim,
+						used,
+						limit,
+						remaining,
+						locked: !isUnlim && remaining <= 0
+					};
+				}
 				const reply =
 					res.data.response ||
 					res.data.reply ||
@@ -68,7 +123,17 @@
 					'Here is a breakdown based on your lesson.';
 				messages = [...messages, { role: 'assistant', content: String(reply) }];
 			} else {
-				const isQuota = res.status === 403 || res.status === 429;
+				const isQuota = res.status === 403 || res.status === 429 || Boolean(res.data?.quota_locked);
+				if (isQuota) {
+					quota = {
+						...(quota ?? {}),
+						is_unlimited: false,
+						used: quota?.limit ?? 15,
+						limit: quota?.limit ?? 15,
+						remaining: 0,
+						locked: true
+					};
+				}
 				messages = [
 					...messages,
 					{
@@ -129,6 +194,31 @@
 			</div>
 		</div>
 
+		<!-- Plan-Cognisant Quota Strip -->
+		{#if quota}
+			<div class="flex items-center justify-between gap-2 border-b border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3.5 py-1.5 text-[11px]">
+				{#if quota.is_unlimited}
+					<span class="inline-flex items-center gap-1 font-bold text-[var(--nu-primary)]">
+						<Crown size={12} /> {quota.plan_name || 'Pro Plan'} · Unlimited Nuru
+					</span>
+				{:else if isQuotaLocked}
+					<span class="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
+						<Lock size={12} /> Daily limit reached ({quota.used ?? 15}/{quota.limit ?? 15})
+					</span>
+					<a href="/store" class="font-extrabold text-[var(--nu-primary)] no-underline hover:underline">
+						Upgrade →
+					</a>
+				{:else}
+					<span class="font-semibold text-[var(--nu-muted)]">
+						Free Plan · <strong class="text-[var(--nu-on-surface)]">{quota.remaining ?? 0}</strong> of {quota.limit ?? 15} left today
+					</span>
+					<a href="/store" class="font-bold text-[var(--nu-primary)] no-underline hover:underline">
+						Go Unlimited
+					</a>
+				{/if}
+			</div>
+		{/if}
+
 		<!-- Messages -->
 		<div class="flex-1 space-y-2.5 overflow-y-auto p-3.5">
 			{#if messages.length === 0}
@@ -148,8 +238,9 @@
 						{#each quickPrompts as qp}
 							<button
 								type="button"
+								disabled={sending || isQuotaLocked}
 								onclick={() => sendPrompt(qp)}
-								class="nu-tactile rounded-full border border-[var(--nu-outline)] px-2.5 py-1 text-[11px] font-medium hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)]"
+								class="nu-tactile rounded-full border border-[var(--nu-outline)] px-2.5 py-1 text-[11px] font-medium hover:border-[var(--nu-primary)] hover:text-[var(--nu-primary)] disabled:opacity-45"
 							>
 								{qp}
 							</button>
@@ -204,14 +295,17 @@
 			<input
 				type="text"
 				bind:value={query}
-				placeholder="Ask about this lesson..."
-				class="nu-input h-9 flex-1 text-[12.5px]"
+				disabled={sending || isQuotaLocked}
+				placeholder={isQuotaLocked
+					? 'Daily limit reached. Upgrade to Pro for unlimited Nuru.'
+					: 'Ask Nuru about this lesson...'}
+				class="nu-input h-9 flex-1 text-[12.5px] disabled:opacity-55"
 			/>
 			<button
 				type="submit"
-				disabled={sending || !query.trim()}
+				disabled={sending || isQuotaLocked || !query.trim()}
 				aria-label="Send question"
-				class="nu-btn-primary nu-tactile h-9 w-9 shrink-0 p-0"
+				class="nu-btn-primary nu-tactile h-9 w-9 shrink-0 p-0 disabled:opacity-45"
 			>
 				<Send size={15} />
 			</button>

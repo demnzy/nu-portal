@@ -87,6 +87,9 @@
 	let genUsed = $state(0);
 	let genLim = $state<number | null>(10);
 	let tutorQuota = $state<{ used: number; limit: number; is_unlimited?: boolean } | null>(null);
+	let jQuotaLocked = $derived(
+		Boolean(tutorQuota && !tutorQuota.is_unlimited && tutorQuota.used >= tutorQuota.limit)
+	);
 
 	let studioModalOpen = $state(false);
 	let storeCatalog = $state<any[]>([]);
@@ -1422,20 +1425,27 @@
 							{/each}
 						{/if}
 					</div>
+					{#if jQuotaLocked}
+						<div class="flex items-center justify-between gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11.5px] font-bold text-amber-600 dark:text-amber-400">
+							<span>Daily Nuru limit reached ({tutorQuota?.used ?? 15}/{tutorQuota?.limit ?? 15}) on Free plan.</span>
+							<a href="/store" class="text-[var(--nu-primary)] no-underline hover:underline">Upgrade →</a>
+						</div>
+					{/if}
 					<form
 						onsubmit={(e) => {
 							e.preventDefault();
-							void handleAskJournalTutor();
+							if (!jQuotaLocked) void handleAskJournalTutor();
 						}}
 						class="flex items-center gap-2"
 					>
 						<input
 							type="text"
 							bind:value={jTutorQuery}
-							placeholder="Ask your journal tutor..."
-							class="nu-input h-9 flex-1 text-[12.5px]"
+							disabled={jTutorSending || jQuotaLocked}
+							placeholder={jQuotaLocked ? 'Daily limit reached. Upgrade to Pro for unlimited Nuru.' : 'Ask Nuru about this journal...'}
+							class="nu-input h-9 flex-1 text-[12.5px] disabled:opacity-55"
 						/>
-						<button type="submit" disabled={jTutorSending} class="nu-btn-primary h-9 px-3.5 text-[12px]">
+						<button type="submit" disabled={jTutorSending || jQuotaLocked || !jTutorQuery.trim()} class="nu-btn-primary h-9 px-3.5 text-[12px] disabled:opacity-45">
 							<Send size={13} />
 						</button>
 					</form>

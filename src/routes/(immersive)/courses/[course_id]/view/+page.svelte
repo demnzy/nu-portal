@@ -121,6 +121,76 @@
 	let clozeAnswers = $state<Record<number, string>>({});
 	let clozeActiveBlank = $state<number>(0);
 	let clozeChecked = $state(false);
+	let codeLabAttempted = $state(false);
+	let hasScrolledToBottom = $state(false);
+	let readEndSentinelEl = $state<HTMLDivElement | null>(null);
+
+	let completionGuard = $derived.by<{ locked: boolean; reason: string }>(() => {
+		if (!activeLesson || activeLesson.is_done) return { locked: false, reason: '' };
+		const t = lessonType;
+		if (t === 'cards') {
+			const total = Array.isArray(lessonContentObj.cards) ? lessonContentObj.cards.length : 0;
+			if (total > 1 && cardIdx < total - 1) {
+				return { locked: true, reason: `Review all flashcards (${cardIdx + 1}/${total}) to continue` };
+			}
+			return { locked: false, reason: '' };
+		}
+		if (t === 'stepper' || t === 'steps') {
+			const total = Array.isArray(lessonContentObj.steps) ? lessonContentObj.steps.length : 0;
+			if (total > 1 && stepIdx < total - 1) {
+				return { locked: true, reason: `Reach the final phase (${stepIdx + 1}/${total}) to continue` };
+			}
+			return { locked: false, reason: '' };
+		}
+		if (t === 'scenario') {
+			const hasChoices = Array.isArray(lessonContentObj.choices) && lessonContentObj.choices.length > 0;
+			if (hasChoices && scenarioChoiceIdx === null) {
+				return { locked: true, reason: 'Select a decision in the scenario to continue' };
+			}
+			return { locked: false, reason: '' };
+		}
+		if (t === 'sequencer') {
+			if (sequencerItems.length > 0 && sequencerStatus === null) {
+				return { locked: true, reason: 'Order the steps and click Check Order to continue' };
+			}
+			return { locked: false, reason: '' };
+		}
+		if (t === 'cloze') {
+			if (clozeParsed.blanks.length > 0 && !clozeChecked) {
+				return { locked: true, reason: 'Fill in the blanks and check your answers to continue' };
+			}
+			return { locked: false, reason: '' };
+		}
+		if (t === 'code_lab') {
+			if (!codeLabAttempted) {
+				return { locked: true, reason: 'Run your code at least once in the Code Lab to continue' };
+			}
+			return { locked: false, reason: '' };
+		}
+		if (t === 'text' || t === 'reading') {
+			if (!hasScrolledToBottom) {
+				return { locked: true, reason: 'Scroll to the end of this lesson to mark complete' };
+			}
+			return { locked: false, reason: '' };
+		}
+		return { locked: false, reason: '' };
+	});
+
+	$effect(() => {
+		const el = readEndSentinelEl;
+		const _lessonId = activeLesson?.id;
+		if (!el || typeof IntersectionObserver === 'undefined') return;
+		const obs = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					hasScrolledToBottom = true;
+				}
+			},
+			{ threshold: 0.1 }
+		);
+		obs.observe(el);
+		return () => obs.disconnect();
+	});
 
 	// Discussions state
 	let discLoading = $state(false);
@@ -254,6 +324,8 @@
 		clozeAnswers = {};
 		clozeActiveBlank = 0;
 		clozeChecked = false;
+		codeLabAttempted = false;
+		hasScrolledToBottom = false;
 
 		const content = lesson?.content && typeof lesson.content === 'object' ? lesson.content : {};
 		if (String(lesson?.type || '').toLowerCase() === 'sequencer') {
@@ -1696,10 +1768,17 @@
 												''
 										)}
 										lockLanguage={Boolean(lessonContentObj.language)}
-										onPassed={() => void handleMarkComplete(false)}
+										onAttempt={() => (codeLabAttempted = true)}
+										onPassed={() => {
+											codeLabAttempted = true;
+											void handleMarkComplete(false);
+										}}
 									/>
 								</div>
 							{/if}
+
+							<!-- End-of-lesson scroll sentinel for reading guard -->
+							<div bind:this={readEndSentinelEl} class="h-1 w-full" aria-hidden="true"></div>
 
 							<!-- Bottom Lesson Navigation & Complete Bar -->
 							<div data-tour="cp-footer" class="flex flex-col gap-2 border-t border-[var(--nu-outline)] pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1719,11 +1798,23 @@
 												Pass the assessment (70%+) to complete this lesson
 											</span>
 										{:else}
+											{#if completionGuard.locked}
+												<span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--nu-muted)]">
+													<Lock size={13} class="shrink-0 text-[var(--nu-primary)]" />
+													{completionGuard.reason}
+												</span>
+											{/if}
 											<button
 												type="button"
-												disabled={completing}
-												onclick={() => handleMarkComplete(true)}
-												class="nu-btn-primary nu-tactile h-10 px-5 text-[12.5px] disabled:opacity-60"
+												disabled={completing || completionGuard.locked}
+												onclick={() => {
+													if (completionGuard.locked) {
+														notificationStore.showToast(completionGuard.reason, 'info');
+														return;
+													}
+													void handleMarkComplete(true);
+												}}
+												class="nu-btn-primary nu-tactile h-10 px-5 text-[12.5px] disabled:opacity-50"
 											>
 												{#if completing}
 													Saving...
