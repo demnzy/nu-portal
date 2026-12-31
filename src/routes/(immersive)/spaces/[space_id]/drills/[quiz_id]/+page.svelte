@@ -104,7 +104,7 @@
 </script>
 
 <svelte:head>
-	<title>{quiz?.title || 'Space Drill'} — Nu Age</title>
+	<title>{quiz?.title || 'Space Drill'} | Nu Age</title>
 </svelte:head>
 
 <div class="flex min-h-[100dvh] flex-col bg-[var(--nu-surface)]">

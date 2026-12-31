@@ -402,7 +402,7 @@
 </script>
 
 <svelte:head>
-	<title>Network — Nu Age</title>
+	<title>Network | Nu Age</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-4xl space-y-3 px-4 pt-3 pb-24 sm:px-6">
@@ -915,10 +915,10 @@
 							<BellRing size={14} /> {nudgingId === pId ? 'Sending…' : canNudge ? 'Nudge Partner' : 'Nudged Recently'}
 						</button>
 						<a
-							href="/self-study"
+							href="/self-study/duel/new?partnership_id={encodeURIComponent(pId)}"
 							class="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-orange-400/50 text-[12.5px] font-bold text-orange-600 no-underline hover:bg-orange-500/10"
 						>
-							<Gamepad2 size={14} /> Duel Challenge in Self-Study
+							<Gamepad2 size={14} /> Send Duel Challenge
 						</a>
 					</div>
 				</div>
@@ -940,7 +940,7 @@
 										</div>
 									</div>
 								</div>
-								<a href="/self-study" class="text-[12px] font-bold text-[var(--nu-primary)] no-underline hover:underline">
+								<a href="/self-study/duel/{ch.id}" class="text-[12px] font-bold text-[var(--nu-primary)] no-underline hover:underline">
 									{ch.needs_my_response ? 'Match & Play' : 'View'}
 								</a>
 							</div>

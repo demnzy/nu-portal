@@ -190,7 +190,7 @@
 </script>
 
 <svelte:head>
-	<title>Sign Up — Nu Age LMS</title>
+	<title>Sign Up | Nu Age LMS</title>
 </svelte:head>
 
 <!-- 1:1 port of NU-Front/src/signup.py (compact 960px desktop / 460px mobile card, 310px left hero) -->

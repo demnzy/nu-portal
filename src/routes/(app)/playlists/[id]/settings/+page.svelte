@@ -88,7 +88,7 @@
 </script>
 
 <svelte:head>
-	<title>Pathway Settings — {name || 'Nu Age'}</title>
+	<title>Pathway Settings | {name || 'Nu Age'}</title>
 </svelte:head>
 
 <!-- 1:1 port of NU-Front/src/playlist_settings.py -->

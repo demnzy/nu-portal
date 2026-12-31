@@ -303,7 +303,7 @@
 </script>
 
 <svelte:head>
-	<title>CBT Exam Simulator — Nu Age</title>
+	<title>CBT Exam Simulator | Nu Age</title>
 </svelte:head>
 
 <div class="flex min-h-[100dvh] flex-col bg-[var(--nu-surface)] text-[var(--nu-on-surface)]">

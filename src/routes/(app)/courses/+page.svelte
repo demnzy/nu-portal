@@ -205,7 +205,7 @@
 </script>
 
 <svelte:head>
-	<title>Learn — Nu Age</title>
+	<title>Learn | Nu Age</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl space-y-4 px-4 pt-4 pb-24 sm:px-6">

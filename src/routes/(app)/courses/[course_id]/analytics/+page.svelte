@@ -145,7 +145,7 @@
 </script>
 
 <svelte:head>
-	<title>Course Analytics — {course?.name || 'Nu Age'}</title>
+	<title>Course Analytics | {course?.name || 'Nu Age'}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-5xl space-y-4 px-4 pt-3 pb-24 sm:px-6">

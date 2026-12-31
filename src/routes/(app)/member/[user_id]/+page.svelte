@@ -78,7 +78,7 @@
 </script>
 
 <svelte:head>
-	<title>{member ? `${member.first_name ?? ''} ${member.last_name ?? ''}`.trim() : 'Peer Profile'} — Nu Age</title>
+	<title>{member ? `${member.first_name ?? ''} ${member.last_name ?? ''}`.trim() : 'Peer Profile'} | Nu Age</title>
 </svelte:head>
 
 <div class="min-h-[100dvh] pb-24">

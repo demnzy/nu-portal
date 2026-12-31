@@ -273,7 +273,7 @@
 </script>
 
 <svelte:head>
-	<title>{exam?.exam_title || exam?.title || 'Monitored Cohort Exam'} — Nu Age</title>
+	<title>{exam?.exam_title || exam?.title || 'Monitored Cohort Exam'} | Nu Age</title>
 </svelte:head>
 
 <div class="flex min-h-[100dvh] flex-col bg-[var(--nu-surface)] {examStarted && !result && securityMode !== 'relaxed' ? 'select-none' : ''}">

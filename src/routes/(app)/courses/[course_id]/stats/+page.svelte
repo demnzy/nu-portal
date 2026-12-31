@@ -118,7 +118,7 @@
 </script>
 
 <svelte:head>
-	<title>{stats?.course_title || 'Course Results & Stats'} — Nu Age</title>
+	<title>{stats?.course_title || 'Course Results & Stats'} | Nu Age</title>
 </svelte:head>
 
 {#if loading}

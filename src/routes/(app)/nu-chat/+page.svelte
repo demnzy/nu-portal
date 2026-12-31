@@ -1064,7 +1064,7 @@
 </script>
 
 <svelte:head>
-	<title>Nu Chat — Nu Age</title>
+	<title>Nu Chat | Nu Age</title>
 </svelte:head>
 
 <div

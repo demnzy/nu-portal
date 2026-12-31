@@ -353,7 +353,7 @@
 </script>
 
 <svelte:head>
-	<title>Profile — Nu Age</title>
+	<title>Profile | Nu Age</title>
 </svelte:head>
 
 <input

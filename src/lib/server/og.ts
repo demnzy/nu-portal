@@ -121,7 +121,7 @@ export async function buildCoursePageData(
 		return {
 			preview: null,
 			og: {
-				title: 'Nu Age Course — Interactive Learning',
+				title: 'Nu Age Course | Interactive Learning',
 				description: 'Enrol on Nu Age to access structured lessons, audio narration, AI study tutor, and quizzes.',
 				image: DEFAULT_OG_IMAGE,
 				imageAlt: 'Nu Age Course',
@@ -144,14 +144,14 @@ export async function buildCoursePageData(
 
 	const cleanDesc = truncateMeta(data.description, 125);
 	const description = metaBits.length
-		? `${metaBits.join(' • ')}${cleanDesc ? ` — ${cleanDesc}` : ''}`
+		? `${metaBits.join(' • ')}${cleanDesc ? ` | ${cleanDesc}` : ''}`
 		: cleanDesc || 'Enrol on Nu Age for structured lessons, audio narration, and quizzes.';
 
 	const { image, isDefaultImage } = resolveOgImage(data.image_url);
 	return {
 		preview: data,
 		og: {
-			title: `${data.title} — Nu Age`,
+			title: `${data.title} | Nu Age`,
 			description: truncateMeta(description, 180),
 			image,
 			imageAlt: data.title,
@@ -182,7 +182,7 @@ export async function buildPlaylistPageData(
 		return {
 			preview: null,
 			og: {
-				title: 'Nu Age Learning Path — Curated Course Roadmap',
+				title: 'Nu Age Learning Path | Curated Course Roadmap',
 				description: 'Follow this curated learning path from foundational principles to practical mastery on Nu Age.',
 				image: DEFAULT_OG_IMAGE,
 				imageAlt: 'Nu Age Learning Path',
@@ -205,14 +205,14 @@ export async function buildPlaylistPageData(
 
 	const cleanDesc = truncateMeta(data.description, 125);
 	const description = metaBits.length
-		? `${metaBits.join(' • ')}${cleanDesc ? ` — ${cleanDesc}` : ''}`
+		? `${metaBits.join(' • ')}${cleanDesc ? ` | ${cleanDesc}` : ''}`
 		: cleanDesc || 'Follow this curated learning path on Nu Age.';
 
 	const { image, isDefaultImage } = resolveOgImage(data.image_url);
 	return {
 		preview: data,
 		og: {
-			title: `${data.title} — Learning Path on Nu Age`,
+			title: `${data.title} | Learning Path on Nu Age`,
 			description: truncateMeta(description, 180),
 			image,
 			imageAlt: data.title,
@@ -245,10 +245,10 @@ export async function buildProfileOg(fetchFn: FetchFn, userId: string, url: stri
 
 	if (!data) {
 		return {
-			title: 'Learner Profile — Nu Age',
+			title: 'Learner Profile | Nu Age',
 			description: 'View learner achievements, courses, and study progress on Nu Age.',
 			image: DEFAULT_OG_IMAGE,
-			imageAlt: 'Learner Profile — Nu Age',
+			imageAlt: 'Learner Profile | Nu Age',
 			url,
 			type: 'profile',
 			twitterCard: 'summary_large_image',
@@ -270,14 +270,14 @@ export async function buildProfileOg(fetchFn: FetchFn, userId: string, url: stri
 		stats.push(`${data.finished_count} completed ${data.finished_count === 1 ? 'course' : 'courses'}`);
 	}
 	const description = stats.length
-		? `${stats.join(' • ')} — Connect and study together on Nu Age.`
+		? `${stats.join(' • ')} | Connect and study together on Nu Age.`
 		: `View ${fullName}'s courses, badges, and learning progress on Nu Age.`;
 
 	const avatar = data.image_url || data.profile_picture_url;
 	const { image, isDefaultImage } = resolveOgImage(avatar);
 
 	return {
-		title: `${fullName}${handle} — Nu Age`,
+		title: `${fullName}${handle} | Nu Age`,
 		description: truncateMeta(description, 175),
 		image,
 		imageAlt: `${fullName} on Nu Age`,
@@ -296,10 +296,10 @@ export async function buildSpaceOg(fetchFn: FetchFn, spaceId: string, url: strin
 
 	if (!data?.title) {
 		return {
-			title: 'Course Space — Nu Age',
+			title: 'Course Space | Nu Age',
 			description: 'Join this collaborative course space for materials, topic drills, and study sessions on Nu Age.',
 			image: DEFAULT_OG_IMAGE,
-			imageAlt: 'Course Space — Nu Age',
+			imageAlt: 'Course Space | Nu Age',
 			url,
 			type: 'website',
 			twitterCard: 'summary_large_image',
@@ -313,12 +313,12 @@ export async function buildSpaceOg(fetchFn: FetchFn, spaceId: string, url: strin
 	if (data.courses_count && data.courses_count > 0) bits.push(`${data.courses_count} courses`);
 	const cleanDesc = truncateMeta(data.description, 120);
 	const description = bits.length
-		? `${bits.join(' • ')}${cleanDesc ? ` — ${cleanDesc}` : ''}`
+		? `${bits.join(' • ')}${cleanDesc ? ` | ${cleanDesc}` : ''}`
 		: cleanDesc || 'Join this Course Space on Nu Age.';
 
 	const { image, isDefaultImage } = resolveOgImage(data.image_url);
 	return {
-		title: `${data.title} — Course Space on Nu Age`,
+		title: `${data.title} | Course Space on Nu Age`,
 		description: truncateMeta(description, 180),
 		image,
 		imageAlt: data.title,
@@ -337,10 +337,10 @@ export async function buildCohortOg(fetchFn: FetchFn, cohortId: string, url: str
 
 	if (!data?.title) {
 		return {
-			title: 'Training Cohort — Nu Age',
+			title: 'Training Cohort | Nu Age',
 			description: 'Access structured cohort courses, schedules, and assessments on Nu Age.',
 			image: DEFAULT_OG_IMAGE,
-			imageAlt: 'Training Cohort — Nu Age',
+			imageAlt: 'Training Cohort | Nu Age',
 			url,
 			type: 'website',
 			twitterCard: 'summary_large_image',
@@ -353,12 +353,12 @@ export async function buildCohortOg(fetchFn: FetchFn, cohortId: string, url: str
 	if (data.courses_count && data.courses_count > 0) bits.push(`${data.courses_count} courses`);
 	const cleanDesc = truncateMeta(data.description, 120);
 	const description = bits.length
-		? `${bits.join(' • ')}${cleanDesc ? ` — ${cleanDesc}` : ''}`
+		? `${bits.join(' • ')}${cleanDesc ? ` | ${cleanDesc}` : ''}`
 		: cleanDesc || 'Access this training cohort on Nu Age.';
 
 	const { image, isDefaultImage } = resolveOgImage(data.image_url);
 	return {
-		title: `${data.title} — Cohort on Nu Age`,
+		title: `${data.title} | Cohort on Nu Age`,
 		description: truncateMeta(description, 180),
 		image,
 		imageAlt: data.title,

@@ -228,7 +228,7 @@
 </script>
 
 <svelte:head>
-	<title>Course Settings — {name || 'Nu Age'}</title>
+	<title>Course Settings | {name || 'Nu Age'}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-24 sm:px-6">

@@ -118,7 +118,7 @@
 </script>
 
 <svelte:head>
-	<title>Welcome — Nu Age</title>
+	<title>Welcome | Nu Age</title>
 </svelte:head>
 
 <div class="flex min-h-dvh flex-col bg-[var(--nu-surface)] px-4 py-4 sm:px-6">

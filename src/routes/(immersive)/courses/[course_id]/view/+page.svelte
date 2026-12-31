@@ -680,7 +680,7 @@
 </script>
 
 <svelte:head>
-	<title>{courseData?.course_title || courseData?.name || courseData?.title || 'Course Player'} — Nu Age</title>
+	<title>{courseData?.course_title || courseData?.name || courseData?.title || 'Course Player'} | Nu Age</title>
 </svelte:head>
 
 <div class="flex h-[100dvh] flex-col overflow-hidden bg-[var(--nu-surface)] text-[var(--nu-on-surface)]">

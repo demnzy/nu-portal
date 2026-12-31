@@ -490,7 +490,7 @@
 </script>
 
 <svelte:head>
-	<title>Manage Space — {space?.name || 'Nu Age'}</title>
+	<title>Manage Space | {space?.name || 'Nu Age'}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-5xl space-y-5 px-4 pt-5 pb-28 sm:px-6">

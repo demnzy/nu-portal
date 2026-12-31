@@ -166,7 +166,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard — Nu Age</title>
+	<title>Dashboard | Nu Age</title>
 </svelte:head>
 
 {#if loading}
@@ -241,7 +241,7 @@
 					</div>
 				</div>
 				<a
-					href="/self-study?tab=partners"
+					href="/self-study/duel/{pendingDuel.id}"
 					class="nu-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-bold text-white no-underline"
 				>
 					Play Duel Now <ArrowRight size={14} />

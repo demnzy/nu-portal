@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-	<title>Notifications — Nu Age LMS</title>
+	<title>Notifications | Nu Age LMS</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-3xl space-y-4 px-4 pt-5 pb-28 sm:px-6">

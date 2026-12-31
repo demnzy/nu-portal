@@ -14,11 +14,11 @@ export interface OgMeta {
 }
 
 export const DEFAULT_OG: OgMeta = {
-	title: 'Nu Age — Smart Study, Courses & CBT Exam Prep',
+	title: 'Nu Age | Smart Study, Courses & CBT Exam Prep',
 	description:
 		'Turn notes into flashcards and timed CBT exams, follow structured courses with audio narration, and study with your class on Nu Age.',
 	image: DEFAULT_OG_IMAGE,
-	imageAlt: 'Nu Age — Smart Study, Courses & CBT Exam Prep',
+	imageAlt: 'Nu Age | Smart Study, Courses & CBT Exam Prep',
 	url: SITE_ORIGIN,
 	type: 'website',
 	twitterCard: 'summary_large_image',
@@ -27,47 +27,47 @@ export const DEFAULT_OG: OgMeta = {
 
 const STATIC_ROUTE_OG: Record<string, { title: string; description: string }> = {
 	'/courses': {
-		title: 'Explore Courses & Learning Paths — Nu Age',
+		title: 'Explore Courses & Learning Paths | Nu Age',
 		description:
 			'Browse interactive university courses, audio-narrated lessons, and curated learning paths on Nu Age.'
 	},
 	'/self-study': {
-		title: 'Self-Study Hub — Flashcards, Quizzes & CBT Exams | Nu Age',
+		title: 'Self-Study Hub | Flashcards, Quizzes & CBT Exams | Nu Age',
 		description:
 			'Upload lecture notes or PDFs and generate active-recall flashcards, quick quizzes, and timed CBT practice exams on Nu Age.'
 	},
 	'/store': {
-		title: 'Study Pack Marketplace — Nu Age',
+		title: 'Study Pack Marketplace | Nu Age',
 		description:
 			'Discover curated CBT exam packs, past-question bundles, and department study packs on Nu Age.'
 	},
 	'/leaderboards': {
-		title: 'Campus Leaderboards & Daily Objectives — Nu Age',
+		title: 'Campus Leaderboards & Daily Objectives | Nu Age',
 		description:
 			'Track daily study streaks, complete learning objectives, and climb campus leaderboards on Nu Age.'
 	},
 	'/network': {
-		title: 'Study Network & Coursemates — Nu Age',
+		title: 'Study Network & Coursemates | Nu Age',
 		description:
 			'Connect with coursemates, form study groups, and stay accountable on Nu Age.'
 	},
 	'/cohorts': {
-		title: 'Cohorts & Guided Trainings — Nu Age',
+		title: 'Cohorts & Guided Trainings | Nu Age',
 		description:
 			'Join structured training cohorts with scheduled exams, milestones, and instructor feedback on Nu Age.'
 	},
 	'/login': {
-		title: 'Sign In — Nu Age Learning Portal',
+		title: 'Sign In | Nu Age Learning Portal',
 		description:
 			'Sign in to Nu Age to continue your courses, flashcards, and timed CBT practice.'
 	},
 	'/signup': {
-		title: 'Create Your Free Account — Nu Age',
+		title: 'Create Your Free Account | Nu Age',
 		description:
 			'Join Nu Age for structured courses, AI-assisted flashcards, and timed CBT exam prep.'
 	},
 	'/onboarding': {
-		title: 'Welcome to Nu Age — Smart Study & Courses',
+		title: 'Welcome to Nu Age | Smart Study & Courses',
 		description:
 			'Turn notes into flashcards and timed CBT exams, follow structured courses, and study with your class.'
 	}

@@ -105,7 +105,7 @@
 </script>
 
 <svelte:head>
-	<title>Edit Profile — Nu Age</title>
+	<title>Edit Profile | Nu Age</title>
 </svelte:head>
 
 <!-- 1:1 port of NU-Front/src/edit_profile.py -->

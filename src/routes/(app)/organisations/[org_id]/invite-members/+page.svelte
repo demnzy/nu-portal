@@ -148,7 +148,7 @@
 </script>
 
 <svelte:head>
-	<title>Invite Members — {orgData?.name || 'Nu Age'}</title>
+	<title>Invite Members | {orgData?.name || 'Nu Age'}</title>
 </svelte:head>
 
 <!-- 1:1 port of NU-Front/src/invite_members.py -->

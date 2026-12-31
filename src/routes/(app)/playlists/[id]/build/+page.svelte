@@ -122,7 +122,7 @@
 </script>
 
 <svelte:head>
-	<title>Build Playlist — {playlist?.name || 'Nu Age'}</title>
+	<title>Build Playlist | {playlist?.name || 'Nu Age'}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 pb-28 sm:px-6">

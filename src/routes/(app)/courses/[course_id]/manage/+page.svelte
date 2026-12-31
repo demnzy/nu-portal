@@ -355,7 +355,7 @@
 </script>
 
 <svelte:head>
-	<title>Curriculum Builder — {courseTitle}</title>
+	<title>Curriculum Builder | {courseTitle}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl space-y-4 px-4 pt-3 pb-24 sm:px-6">

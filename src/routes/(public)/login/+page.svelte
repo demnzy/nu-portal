@@ -245,7 +245,7 @@
 </script>
 
 <svelte:head>
-	<title>Sign In — Nu Age LMS</title>
+	<title>Sign In | Nu Age LMS</title>
 </svelte:head>
 
 <!-- 1:1 port of NU-Front/src/Login.py -->

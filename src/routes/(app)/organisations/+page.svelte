@@ -287,7 +287,10 @@
 		const map = new Map<string, any>();
 		if (ownedOrg?.id) map.set(String(ownedOrg.id), { ...ownedOrg, _owned: true });
 		for (const j of joinedOrgs) {
-			if (j?.id && !map.has(String(j.id))) map.set(String(j.id), j);
+			if (!j?.id || map.has(String(j.id))) continue;
+			// Only show workspaces where the user has a staff/teacher/admin/owner role (hide plain student memberships)
+			if (resolveRoleInOrg(j) === 'STUDENT') continue;
+			map.set(String(j.id), j);
 		}
 		return Array.from(map.values());
 	});
@@ -416,7 +419,8 @@
 				joinedOrgs = [];
 			}
 
-			const first = ownedOrg ?? joinedOrgs[0] ?? null;
+			const eligibleJoined = joinedOrgs.filter((j) => resolveRoleInOrg(j) !== 'STUDENT');
+			const first = ownedOrg ? { ...ownedOrg, _owned: true } : eligibleJoined[0] ?? null;
 			activeOrg = first;
 			if (first?.id) {
 				await loadOrgCollections(String(first.id));
@@ -748,7 +752,7 @@
 </script>
 
 <svelte:head>
-	<title>Organisations & Creator Studio — Nu Age</title>
+	<title>Organisations & Creator Studio | Nu Age</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-5xl space-y-4 px-4 pt-3 pb-24 sm:px-6">

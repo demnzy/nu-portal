@@ -841,7 +841,7 @@
 </script>
 
 <svelte:head>
-	<title>Self-Study Hub — Nu Age</title>
+	<title>Self-Study Hub | Nu Age</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl space-y-4 px-4 pt-4 pb-24 sm:px-6">
@@ -1541,6 +1541,12 @@
 								</div>
 							</div>
 							<div class="flex items-center gap-2">
+								<a
+									href="/self-study/duel/new?partnership_id={encodeURIComponent(String(activePartnership.id))}"
+									class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl border border-orange-500/50 bg-orange-500/10 px-3.5 text-[12px] font-bold text-orange-600 no-underline hover:bg-orange-500/20 dark:text-orange-400"
+								>
+									⚔️ Send Duel
+								</a>
 								<button
 									type="button"
 									disabled={nudging || activePartnership.can_nudge === false}
@@ -1591,6 +1597,38 @@
 								</div>
 							</div>
 						</div>
+
+						{#if Array.isArray(activePartnership.recent_challenges) && activePartnership.recent_challenges.length > 0}
+							<div class="space-y-2 border-t border-[var(--nu-outline)] pt-3">
+								<div class="text-[11.5px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+									Recent 1v1 Duels
+								</div>
+								<div class="space-y-1.5">
+									{#each activePartnership.recent_challenges as ch (ch.id)}
+										<div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2">
+											<div class="min-w-0">
+												<div class="truncate text-[12.5px] font-bold">
+													⚔️ {ch.title || `Quickfire Duel (${ch.total_questions ?? 10} Qs)`}
+												</div>
+												<div class="text-[11px] font-semibold {ch.needs_my_response ? 'text-orange-500' : ch.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--nu-muted)]'}">
+													{ch.needs_my_response
+														? 'Your turn to play!'
+														: ch.status === 'completed'
+															? `Completed · ${ch.my_score ?? 0} vs ${ch.partner_score ?? 0}`
+															: 'Waiting for partner'}
+												</div>
+											</div>
+											<a
+												href="/self-study/duel/{ch.id}"
+												class="{ch.needs_my_response ? 'nu-btn-primary' : 'nu-btn-outline'} nu-tactile h-8 shrink-0 px-3 text-[11.5px] no-underline"
+											>
+												{ch.needs_my_response ? 'Play Duel' : 'View'}
+											</a>
+										</div>
+									{/each}
+								</div>
+							</div>
+						{/if}
 					</div>
 				{/if}
 
