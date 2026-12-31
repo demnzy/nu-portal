@@ -391,7 +391,7 @@
 
 				<div class="space-y-1.5">
 					<div class="flex items-center justify-between text-[12px] font-bold">
-						<span class="inline-flex items-center gap-1"><Coins size={13} class="text-amber-500" /> Nu-Coins Stake</span>
+						<span class="inline-flex items-center gap-1"><Coins size={13} class="text-emerald-500" /> Nu Credits Stake</span>
 						<span class="text-[11px] font-normal text-[var(--nu-muted)]">Winner takes pot</span>
 					</div>
 					<div class="grid grid-cols-5 gap-1.5">

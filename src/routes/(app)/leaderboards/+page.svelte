@@ -172,7 +172,7 @@
 			const res = await claim_objective_reward_api(undefined, code);
 			if (res.ok && res.data?.status !== 'error') {
 				const reward = obj.coin_reward ?? obj.reward_coins ?? 0;
-				notificationStore.showToast(`Claimed +${reward} Nu-Coins for "${obj.title}"!`, 'success');
+				notificationStore.showToast(`Claimed +${reward} Nu Credits for "${obj.title}"!`, 'success');
 				await Promise.all([loadObjectives(), authSession.fetchCurrentUser()]);
 			} else {
 				notificationStore.showToast(res.data?.message || res.data?.detail || 'Could not claim reward.', 'error');
@@ -269,7 +269,7 @@
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div>
 			<h1 class="nu-heading text-[22px] font-extrabold">Leaderboards & Objectives</h1>
-			<p class="text-[12px] text-[var(--nu-muted)]">Campus rankings, daily milestones, Nu-Coins wallet & duel history.</p>
+			<p class="text-[12px] text-[var(--nu-muted)]">Campus rankings, daily milestones, Nu Credits wallet & duel history.</p>
 		</div>
 		<div class="flex items-center gap-2">
 			<button
@@ -282,7 +282,7 @@
 			<button
 				type="button"
 				onclick={openLedger}
-				title="View Nu-Coins Ledger"
+				title="View Nu Credits Ledger"
 				class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/12 px-3 text-[12.5px] font-extrabold text-amber-600"
 			>
 				<NuCoinIcon size={16} /> {coinsBalance.toLocaleString()}
@@ -620,7 +620,7 @@
 			<div class="flex items-center justify-between border-b border-[var(--nu-outline)] px-4 py-3">
 				<div class="flex items-center gap-2">
 					<NuCoinIcon size={20} />
-					<h3 class="nu-heading text-[15px] font-extrabold">Nu-Coins Transaction Ledger</h3>
+					<h3 class="nu-heading text-[15px] font-extrabold">Nu Credits Transaction Ledger</h3>
 				</div>
 				<button type="button" onclick={() => (ledgerOpen = false)} class="text-[var(--nu-muted)]"><X size={18} /></button>
 			</div>

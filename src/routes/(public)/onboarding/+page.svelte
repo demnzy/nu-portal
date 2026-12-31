@@ -69,8 +69,8 @@
 			stepLabel: 'More in Nu Age',
 			routeKey: '/dashboard',
 			title: 'More Ways to Stay Consistent',
-			desc: 'Customize how Nu Age looks, earn Nu-Coins as you study, and see how you rank on campus.',
-			bullets: ['Study Streaks & Duels', 'Course Study Spaces', 'Themes & Fonts', 'Nu-Coins & Rankings'],
+			desc: 'Customize how Nu Age looks, earn Nu Credits as you study, and see how you rank on campus.',
+			bullets: ['Study Streaks & Duels', 'Course Study Spaces', 'Themes & Fonts', 'Nu Credits & Rankings'],
 			image: null,
 			visualType: 'whatsnew',
 			accent: '#0D9488',
@@ -210,7 +210,7 @@
 													{ icon: BookOpen, title: 'Course Spaces', desc: 'Notes, drills & live classes', cls: 'bg-blue-500/15 text-blue-500' },
 													{ icon: Palette, title: 'Themes & Fonts', desc: 'Pick your reading style', cls: 'bg-purple-500/15 text-purple-500' },
 													{ icon: Trophy, title: 'Leaderboards', desc: 'Weekly campus rankings', cls: 'bg-orange-500/15 text-orange-500' },
-													{ icon: Coins, title: 'Nu-Coins', desc: 'Earn coins as you learn', cls: 'bg-amber-500/15 text-amber-400' },
+													{ icon: Coins, title: 'Nu Credits', desc: 'Earn credits as you learn', cls: 'bg-emerald-500/15 text-emerald-500' },
 													{ icon: Zap, title: 'Nuru in Chat', desc: 'Quick help in any channel', cls: 'bg-emerald-500/15 text-emerald-500' }
 												] as feat}
 													{@const FIcon = feat.icon}

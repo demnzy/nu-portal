@@ -294,7 +294,7 @@
 						</span>
 					</div>
 					<p class="mt-0.5 text-[11.5px] text-[var(--nu-muted)]">
-						Complete daily learning objectives to earn Nu-Coins & climb the rankings.
+						Complete daily learning objectives to earn Nu Credits & climb the rankings.
 					</p>
 				</div>
 			</div>

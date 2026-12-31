@@ -50,5 +50,35 @@ export async function getCohorts(orgId: string, token?: string) {
 	return res.ok && Array.isArray(res.data) ? res.data : [];
 }
 
+export async function aiDraftCohortExamQuestions(
+	orgId: string,
+	cohortId: string,
+	examId: string,
+	opts: {
+		file?: File | null;
+		prompt?: string;
+		mode?: 'auto' | 'generate' | 'extract';
+		questionCount?: number;
+		difficulty?: 'easy' | 'medium' | 'hard';
+		points?: number;
+	}
+) {
+	const fd = new FormData();
+	if (opts.file) fd.append('file', opts.file, opts.file.name);
+	if (opts.prompt?.trim()) fd.append('prompt', opts.prompt.trim());
+	fd.append('mode', opts.mode ?? 'auto');
+	fd.append('question_count', String(opts.questionCount ?? 10));
+	fd.append('difficulty', opts.difficulty ?? 'medium');
+	fd.append('points', String(opts.points ?? 1));
+	return nuRequest<{ message?: string; imported_count?: number }>(
+		`/organisations/${encodeURIComponent(orgId)}/cohorts/${encodeURIComponent(cohortId)}/exams/${encodeURIComponent(examId)}/ai-draft-questions`,
+		{
+			method: 'POST',
+			formData: fd,
+			timeoutMs: 120000
+		}
+	);
+}
+
 // 1:1 complete NU-Front parity namespace
 export * as raw_cohorts from './generated/cohorts.generated';

@@ -31,8 +31,8 @@ export const TOURS: Record<string, TourDefinition> = {
 			{
 				target: '[data-tour="dash-leaderboards"]',
 				requireTarget: true,
-				title: 'Leaderboards & Nu-Coins',
-				body: 'Track your Nu-Coins balance and open Campus Leaderboards to claim daily study objectives and compete with coursemates.'
+				title: 'Leaderboards & Nu Credits',
+				body: 'Track your Nu Credits balance and open Campus Leaderboards to claim daily study objectives and compete with coursemates.'
 			},
 			{
 				target: '[data-tour="dash-continue"]',
@@ -304,7 +304,7 @@ export const TOURS: Record<string, TourDefinition> = {
 				target: '[data-tour="store-tabs"]',
 				requireTarget: true,
 				title: 'Plans, Boosters & Coin Exchange',
-				body: 'Switch between monthly Learning Plans, one-time AI Boosters, Nu-Coin Exchange, and your full Paystack receipt history.'
+				body: 'Switch between monthly Learning Plans, one-time AI Boosters, Nu Credits Exchange, and your full Paystack receipt history.'
 			},
 			{
 				target: '[data-tour="store-active-plan"]',
@@ -315,8 +315,8 @@ export const TOURS: Record<string, TourDefinition> = {
 			{
 				target: '[data-tour="store-tab-exchange"]',
 				requireTarget: true,
-				title: 'Spend Earned Nu-Coins',
-				body: 'Trade Nu-Coins earned from streaks, objectives, and duels for bonus AI generation credits without paying cash.'
+				title: 'Spend Earned Nu Credits',
+				body: 'Trade Nu Credits earned from streaks, objectives, and duels for bonus AI generation credits without paying cash.'
 			}
 		]
 	},
@@ -341,7 +341,7 @@ export const TOURS: Record<string, TourDefinition> = {
 				target: '[data-tour="profile-promo"]',
 				requireTarget: true,
 				title: 'Redeem Promo Codes',
-				body: 'Enter campus ambassador or event voucher codes here to claim bonus Nu-Coins, Pro trials, and exclusive badges.'
+				body: 'Enter campus ambassador or event voucher codes here to claim bonus Nu Credits, Pro trials, and exclusive badges.'
 			},
 			{
 				target: '[data-tour="profile-badges"]',

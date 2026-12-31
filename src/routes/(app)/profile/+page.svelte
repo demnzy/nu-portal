@@ -265,7 +265,7 @@
 				promoCode = '';
 				const rewards = res.data?.rewards ?? {};
 				const parts: string[] = [`Successfully redeemed ${clean}!`];
-				if (rewards.coins) parts.push(`+${rewards.coins} Nu-Coins`);
+				if (rewards.coins) parts.push(`+${rewards.coins} Nu Credits`);
 				if (rewards.trial?.trial_days) parts.push(`+${rewards.trial.trial_days}d Pro Trial`);
 				if (rewards.badge?.name) parts.push(`Unlocked '${rewards.badge.name}' badge!`);
 				notificationStore.showToast(parts.join(' '), 'success');

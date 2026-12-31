@@ -247,7 +247,7 @@
 		if (exchangingId) return;
 		if (userCoins < tier.coins) {
 			notificationStore.showToast(
-				`Insufficient Nu-Coins (${userCoins} / ${tier.coins} needed). Complete objectives or duels to earn more!`,
+				`Insufficient Nu Credits (${userCoins} / ${tier.coins} needed). Complete objectives or duels to earn more!`,
 				'warning'
 			);
 			return;
@@ -267,7 +267,7 @@
 					userSub = { ...userSub, bonus_generations: Number(res.data.new_bonus_generations) };
 				}
 				notificationStore.showToast(
-					res.data.message || `Exchanged ${tier.coins} Nu-Coins for +${tier.generations} AI Credits!`,
+					res.data.message || `Exchanged ${tier.coins} Nu Credits for +${tier.generations} AI Generations!`,
 					'success'
 				);
 				await loadCatalogAndSub();
@@ -315,7 +315,7 @@
 </script>
 
 <svelte:head>
-	<title>Nu Age Store | Plans, Boosters & Coins</title>
+	<title>Nu Age Store | Plans, Boosters & Credits</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-5xl space-y-4 px-4 pt-4 pb-24 sm:px-6">
@@ -327,7 +327,7 @@
 			</span>
 			<div>
 				<h1 class="nu-heading text-[21px] font-extrabold">Nu Age Store</h1>
-				<p class="text-[12px] text-[var(--nu-muted)]">Upgrade learning plans, buy AI boosters, or swap Nu-Coins for credits.</p>
+				<p class="text-[12px] text-[var(--nu-muted)]">Upgrade learning plans, buy AI boosters, or swap Nu Credits for generations.</p>
 			</div>
 		</div>
 		<div class="flex items-center gap-2">
@@ -349,8 +349,8 @@
 	<div data-tour="store-tabs" class="flex items-center gap-2 overflow-x-auto pb-1">
 		{#each [
 			{ id: 'plans', label: 'Learning Plans', icon: Crown },
-			{ id: 'boosters', label: 'Boosters & Coins', icon: Zap },
-			{ id: 'exchange', label: 'Coin Exchange', icon: ArrowLeftRight },
+			{ id: 'boosters', label: 'Boosters & Credits', icon: Zap },
+			{ id: 'exchange', label: 'Credit Exchange', icon: ArrowLeftRight },
 			{ id: 'history', label: 'Receipts & History', icon: Receipt }
 		] as t}
 			{@const TIcon = t.icon}
@@ -451,7 +451,7 @@
 					<NuCoinIcon size={22} />
 				</span>
 				<div>
-					<div class="text-[13.5px] font-extrabold">Have Nu-Coins? Exchange directly for AI Credits</div>
+					<div class="text-[13.5px] font-extrabold">Have Nu Credits? Exchange directly for AI Generations</div>
 					<div class="text-[11.5px] text-[var(--nu-muted)]">
 						Convert your duel winnings into permanent AI Generations without cash · Balance: {userCoins.toLocaleString()} Coins
 					</div>
@@ -486,7 +486,7 @@
 		{/if}
 
 		{#if coinPacks.length > 0}
-			<div class="pt-2 text-[13px] font-extrabold">Nu-Coin Bundles</div>
+			<div class="pt-2 text-[13px] font-extrabold">Nu Credit Bundles</div>
 			<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
 				{#each coinPacks as cp (cp.id)}
 					<div class="nu-card flex flex-col justify-between gap-3 p-4">
@@ -518,7 +518,7 @@
 					<NuCoinIcon size={24} />
 				</span>
 				<div>
-					<div class="text-[11px] font-bold text-[var(--nu-muted)]">Nu-Coins Balance</div>
+					<div class="text-[11px] font-bold text-[var(--nu-muted)]">Nu Credits Balance</div>
 					<div class="text-[20px] font-black text-amber-600">{userCoins.toLocaleString()} Coins</div>
 					<div class="text-[10.5px] text-[var(--nu-muted)]">Available to convert into AI generation credits</div>
 				</div>

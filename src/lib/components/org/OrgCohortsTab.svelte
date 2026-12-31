@@ -41,11 +41,15 @@
 		update_exam_question,
 		delete_exam_question,
 		upload_exam_questions_file,
+		get_exam_question_template_csv,
 		get_exam_gradebook,
 		export_exam_gradebook_csv,
 		intervene_cohort
 	} from '$lib/api/generated/cohorts.generated';
+	import { aiDraftCohortExamQuestions } from '$lib/api/cohorts';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { nuruStore } from '$lib/services/nuru.svelte';
+	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 
 	let {
 		orgId,
@@ -613,6 +617,89 @@
 			qBankList = qBankList.filter((q) => String(q.id) !== qid);
 			notificationStore.showToast('Question deleted.', 'info');
 			await refreshActiveCohort();
+		}
+	}
+
+	let schemaGuideOpen = $state(false);
+	let aiDraftOpen = $state(false);
+	let aiDraftFile = $state<File | null>(null);
+	let aiDraftPrompt = $state('');
+	let aiDraftMode = $state<'auto' | 'generate' | 'extract'>('auto');
+	let aiDraftCount = $state(10);
+	let aiDraftDifficulty = $state<'easy' | 'medium' | 'hard'>('medium');
+	let aiDraftPoints = $state(1);
+	let draftingAi = $state(false);
+	let downloadingTemplate = $state(false);
+
+	const CSV_TEMPLATE_FALLBACK = [
+		'Scenario (Optional),Question,Option A,Option B,Option C,Option D,Option E,Correct Answer,Explanation,Points',
+		'"A 48-year-old patient presents with episodic vertigo, fluctuating hearing loss, and tinnitus.","Which of the following is the most likely initial diagnosis?","Meniere\'s Disease","Benign Paroxysmal Positional Vertigo","Vestibular Neuritis","Acoustic Neuroma","","A","The triad of episodic vertigo, low-frequency hearing loss, and tinnitus is classic for Meniere\'s Disease.","2.0"',
+		'"","What is the standard port number used for secure HTTPS traffic?","443","80","22","8080","","A","Port 443 is allocated for encrypted HTTPS traffic.","1.0"'
+	].join('\n');
+
+	async function handleDownloadTemplateCsv() {
+		if (!activeCohort?.id || downloadingTemplate) return;
+		downloadingTemplate = true;
+		try {
+			let csvText = CSV_TEMPLATE_FALLBACK;
+			const res = await get_exam_question_template_csv(undefined, orgId, String(activeCohort.id));
+			if (res.ok && typeof res.data === 'string' && res.data.includes('Question')) {
+				csvText = res.data;
+			}
+			const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = 'exam_questions_template.csv';
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			URL.revokeObjectURL(url);
+			notificationStore.showToast('Downloaded exam_questions_template.csv', 'success');
+		} finally {
+			downloadingTemplate = false;
+		}
+	}
+
+	async function handleAiDraftQuestions(e: SubmitEvent) {
+		e.preventDefault();
+		if (!activeCohort?.id || !qBankExam?.id || draftingAi) return;
+		if (!aiDraftFile && !aiDraftPrompt.trim()) {
+			notificationStore.showToast('Upload a document (PDF/DOCX/TXT/Image) or enter a topic prompt first.', 'warning');
+			return;
+		}
+		draftingAi = true;
+		try {
+			const res = await aiDraftCohortExamQuestions(orgId, String(activeCohort.id), String(qBankExam.id), {
+				file: aiDraftFile,
+				prompt: aiDraftPrompt,
+				mode: aiDraftMode,
+				questionCount: aiDraftCount,
+				difficulty: aiDraftDifficulty,
+				points: aiDraftPoints
+			});
+			if (res.ok && !(res.data as any)?.error) {
+				const added = Number((res.data as any)?.imported_count ?? 0);
+				nuruStore.react('happy', `Drafted ${added || aiDraftCount} exam questions!`, {
+					subtext: 'Review or edit any question below.'
+				});
+				notificationStore.showToast(
+					(res.data as any)?.message || `Added ${added} drafted questions!`,
+					'success'
+				);
+				aiDraftFile = null;
+				aiDraftPrompt = '';
+				aiDraftOpen = false;
+				await openQuestionBank(qBankExam);
+				await refreshActiveCohort();
+			} else {
+				notificationStore.showToast(
+					(res.data as any)?.detail || 'Nuru could not draft questions from that input.',
+					'error'
+				);
+			}
+		} finally {
+			draftingAi = false;
 		}
 	}
 
@@ -1380,18 +1467,182 @@
 
 			<div class="space-y-3 overflow-y-auto p-5">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<input bind:value={qBankSearch} placeholder="Search questions..." class="nu-input h-9 min-w-[180px] flex-1 text-[12px]" />
-					<div class="flex items-center gap-2">
-						<label class="flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--nu-outline)] px-3 py-1.5 text-[11.5px] font-bold">
+					<input bind:value={qBankSearch} placeholder="Search questions..." class="nu-input h-9 min-w-[160px] flex-1 text-[12px]" />
+					<div class="flex flex-wrap items-center gap-1.5">
+						<button
+							type="button"
+							onclick={() => {
+								aiDraftOpen = !aiDraftOpen;
+								if (aiDraftOpen) {
+									qFormOpen = false;
+									schemaGuideOpen = false;
+								}
+							}}
+							class="nu-tactile inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[var(--nu-primary)]/40 bg-[var(--nu-primary)]/10 px-2.5 text-[11.5px] font-bold text-[var(--nu-primary)] hover:bg-[var(--nu-primary)]/18"
+						>
+							<NuruMascot mood={draftingAi ? 'thinking' : 'writing'} size={20} />
+							Draft with Nuru
+						</button>
+						<label class="nu-tactile flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-[var(--nu-outline)] px-2.5 text-[11.5px] font-bold hover:border-[var(--nu-primary)]">
 							{#if uploadingQFile}<Loader2 size={12} class="animate-spin" />{:else}<Upload size={12} />{/if}
-							Bulk CSV/Excel
+							CSV/Excel
 							<input type="file" accept=".csv,.xlsx,.xls" disabled={uploadingQFile} onchange={handleUploadQuestionsFile} class="hidden" />
 						</label>
-						<button type="button" onclick={() => openQuestionForm(null)} class="nu-btn-primary h-8.5 px-3 text-[11.5px]">
-							<Plus size={13} /> Add Question
+						<button
+							type="button"
+							disabled={downloadingTemplate}
+							onclick={handleDownloadTemplateCsv}
+							title="Download CSV upload template"
+							class="nu-tactile inline-flex h-8.5 items-center gap-1 rounded-lg border border-[var(--nu-outline)] px-2.5 text-[11.5px] font-bold hover:border-[var(--nu-primary)]"
+						>
+							{#if downloadingTemplate}<Loader2 size={12} class="animate-spin" />{:else}<Download size={12} />{/if}
+							Template
+						</button>
+						<button
+							type="button"
+							onclick={() => {
+								schemaGuideOpen = !schemaGuideOpen;
+								if (schemaGuideOpen) aiDraftOpen = false;
+							}}
+							class="nu-tactile inline-flex h-8.5 items-center gap-1 rounded-lg border border-[var(--nu-outline)] px-2.5 text-[11.5px] font-bold text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]"
+						>
+							<HelpCircle size={12} /> Schema
+						</button>
+						<button
+							type="button"
+							onclick={() => {
+								aiDraftOpen = false;
+								openQuestionForm(null);
+							}}
+							class="nu-btn-primary h-8.5 px-3 text-[11.5px]"
+						>
+							<Plus size={13} /> Add
 						</button>
 					</div>
 				</div>
+
+				{#if schemaGuideOpen}
+					<div class="space-y-2.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/50 p-3.5 text-[12px]">
+						<div class="flex items-center justify-between gap-2">
+							<span class="font-extrabold text-[var(--nu-on-surface)]">CSV / Excel Bulk Import Schema</span>
+							<button type="button" onclick={handleDownloadTemplateCsv} class="text-[11.5px] font-bold text-[var(--nu-primary)] hover:underline">
+								Download exam_questions_template.csv
+							</button>
+						</div>
+						<p class="text-[11.5px] text-[var(--nu-muted)]">
+							Upload a <strong>.csv</strong> or <strong>.xlsx</strong> file. Column headers are case-insensitive.
+						</p>
+						<div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 text-[11.5px]">
+							<div class="rounded-lg border border-[var(--nu-outline)] bg-[var(--nu-card)] p-2">
+								<span class="font-extrabold text-[var(--nu-primary)]">Required Columns:</span>
+								<ul class="mt-1 list-disc pl-4 space-y-0.5 text-[var(--nu-muted)]">
+									<li><strong>Question</strong> — Question prompt text</li>
+									<li><strong>Option A</strong>, <strong>Option B</strong> — At least 2 options (supports up to <strong>Option F</strong>)</li>
+									<li><strong>Correct Answer</strong> — Letter (<code>A</code>–<code>F</code>), number (<code>1</code>–<code>6</code>), or exact option text</li>
+								</ul>
+							</div>
+							<div class="rounded-lg border border-[var(--nu-outline)] bg-[var(--nu-card)] p-2">
+								<span class="font-extrabold">Optional Columns:</span>
+								<ul class="mt-1 list-disc pl-4 space-y-0.5 text-[var(--nu-muted)]">
+									<li><strong>Scenario (Optional)</strong> — Case study / passage context</li>
+									<li><strong>Option C</strong>, <strong>Option D</strong>, <strong>Option E</strong></li>
+									<li><strong>Explanation</strong> — Solution shown after grading</li>
+									<li><strong>Points</strong> — Numeric score weight (default <code>1.0</code>)</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				{/if}
+
+				{#if aiDraftOpen}
+					<form onsubmit={handleAiDraftQuestions} class="space-y-3 rounded-xl border border-[var(--nu-primary)]/40 bg-[var(--nu-primary)]/6 p-4">
+						<div class="flex items-center justify-between gap-2">
+							<div class="flex items-center gap-2">
+								<NuruMascot mood={draftingAi ? 'thinking' : 'writing'} size={34} interactive />
+								<div>
+									<div class="text-[13px] font-extrabold">Draft Exam Questions with Nuru</div>
+									<p class="text-[11px] text-[var(--nu-muted)]">
+										Upload lecture notes, past questions (PDF, DOCX, TXT, MD, or Image), or enter a topic prompt.
+									</p>
+								</div>
+							</div>
+							<button type="button" onclick={() => (aiDraftOpen = false)} class="text-[11px] font-bold text-[var(--nu-muted)]">Close</button>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2">
+							<label class="nu-tactile inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[var(--nu-primary)]/50 bg-[var(--nu-card)] px-3 py-2 text-[12px] font-bold text-[var(--nu-primary)]">
+								<Upload size={13} />
+								{aiDraftFile ? aiDraftFile.name : 'Attach Document (PDF / DOCX / TXT / Image)'}
+								<input
+									type="file"
+									accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"
+									disabled={draftingAi}
+									onchange={(e) => {
+										const f = (e.currentTarget as HTMLInputElement).files?.[0] ?? null;
+										aiDraftFile = f;
+									}}
+									class="hidden"
+								/>
+							</label>
+							{#if aiDraftFile}
+								<button type="button" onclick={() => (aiDraftFile = null)} class="text-[11px] font-bold text-red-500 hover:underline">
+									Remove file
+								</button>
+							{/if}
+						</div>
+
+						<textarea
+							rows="2"
+							bind:value={aiDraftPrompt}
+							disabled={draftingAi}
+							placeholder="Optional topic, syllabus focus, or pasted notes (e.g. 'Focus on hypothesis testing, p-values, and regression assumptions')"
+							class="nu-input w-full text-[12px]"
+						></textarea>
+
+						<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+							<label class="space-y-1 text-[11px] font-bold text-[var(--nu-muted)]">
+								Mode
+								<select bind:value={aiDraftMode} disabled={draftingAi} class="nu-input h-8.5 w-full text-[11.5px]">
+									<option value="auto">Auto-Detect</option>
+									<option value="generate">Generate New</option>
+									<option value="extract">Extract Existing</option>
+								</select>
+							</label>
+							<label class="space-y-1 text-[11px] font-bold text-[var(--nu-muted)]">
+								Questions
+								<select bind:value={aiDraftCount} disabled={draftingAi} class="nu-input h-8.5 w-full text-[11.5px]">
+									<option value={5}>5 Questions</option>
+									<option value={10}>10 Questions</option>
+									<option value={15}>15 Questions</option>
+									<option value={20}>20 Questions</option>
+									<option value={30}>30 Questions</option>
+								</select>
+							</label>
+							<label class="space-y-1 text-[11px] font-bold text-[var(--nu-muted)]">
+								Difficulty
+								<select bind:value={aiDraftDifficulty} disabled={draftingAi} class="nu-input h-8.5 w-full text-[11.5px]">
+									<option value="easy">Easy</option>
+									<option value="medium">Medium</option>
+									<option value="hard">Hard</option>
+								</select>
+							</label>
+							<label class="space-y-1 text-[11px] font-bold text-[var(--nu-muted)]">
+								Points Each
+								<input type="number" step="0.5" min="0.5" bind:value={aiDraftPoints} disabled={draftingAi} class="nu-input h-8.5 w-full text-[11.5px]" />
+							</label>
+						</div>
+
+						<div class="flex justify-end">
+							<button type="submit" disabled={draftingAi || (!aiDraftFile && !aiDraftPrompt.trim())} class="nu-btn-primary h-9 px-4 text-[12px] disabled:opacity-50">
+								{#if draftingAi}
+									<Loader2 size={14} class="animate-spin" /> Nuru is drafting...
+								{:else}
+									Draft &amp; Add Questions
+								{/if}
+							</button>
+						</div>
+					</form>
+				{/if}
 
 				{#if qFormOpen}
 					<form onsubmit={handleSaveQuestion} class="space-y-2.5 rounded-xl border border-[var(--nu-primary)]/40 bg-[var(--nu-surface-container)]/40 p-4">
