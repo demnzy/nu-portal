@@ -380,9 +380,9 @@
 		</div>
 
 		{#if cfg.mode === 'preset' || cfg.mode === 'custom_html'}
-			<div class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.15fr]">
+			<div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
 				<!-- Left Controls Column -->
-				<div class="space-y-3.5">
+				<div class="min-w-0 space-y-3.5">
 					{#if cfg.mode === 'preset'}
 						<!-- Preset Picker -->
 						<div class="space-y-1.5">
@@ -625,7 +625,7 @@
 				</div>
 
 				<!-- Right Live Scaled A4 Preview Column -->
-				<div class="space-y-2">
+				<div class="min-w-0 space-y-2">
 					<div class="flex items-center justify-between">
 						<div class="flex items-center gap-1.5 text-[12px] font-extrabold text-[var(--nu-muted)]">
 							<Eye size={14} class="text-[var(--nu-primary)]" /> Live Certificate Preview (A4 Landscape)
@@ -649,7 +649,7 @@
 								srcdoc={previewHtml}
 								title="Live Certificate Preview"
 								sandbox="allow-same-origin"
-								class="pointer-events-none block origin-top-left border-0"
+								class="pointer-events-none absolute top-0 left-0 block origin-top-left border-0"
 								style="width: 1122.52px; height: 793.7px; transform: scale({certScale});"
 							></iframe>
 						{:else}

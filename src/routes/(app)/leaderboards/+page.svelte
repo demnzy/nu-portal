@@ -283,7 +283,7 @@
 				type="button"
 				onclick={openLedger}
 				title="View Nu Credits Ledger"
-				class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/12 px-3 text-[12.5px] font-extrabold text-amber-600"
+				class="nu-tactile inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] px-3 text-[12.5px] font-extrabold text-[var(--nu-on-surface)] hover:border-[var(--nu-primary)]"
 			>
 				<NuCoinIcon size={16} /> {coinsBalance.toLocaleString()}
 			</button>
@@ -511,7 +511,7 @@
 							<div class="min-w-0 flex-1 space-y-0.5">
 								<div class="flex flex-wrap items-center gap-2">
 									<span class="text-[14px] font-extrabold">{obj.title}</span>
-									<span class="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-600">
+									<span class="inline-flex items-center gap-1 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]">
 										<NuCoinIcon size={12} /> +{reward}
 									</span>
 								</div>
@@ -602,7 +602,7 @@
 							</div>
 						</div>
 						{#if Number(duel.coins_awarded ?? 0) > 0}
-							<span class="inline-flex items-center gap-1 text-[12px] font-extrabold text-amber-600">
+							<span class="inline-flex items-center gap-1 text-[12px] font-extrabold text-[var(--nu-primary)]">
 								<NuCoinIcon size={14} /> +{duel.coins_awarded}
 							</span>
 						{/if}

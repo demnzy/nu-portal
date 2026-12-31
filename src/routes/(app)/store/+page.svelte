@@ -331,7 +331,7 @@
 			</div>
 		</div>
 		<div class="flex items-center gap-2">
-			<span class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/12 px-3 text-[12.5px] font-extrabold text-amber-600">
+			<span class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] px-3 text-[12.5px] font-extrabold text-[var(--nu-on-surface)]">
 				<NuCoinIcon size={15} /> {userCoins.toLocaleString()}
 			</span>
 			<button
@@ -445,9 +445,9 @@
 
 	<!-- ═══════════════ TAB 2: BOOSTERS & COINS ═══════════════ -->
 	{:else if activeTab === 'boosters'}
-		<div class="nu-card flex flex-wrap items-center justify-between gap-3 border-amber-500/30 bg-amber-500/8 p-4">
+		<div class="nu-card flex flex-wrap items-center justify-between gap-3 border-[var(--nu-primary)]/30 p-4">
 			<div class="flex items-center gap-3">
-				<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20">
+				<span class="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)]">
 					<NuCoinIcon size={22} />
 				</span>
 				<div>
@@ -494,7 +494,7 @@
 							<div class="flex items-center gap-1.5 text-[15px] font-extrabold">
 								<NuCoinIcon size={17} /> {cp.name}
 							</div>
-							<div class="text-[19px] font-black text-amber-600">₦{Number(cp.price ?? 0).toLocaleString()}</div>
+							<div class="text-[19px] font-black text-[var(--nu-primary)]">₦{Number(cp.price ?? 0).toLocaleString()}</div>
 							{#if cp.description}<p class="text-[12px] text-[var(--nu-muted)]">{cp.description}</p>{/if}
 						</div>
 						<button
@@ -513,8 +513,8 @@
 	<!-- ═══════════════ TAB 3: COIN EXCHANGE ═══════════════ -->
 	{:else if activeTab === 'exchange'}
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-			<div class="nu-card flex items-center gap-3 border-amber-500/30 bg-amber-500/8 p-4">
-				<span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/20">
+			<div class="nu-card flex items-center gap-3 border-[var(--nu-primary)]/30 p-4">
+				<span class="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)]">
 					<NuCoinIcon size={24} />
 				</span>
 				<div>
@@ -555,11 +555,11 @@
 							disabled={exchangingId === tier.id}
 							onclick={() => handleExchangeCoins(tier)}
 							class="flex h-9.5 w-full items-center justify-center gap-1.5 rounded-xl text-[12px] font-bold text-white {canAfford
-								? 'bg-amber-600 hover:bg-amber-700'
+								? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)] hover:opacity-95'
 								: 'bg-gray-500/70'}"
 						>
 							<NuCoinIcon size={14} />
-							{exchangingId === tier.id ? 'Exchanging…' : `Exchange ${tier.coins} Coins`}
+							{exchangingId === tier.id ? 'Exchanging…' : `Exchange ${tier.coins} Credits`}
 						</button>
 						<div class="text-center text-[10.5px] font-semibold {canAfford ? 'text-emerald-600' : 'text-[var(--nu-muted)]'}">
 							{canAfford ? '✓ Ready to convert' : `Need ${tier.coins - userCoins} more coins`}
