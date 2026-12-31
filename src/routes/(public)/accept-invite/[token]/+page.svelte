@@ -1,82 +1,133 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
-	import { CheckCircle2, UserPlus, ShieldAlert } from '@lucide/svelte';
+	import { CheckCircle2, UserPlus, ShieldAlert, Globe, Download, Building2 } from '@lucide/svelte';
 	import { processInviteToken } from '$lib/api/organisations';
 	import { authSession } from '$lib/services/auth-session.svelte';
 
-	let { data }: { data: { token: string; ogTitle: string; ogDescription: string; ogUrl: string } } =
-		$props();
+	let { data }: { data: { token: string } } = $props();
 
 	let phase = $state<'loading' | 'success' | 'needs_signup' | 'invalid'>('loading');
-	let title = $state('Processing Invitation');
-	let subtitle = $state('Securing a safe connection to the platform...');
+	let orgName = $state<string | null>(null);
+	let invitedEmail = $state<string | null>(null);
+	let title = $state('Verifying Invitation');
+	let subtitle = $state('Checking your invitation link...');
 
 	onMount(async () => {
-		await new Promise((r) => setTimeout(r, 400));
 		const res = await processInviteToken(data.token);
 		if (res.error) {
 			phase = 'invalid';
 			title = 'Invitation Invalid';
-			subtitle = `The security token is broken or expired. Reason: ${res.error}`;
+			subtitle = `This invitation link is invalid or expired. ${res.error}`;
 			return;
 		}
+
+		orgName = res.org_name || null;
+		invitedEmail = res.email || null;
+
 		if (res.status === 'success' || res.status === 'already_member') {
-			const orgName = res.org_name || 'the organization';
 			phase = 'success';
-			title = 'Joined Successfully!';
-			subtitle = `Your account is linked to ${orgName}. Redirecting...`;
-			setTimeout(() => {
-				void goto(authSession.accessToken ? '/dashboard' : '/login');
-			}, 1800);
+			title =
+				res.status === 'already_member'
+					? `You're Already in ${orgName || 'the Organisation'}!`
+					: `Welcome to ${orgName || 'Nu Age'}!`;
+			subtitle =
+				res.status === 'already_member'
+					? `Your account is already linked to ${orgName || 'this organisation'}. Sign in on the web portal or open the Nu Age app to continue.`
+					: `Your account was successfully linked to ${orgName || 'this organisation'}. Continue on the web portal or download the Nu Age app to get started.`;
 		} else if (res.status === 'needs_signup') {
-			const orgName = res.org_name || 'an organization';
 			phase = 'needs_signup';
-			title = 'Account Required';
-			subtitle = `You've been invited to join ${orgName}! Let's get your profile set up...`;
-			setTimeout(() => {
-				void goto('/signup');
-			}, 2000);
+			title = 'Create Your Account';
+			subtitle = `You've been invited to join ${orgName || 'an organisation'}! Create your free Nu Age account${invitedEmail ? ` with ${invitedEmail}` : ''} to join automatically.`;
 		} else {
 			phase = 'invalid';
-			title = 'Invitation Invalid';
-			subtitle = 'This invitation link is no longer active.';
+			title = 'Invitation Inactive';
+			subtitle = (res as any).message || 'This invitation link is no longer active.';
 		}
 	});
 </script>
 
-<svelte:head>
-	<title>{data.ogTitle}</title>
-	<meta property="og:title" content={data.ogTitle} />
-	<meta property="og:description" content={data.ogDescription} />
-	<meta property="og:image" content="https://nu-age-cdn.b-cdn.net/logos/Nu%20dash.png" />
-	<meta property="og:url" content={data.ogUrl} />
-</svelte:head>
-
-<!-- 1:1 port of NU-Front/src/member_invite_view.py -->
 <div class="flex min-h-dvh items-center justify-center bg-[var(--nu-surface)] p-4">
-	<div class="nu-card w-full max-w-[400px] space-y-4 px-8 py-10 text-center">
-		<div class="flex h-15 items-center justify-center">
+	<div class="nu-card w-full max-w-[440px] space-y-5 px-7 py-9 text-center shadow-xl">
+		<a
+			href="/"
+			class="inline-flex items-center justify-center gap-2 text-[17px] font-extrabold text-[var(--nu-on-surface)] no-underline"
+		>
+			<img src="/icon.png" alt="Nu Age" class="h-8 w-8 rounded-xl shadow-xs" />
+			<span>Nu Age</span>
+		</a>
+
+		<div class="flex h-16 items-center justify-center">
 			{#if phase === 'loading'}
 				<div
-					class="h-10 w-10 animate-spin rounded-full border-3 border-[var(--nu-primary)] border-t-transparent"
+					class="h-11 w-11 animate-spin rounded-full border-3 border-[var(--nu-primary)] border-t-transparent"
 				></div>
 			{:else if phase === 'success'}
-				<CheckCircle2 size={44} class="text-emerald-500" />
+				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
+					<CheckCircle2 size={36} />
+				</div>
 			{:else if phase === 'needs_signup'}
-				<UserPlus size={44} class="text-amber-500" />
+				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/15 text-amber-500">
+					<UserPlus size={34} />
+				</div>
 			{:else}
-				<ShieldAlert size={44} class="text-red-500" />
+				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/15 text-red-500">
+					<ShieldAlert size={34} />
+				</div>
 			{/if}
 		</div>
 
-		<h1 class="nu-heading text-[20px] font-bold">{title}</h1>
-		<p class="text-[13px] leading-relaxed text-[var(--nu-muted)]">{subtitle}</p>
+		{#if orgName}
+			<div class="inline-flex items-center gap-1.5 rounded-full border border-[var(--nu-primary)]/25 bg-[var(--nu-primary)]/10 px-3 py-1 text-[12px] font-bold text-[var(--nu-primary)]">
+				<Building2 size={13} />
+				<span>{orgName}</span>
+			</div>
+		{/if}
 
-		{#if phase === 'invalid'}
-			<div class="pt-2">
-				<a href="/login" class="nu-btn-primary nu-tactile w-full no-underline">
-					<span>Return to Sign In</span>
+		<div class="space-y-1.5">
+			<h1 class="nu-heading text-[21px] font-extrabold">{title}</h1>
+			<p class="text-[13px] leading-relaxed text-[var(--nu-muted)]">{subtitle}</p>
+		</div>
+
+		{#if phase === 'success'}
+			<div class="space-y-2.5 pt-1">
+				<a
+					href={authSession.accessToken ? '/dashboard' : '/login'}
+					class="nu-btn-primary nu-tactile h-11 w-full text-[13.5px] no-underline"
+				>
+					<Globe size={16} />
+					<span>{authSession.accessToken ? 'Open Web Dashboard' : 'Continue on Web (Sign In)'}</span>
+				</a>
+				<a
+					href="https://nu-age-cdn.b-cdn.net/app%20links%202/Nu%20Age.apk"
+					download
+					class="nu-btn-outline nu-tactile h-10 w-full text-[12.5px] no-underline"
+				>
+					<Download size={15} />
+					<span>Download for Android (APK)</span>
+				</a>
+				<a
+					href="https://nu-age-cdn.b-cdn.net/app%20links%202/NuAgeSetup-1.1.1.exe"
+					class="nu-btn-outline nu-tactile h-10 w-full text-[12.5px] no-underline"
+				>
+					<Download size={15} />
+					<span>Download for Windows</span>
+				</a>
+			</div>
+		{:else if phase === 'needs_signup'}
+			<div class="space-y-2.5 pt-1">
+				<a href="/signup" class="nu-btn-primary nu-tactile h-11 w-full text-[13.5px] no-underline">
+					<Globe size={16} />
+					<span>Create Account on Web</span>
+				</a>
+				<a href="/login" class="nu-btn-outline nu-tactile h-10 w-full text-[12.5px] no-underline">
+					<span>Already have an account? Sign In</span>
+				</a>
+			</div>
+		{:else if phase === 'invalid'}
+			<div class="space-y-2.5 pt-1">
+				<a href="/login" class="nu-btn-primary nu-tactile h-10 w-full text-[13px] no-underline">
+					<Globe size={15} />
+					<span>Continue on Web (Sign In)</span>
 				</a>
 			</div>
 		{/if}
