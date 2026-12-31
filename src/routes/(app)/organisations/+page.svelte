@@ -243,13 +243,45 @@
 	let creatingPlaylist = $state(false);
 
 	let currentUserId = $derived(String(authSession.user?.id ?? ''));
-	let currentUserRole = $derived(String(authSession.user?.role ?? 'student').toUpperCase());
-	let isOrgAdmin = $derived.by(() => {
-		if (!activeOrg) return false;
-		if (String(activeOrg.owner_id ?? '') === currentUserId) return true;
-		if (['ADMIN', 'OWNER', 'TEACHER', 'INSTRUCTOR', 'STAFF'].includes(currentUserRole)) return true;
-		return String(activeOrg.role ?? '').toUpperCase() === 'ADMIN';
-	});
+
+	/** Strictly resolves the current user's role inside a SPECIFIC organisation (never global role!) */
+	function resolveRoleInOrg(org: any): 'OWNER' | 'ADMIN' | 'TEACHER' | 'STAFF' | 'STUDENT' {
+		if (!org) return 'STUDENT';
+		if (org._owned || (currentUserId && String(org.owner_id ?? '') === currentUserId)) {
+			return 'OWNER';
+		}
+		const explicit = String(org.my_role ?? org.role ?? '').trim().toUpperCase();
+		if (explicit === 'OWNER') return 'OWNER';
+		if (explicit === 'ADMIN') return 'ADMIN';
+		if (explicit === 'TEACHER' || explicit === 'INSTRUCTOR') return 'TEACHER';
+		if (explicit === 'STAFF') return 'STAFF';
+		if (explicit === 'STUDENT') return 'STUDENT';
+
+		// Fallback: check the user's membership row for the currently loaded activeOrg
+		if (activeOrg && String(activeOrg.id) === String(org.id) && currentUserId) {
+			const myRow = members.find((m) => String(m.id ?? m.user_id ?? '') === currentUserId);
+			if (myRow) {
+				const mr = String(myRow.role ?? 'STUDENT').trim().toUpperCase();
+				if (mr === 'OWNER') return 'OWNER';
+				if (mr === 'ADMIN') return 'ADMIN';
+				if (mr === 'TEACHER' || mr === 'INSTRUCTOR') return 'TEACHER';
+				if (mr === 'STAFF') return 'STAFF';
+			}
+		}
+		return 'STUDENT';
+	}
+
+	let activeOrgRole = $derived(resolveRoleInOrg(activeOrg));
+	let isOrgAdmin = $derived(activeOrgRole === 'OWNER' || activeOrgRole === 'ADMIN');
+
+	function canManageCourse(c: any): boolean {
+		if (isOrgAdmin) return true;
+		if (!currentUserId || !c) return false;
+		return (
+			String(c.admin_id ?? '') === currentUserId ||
+			String(c.teacher_id ?? '') === currentUserId
+		);
+	}
 
 	let allOrgs = $derived.by(() => {
 		const map = new Map<string, any>();
@@ -839,6 +871,8 @@
 		{#if allOrgs.length > 1}
 			<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
 				{#each allOrgs as o (o.id)}
+					{@const oRole = resolveRoleInOrg(o)}
+					{@const oRoleLabel = oRole === 'OWNER' ? 'Owner' : oRole === 'ADMIN' ? 'Admin' : oRole === 'TEACHER' ? 'Teacher' : oRole === 'STAFF' ? 'Staff' : 'Member'}
 					<button
 						type="button"
 						onclick={() => void selectOrg(o)}
@@ -846,7 +880,11 @@
 							? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 							: 'border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-muted)]'}"
 					>
-						<Building2 size={12} /> {o.name}
+						<Building2 size={12} />
+						<span>{o.name}</span>
+						<span class="rounded-full px-1.5 py-0.2 text-[9.5px] font-extrabold uppercase {String(o.id) === orgId ? 'bg-black/15 text-white' : 'bg-[var(--nu-surface-container)] text-[var(--nu-muted)]'}">
+							{oRoleLabel}
+						</span>
 					</button>
 				{/each}
 			</div>
@@ -861,18 +899,21 @@
 			>
 				<div class="flex items-center gap-2 text-[13px] font-bold">
 					<ShieldCheck size={16} />
-					<span>Academy Portal</span>
+					<span>{isOrgAdmin ? 'Academy Portal' : activeOrgRole === 'TEACHER' || activeOrgRole === 'STAFF' ? 'Instructor View' : 'Workspace Member'}</span>
+					<span class="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+						{activeOrgRole}
+					</span>
 				</div>
 				<div class="flex items-center gap-1">
-					<button
-						type="button"
-						onclick={() => void copyShareJoinLink(orgId)}
-						title="Copy Shareable Join Link"
-						class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
-					>
-						<Share2 size={15} />
-					</button>
 					{#if isOrgAdmin}
+						<button
+							type="button"
+							onclick={() => void copyShareJoinLink(orgId)}
+							title="Copy Shareable Join Link"
+							class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+						>
+							<Share2 size={15} />
+						</button>
 						<button
 							type="button"
 							onclick={openEditModal}
@@ -924,14 +965,16 @@
 						{/if}
 					</div>
 
-					<div class="flex flex-wrap items-center gap-2 pt-2">
-						<a
-							href="/create-course?org_id={encodeURIComponent(orgId)}"
-							class="nu-btn-primary nu-tactile h-9 px-4 text-[12.5px] no-underline"
-						>
-							<Plus size={14} /> New Course
-						</a>
-					</div>
+					{#if isOrgAdmin}
+						<div class="flex flex-wrap items-center gap-2 pt-2">
+							<a
+								href="/create-course?org_id={encodeURIComponent(orgId)}"
+								class="nu-btn-primary nu-tactile h-9 px-4 text-[12.5px] no-underline"
+							>
+								<Plus size={14} /> New Course
+							</a>
+						</div>
+					{/if}
 				</div>
 
 				<div class="mt-2.5 space-y-1.5">
@@ -1018,8 +1061,9 @@
 
 			<button
 				type="button"
-				onclick={() => void openPlansModal()}
-				class="nu-card nu-tactile space-y-1 p-3.5 text-left hover:border-[var(--nu-primary)]"
+				disabled={!isOrgAdmin}
+				onclick={() => isOrgAdmin && void openPlansModal()}
+				class="nu-card space-y-1 p-3.5 text-left {isOrgAdmin ? 'nu-tactile hover:border-[var(--nu-primary)]' : 'cursor-default'}"
 			>
 				<div class="flex items-center gap-2">
 					<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/12 text-purple-600 dark:text-purple-400">
@@ -1101,7 +1145,7 @@
 						<div class="text-[14.5px] font-extrabold">
 							{courses.length === 0 ? 'No courses in this workspace yet' : 'No courses match your filter'}
 						</div>
-						{#if courses.length === 0}
+						{#if courses.length === 0 && isOrgAdmin}
 							<a href="/create-course?org_id={encodeURIComponent(orgId)}" class="nu-btn-primary nu-tactile mt-2 inline-flex h-9 px-4 text-[12.5px] no-underline">
 								<Plus size={14} /> Create First Course
 							</a>
@@ -1140,15 +1184,21 @@
 									</div>
 								</div>
 								<div class="flex items-center gap-1.5 border-t border-[var(--nu-outline)] p-3">
-									<a href="/courses/{c.id}/manage" class="nu-btn-primary nu-tactile h-8 flex-1 text-[11.5px] no-underline">
-										Curriculum
-									</a>
-									<a href="/courses/{c.id}/settings?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Settings">
-										<Settings size={13} />
-									</a>
-									<a href="/courses/{c.id}/analytics?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Analytics">
-										<BarChart3 size={13} />
-									</a>
+									{#if canManageCourse(c)}
+										<a href="/courses/{c.id}/manage" class="nu-btn-primary nu-tactile h-8 flex-1 text-[11.5px] no-underline">
+											Curriculum
+										</a>
+										<a href="/courses/{c.id}/settings?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Settings">
+											<Settings size={13} />
+										</a>
+										<a href="/courses/{c.id}/analytics?org_id={encodeURIComponent(orgId)}" class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px] no-underline" title="Course Analytics">
+											<BarChart3 size={13} />
+										</a>
+									{:else}
+										<a href="/courses/{c.id}" class="nu-btn-outline nu-tactile h-8 flex-1 text-[11.5px] no-underline">
+											View Course
+										</a>
+									{/if}
 								</div>
 							</div>
 						{/each}

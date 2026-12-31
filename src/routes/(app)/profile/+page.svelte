@@ -119,13 +119,13 @@
 
 	let joinedLabel = $derived.by(() => {
 		const raw = user?.created_at;
-		if (!raw) return 'Active Student';
+		if (!raw) return '';
 		try {
 			const dt = new Date(String(raw));
-			if (Number.isNaN(dt.getTime())) return 'Active Student';
+			if (Number.isNaN(dt.getTime())) return '';
 			return `Member since ${dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
 		} catch {
-			return 'Active Student';
+			return '';
 		}
 	});
 
