@@ -12,7 +12,10 @@
 		BookOpen,
 		BarChart3,
 		AlertTriangle,
-		X
+		X,
+		Image as ImageIcon,
+		Upload,
+		Loader2
 	} from '@lucide/svelte';
 	import {
 		get_courses,
@@ -37,6 +40,81 @@
 	let description = $state('');
 	let categoryId = $state('');
 	let savingGeneral = $state(false);
+
+	// Course Cover Photo form
+	const PLACEHOLDER_COVER = 'https://nu-age-cdn.b-cdn.net/logos/placeholder%202.png';
+	let currentImageUrl = $state('');
+	let customImageUrl = $state('');
+	let pendingImageB64 = $state<string | null>(null);
+	let pendingImageFilename = $state<string | null>(null);
+	let pendingPreviewUrl = $state<string | null>(null);
+	let savingPhoto = $state(false);
+
+	let activePreviewSrc = $derived(
+		pendingPreviewUrl || customImageUrl.trim() || currentImageUrl || PLACEHOLDER_COVER
+	);
+
+	function handleSelectCoverFile(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+		if (!file.type.startsWith('image/')) {
+			notificationStore.showToast('Please select a valid image file (PNG, JPG, WebP).', 'warning');
+			input.value = '';
+			return;
+		}
+		if (file.size > 8 * 1024 * 1024) {
+			notificationStore.showToast('Cover photo must be under 8 MB.', 'warning');
+			input.value = '';
+			return;
+		}
+		const reader = new FileReader();
+		reader.onload = () => {
+			const dataUrl = String(reader.result || '');
+			pendingPreviewUrl = dataUrl;
+			const commaIdx = dataUrl.indexOf(',');
+			pendingImageB64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+			pendingImageFilename = file.name;
+			customImageUrl = '';
+		};
+		reader.readAsDataURL(file);
+		input.value = '';
+	}
+
+	async function handleSaveCoverPhoto(e: Event) {
+		e.preventDefault();
+		if (savingPhoto) return;
+		const hasFile = Boolean(pendingImageB64 && pendingImageFilename);
+		const urlVal = customImageUrl.trim();
+		if (!hasFile && !urlVal) {
+			notificationStore.showToast('Choose a new photo or enter an image URL first.', 'warning');
+			return;
+		}
+		savingPhoto = true;
+		try {
+			const payload = hasFile
+				? { image_bytes: pendingImageB64, image_filename: pendingImageFilename }
+				: { image_url: urlVal };
+			const res = await update_course_settings(undefined, courseId, payload, { timeoutMs: 45000 });
+			if (res.ok && !res.data?.error) {
+				const newUrl = res.data?.image_url || urlVal || pendingPreviewUrl || currentImageUrl;
+				currentImageUrl = String(newUrl || '');
+				if (course) course = { ...course, image_url: currentImageUrl };
+				pendingImageB64 = null;
+				pendingImageFilename = null;
+				pendingPreviewUrl = null;
+				customImageUrl = '';
+				notificationStore.showToast('Course cover photo updated!', 'success');
+			} else {
+				notificationStore.showToast(
+					res.data?.detail || res.data?.error || 'Could not update cover photo.',
+					'error'
+				);
+			}
+		} finally {
+			savingPhoto = false;
+		}
+	}
 
 	// Visibility & Instructor form
 	let visibility = $state<'false' | 'organisation' | 'true'>('false');
@@ -73,6 +151,7 @@
 			if (course) {
 				name = String(course.name || course.title || '');
 				description = String(course.description || '');
+				currentImageUrl = String(course.image_url || '');
 				const rawCatId = course.category_id ?? (typeof course.category === 'object' ? course.category?.id : null);
 				categoryId = rawCatId ? String(rawCatId) : categories[0]?.id ? String(categories[0].id) : '';
 				teacherId = course.teacher_id ? String(course.teacher_id) : 'none';
@@ -190,6 +269,84 @@
 				</div>
 			</div>
 		</section>
+
+		<!-- Card 0: Course Cover Photo -->
+		<form onsubmit={handleSaveCoverPhoto} class="nu-card space-y-3.5 p-5">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div>
+					<h2 class="nu-heading flex items-center gap-1.5 text-[15.5px] font-extrabold">
+						<ImageIcon size={16} class="text-[var(--nu-primary)]" /> Course Cover Photo
+					</h2>
+					<p class="text-[11.5px] text-[var(--nu-muted)]">
+						Replace the thumbnail shown across the catalog and organisation dashboard.
+					</p>
+				</div>
+				<label class="nu-btn-outline nu-tactile h-9 cursor-pointer px-3.5 text-[12px]">
+					<Upload size={13} /> Choose New Photo
+					<input type="file" accept="image/*" onchange={handleSelectCoverFile} class="hidden" />
+				</label>
+			</div>
+
+			<div class="relative overflow-hidden rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]">
+				<img
+					src={activePreviewSrc}
+					alt={name || 'Course cover preview'}
+					referrerpolicy="no-referrer"
+					onerror={(e) => {
+						const img = e.currentTarget as HTMLImageElement;
+						if (img.src !== PLACEHOLDER_COVER) img.src = PLACEHOLDER_COVER;
+					}}
+					class="h-44 w-full object-cover sm:h-52"
+				/>
+				{#if pendingImageFilename}
+					<div class="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+						<span class="max-w-[180px] truncate">{pendingImageFilename}</span>
+						<button
+							type="button"
+							onclick={() => {
+								pendingImageB64 = null;
+								pendingImageFilename = null;
+								pendingPreviewUrl = null;
+							}}
+							aria-label="Clear selected photo"
+							class="hover:text-red-300"
+						>
+							<X size={12} />
+						</button>
+					</div>
+				{/if}
+			</div>
+
+			<div class="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+				<label class="block flex-1 space-y-1 text-[12px] font-bold">
+					<span>Or paste a direct Image URL</span>
+					<input
+						type="url"
+						bind:value={customImageUrl}
+						oninput={() => {
+							if (customImageUrl.trim()) {
+								pendingImageB64 = null;
+								pendingImageFilename = null;
+								pendingPreviewUrl = null;
+							}
+						}}
+						placeholder="https://..."
+						class="nu-input h-9.5 w-full text-[12.5px]"
+					/>
+				</label>
+				<button
+					type="submit"
+					disabled={savingPhoto || (!pendingImageB64 && !customImageUrl.trim())}
+					class="nu-btn-primary nu-tactile h-9.5 shrink-0 px-4 text-[12.5px] disabled:opacity-50"
+				>
+					{#if savingPhoto}
+						<Loader2 size={14} class="animate-spin" /> Uploading...
+					{:else}
+						<Save size={14} /> Save Cover Photo
+					{/if}
+				</button>
+			</div>
+		</form>
 
 		<!-- Card 1: General Details -->
 		<form onsubmit={handleSaveGeneral} class="nu-card space-y-3.5 p-5">
