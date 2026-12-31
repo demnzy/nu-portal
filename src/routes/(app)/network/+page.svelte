@@ -446,7 +446,7 @@
 	</div>
 
 	<!-- 4 Clean Underline Tabs (1:1 with NU-Front network.py) -->
-	<div class="flex items-center gap-5 overflow-x-auto border-b border-[var(--nu-outline)] px-1 pb-0.5">
+	<div data-tour="network-tabs" class="flex items-center gap-5 overflow-x-auto border-b border-[var(--nu-outline)] px-1 pb-0.5">
 		{#each [
 			{ key: 'network', label: 'My Network' },
 			{ key: 'requests', label: 'Requests', alert: incoming.length > 0 },
@@ -456,6 +456,7 @@
 			{@const isAct = activeTab === t.key}
 			<button
 				type="button"
+				data-tour="network-tab-{t.key}"
 				onclick={() => (activeTab = t.key as TabKey)}
 				class="relative flex shrink-0 flex-col items-center gap-1.5 pb-2 pt-1 text-[13.5px] transition-colors {isAct
 					? 'font-bold text-[var(--nu-on-surface)]'

@@ -63,7 +63,7 @@
 	}
 
 	const SLASH_COMMANDS: SlashCmd[] = [
-		{ name: 'ai', syntax: '/ai <question>', title: 'Ask Nu Study AI', description: 'Ask an academic question or clear doubts directly in chat', badge: '✨ AI' },
+		{ name: 'nuru', syntax: '/nuru <question>', title: 'Ask Nuru', description: 'Ask Nuru an academic question or clear doubts directly in chat', badge: 'Nuru' },
 		{ name: 'poll', syntax: '/poll', title: 'Create In-Chat Poll', description: 'Launch an interactive single or multi-choice poll', badge: '📊 Poll' },
 		{ name: 'code', syntax: '/code', title: 'Insert Code Snippet', description: 'Insert a syntax-highlighted code block', badge: '💻 Code' },
 		{ name: 'duel', syntax: '/duel', title: 'Quickfire Duel', description: 'Challenge your duo partner to a 15-Q duel', badge: '⚔️ Duel' },
@@ -530,8 +530,8 @@
 			pollModalOpen = true;
 		} else if (cmd.name === 'code') {
 			draft = '```python\n# Write your code here\n```';
-		} else if (cmd.name === 'ai') {
-			draft = '/ai ';
+		} else if (cmd.name === 'nuru' || cmd.name === 'ai') {
+			draft = '/nuru ';
 		} else if (cmd.name === 'help') {
 			draft = '';
 			void executeSlashCommand('/help');
@@ -567,7 +567,7 @@
 				{
 					id: `sys_help_${Date.now()}`,
 					type: 'system',
-					content: 'Commands: /ai <question> · /poll · /code · /duo · /duel · /help — Formatting: **bold**, *italic*, `code`, @mention',
+					content: 'Commands: /nuru <question> · /poll · /code · /duo · /duel · /help — Formatting: **bold**, *italic*, `code`, @mention',
 					created_at: new Date().toISOString()
 				}
 			];
@@ -575,13 +575,13 @@
 			return true;
 		}
 
-		if (cmd === 'ai') {
+		if (cmd === 'nuru' || cmd === 'ai') {
 			if (!arg) {
-				notificationStore.showToast('Usage: /ai <your question>', 'info');
+				notificationStore.showToast('Usage: /nuru <your question>', 'info');
 				return true;
 			}
 			if (!activeChannelId) return true;
-			// Backend natively intercepts `/ai ...` messages, persists the Nu Study AI reply,
+			// Backend natively intercepts `/ai ...` messages, persists Nuru's reply,
 			// and broadcasts it over WebSocket. Never call ask_ai_tutor_api client-side too.
 			const cid = activeChannelId;
 			await postMessageRaw(`/ai ${arg}`, 'text');
@@ -1082,7 +1082,7 @@
 		>
 			<div class="space-y-2.5 border-b border-[var(--nu-outline)] p-3.5">
 				<div class="flex items-center justify-between">
-					<div class="flex items-center gap-2">
+					<div data-tour="chat-composer" class="flex items-center gap-2">
 						<h1 class="nu-heading text-[18px] font-extrabold">Nu Chat</h1>
 						{#if wsConnected}
 							<span class="h-2 w-2 rounded-full bg-emerald-500" title="Live connected"></span>
@@ -1090,6 +1090,7 @@
 					</div>
 					<button
 						type="button"
+						data-tour="chat-new-btn"
 						onclick={() => openNewChat('dm')}
 						title="New Message or Group"
 						class="nu-tactile flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-[var(--nu-primary)] text-[var(--nu-on-primary)]"
@@ -1108,7 +1109,7 @@
 					/>
 				</div>
 
-				<div class="flex items-center gap-1.5">
+				<div data-tour="chat-filters" class="flex items-center gap-1.5">
 					{#each [
 						{ key: 'all', label: 'All' },
 						{ key: 'direct', label: 'Direct' },
@@ -1203,7 +1204,7 @@
 					</div>
 					<h2 class="nu-heading text-[18px] font-extrabold">Nu Chat</h2>
 					<p class="max-w-xs text-[12.5px] text-[var(--nu-muted)]">
-						Select a conversation or start a new DM or group chat. Use <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">/ai</code>, <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">/poll</code>, or <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">@mention</code> in any room.
+						Select a conversation or start a new DM or group chat. Use <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">/nuru</code>, <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">/poll</code>, or <code class="rounded bg-[var(--nu-surface-variant)] px-1.5 py-0.5">@mention</code> in any room.
 					</p>
 					<div class="flex gap-2">
 						<button type="button" onclick={() => openNewChat('dm')} class="nu-btn-outline h-9 px-4 text-[12px]">New DM</button>
@@ -1387,7 +1388,7 @@
 							{@const sameCluster = !showDateDivider && prevMsg && String(prevMsg.type ?? 'text').toLowerCase() !== 'system' && prevSenderId === senderId}
 							{@const senderName = String(senderObj.name ?? msg.sender_name ?? 'User')}
 							{@const senderPic = validImg(senderObj.profile_picture_url ?? senderObj.avatar_url)}
-							{@const isAi = senderId === 'ai_assistant' || msgType === 'ai_response' || senderName.toLowerCase().includes('nu study ai')}
+							{@const isAi = senderId === 'ai_assistant' || msgType === 'ai_response' || senderName.toLowerCase().includes('nu study ai') || senderName.toLowerCase().includes('nuru')}
 							{@const isMe = !isAi && (senderId === myId || Boolean(msg.is_me))}
 							{@const isDeleted = Boolean(msg.is_deleted)}
 							{@const mediaUrl = !isDeleted ? getMsgMediaUrl(msg, meta) : null}
@@ -1414,8 +1415,8 @@
 										<div class="w-7 shrink-0">
 											{#if !sameCluster}
 												{#if isAi}
-													<div class="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-white">
-														<Zap size={13} />
+													<div class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nu-primary)]/12">
+														<NuruMascot mood="idle" size={28} interactive />
 													</div>
 												{:else}
 													<UserAvatar src={senderPic} name={senderName} size={28} />
@@ -1486,9 +1487,10 @@
 												: 'rounded-bl-sm border border-[var(--nu-outline)] bg-[var(--nu-card)] text-[var(--nu-on-surface)]'}"
 										>
 											{#if isAi}
-												<div class="mb-1 flex items-center gap-1.5 text-[11px] font-extrabold text-purple-600">
-													<Zap size={12} /> Nu Study AI
-													<span class="rounded bg-purple-500/12 px-1.5 py-0.5 text-[8.5px]">ASSISTANT</span>
+												<div class="mb-1 flex items-center gap-1.5 text-[11px] font-extrabold text-[var(--nu-primary)]">
+													<NuruMascot mood="idea" size={18} />
+													<span>Nuru</span>
+													<span class="rounded bg-[var(--nu-primary)]/12 px-1.5 py-0.5 text-[8.5px] uppercase tracking-wider">Study Companion</span>
 												</div>
 											{:else if !isMe && !isDm && !sameCluster}
 												<div class="mb-0.5 text-[11px] font-extrabold text-[var(--nu-primary)]">{senderName}</div>
@@ -1636,7 +1638,7 @@
 										{:else}<HelpCircle size={14} />{/if}
 									</div>
 									<div class="min-w-0 flex-1">
-										<div class="flex items-center gap-2">
+										<div data-tour="chat-composer" class="flex items-center gap-2">
 											<span class="text-[12.5px] font-bold">{cmd.syntax}</span>
 											<span class="rounded bg-[var(--nu-primary)]/10 px-1.5 py-0.5 text-[9.5px] font-bold text-[var(--nu-primary)]">{cmd.badge}</span>
 										</div>
@@ -1684,7 +1686,7 @@
 						</div>
 					{/if}
 
-					<div class="flex items-center gap-2">
+					<div data-tour="chat-composer" class="flex items-center gap-2">
 						<input
 							bind:this={fileInputEl}
 							type="file"
@@ -1746,7 +1748,7 @@
 							</button>
 							<button
 								type="button"
-								onclick={() => { actionsSheetOpen = false; draft = '/ai '; }}
+								onclick={() => { actionsSheetOpen = false; draft = '/nuru '; }}
 								class="flex items-center gap-2 rounded-lg p-2 text-left text-[12px] font-bold hover:bg-[var(--nu-surface-variant)]"
 							>
 								<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--nu-primary)]/12">
@@ -1891,7 +1893,7 @@
 			<input type="text" bind:value={pollQuestion} placeholder="Ask a question…" class="nu-input h-10 w-full px-3 text-[16px] md:text-[13px]" />
 			<div class="space-y-2">
 				{#each pollOptions as _, idx}
-					<div class="flex items-center gap-2">
+					<div data-tour="chat-composer" class="flex items-center gap-2">
 						<input
 							type="text"
 							bind:value={pollOptions[idx]}

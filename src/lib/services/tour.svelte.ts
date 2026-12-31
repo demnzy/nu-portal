@@ -3,6 +3,27 @@ import { TOURS, resolveTourForPath, type TourDefinition, type TourStep } from '$
 
 const SEEN_PREFIX = 'nu_tour_seen_v1_';
 
+/**
+ * Finds the first visibly rendered element matching a CSS selector
+ * (supports comma-separated responsive fallbacks like desktop + mobile anchors).
+ */
+export function findVisibleTourTarget(selector: string): HTMLElement | null {
+	if (!browser || !selector) return null;
+	try {
+		const nodes = document.querySelectorAll<HTMLElement>(selector);
+		for (const el of nodes) {
+			const rect = el.getBoundingClientRect();
+			if (rect.width < 3 || rect.height < 3) continue;
+			const cs = window.getComputedStyle(el);
+			if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+			return el;
+		}
+	} catch {
+		return null;
+	}
+	return null;
+}
+
 class TourStore {
 	activeTour = $state<TourDefinition | null>(null);
 	activeSteps = $state<TourStep[]>([]);
@@ -20,7 +41,7 @@ class TourStore {
 		if (!browser) return tour.steps;
 		const filtered = tour.steps.filter((s) => {
 			if (!s.requireTarget || !s.target) return true;
-			return Boolean(document.querySelector(s.target));
+			return Boolean(findVisibleTourTarget(s.target));
 		});
 		return filtered.length > 0 ? filtered : tour.steps;
 	}

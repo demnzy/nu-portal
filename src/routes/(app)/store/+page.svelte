@@ -346,7 +346,7 @@
 	</div>
 
 	<!-- 4 Tabs -->
-	<div class="flex items-center gap-2 overflow-x-auto pb-1">
+	<div data-tour="store-tabs" class="flex items-center gap-2 overflow-x-auto pb-1">
 		{#each [
 			{ id: 'plans', label: 'Learning Plans', icon: Crown },
 			{ id: 'boosters', label: 'Boosters & Coins', icon: Zap },
@@ -357,6 +357,7 @@
 			{@const act = activeTab === t.id}
 			<button
 				type="button"
+				data-tour="store-tab-{t.id}"
 				onclick={() => {
 					activeTab = t.id as StoreTab;
 					if (t.id === 'history' && history.length === 0) void loadHistory();
@@ -379,7 +380,7 @@
 
 	<!-- ═══════════════ TAB 1: LEARNING PLANS ═══════════════ -->
 	{:else if activeTab === 'plans'}
-		<div class="nu-card flex flex-wrap items-center justify-between gap-3 border-[var(--nu-primary)]/30 bg-[var(--nu-primary)]/6 p-4">
+		<div data-tour="store-active-plan" class="nu-card flex flex-wrap items-center justify-between gap-3 border-[var(--nu-primary)]/30 bg-[var(--nu-primary)]/6 p-4">
 			<div>
 				<div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">Active Plan</div>
 				<div class="text-[17px] font-extrabold">{activePlanLabel}</div>

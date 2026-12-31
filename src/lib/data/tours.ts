@@ -1,7 +1,7 @@
 export interface TourStep {
-	/** CSS selector of the element to highlight. Omit for a centered overview card. */
+	/** CSS selector of the element to highlight (supports comma-separated responsive fallbacks). Omit for a centered overview card. */
 	target?: string;
-	/** If true, skip this step automatically when target is not currently mounted in the DOM. */
+	/** If true, skip this step automatically when target is not currently visible in the DOM. */
 	requireTarget?: boolean;
 	title: string;
 	body: string;
@@ -20,20 +20,23 @@ export const TOURS: Record<string, TourDefinition> = {
 		steps: [
 			{
 				title: 'Welcome to Nu Age',
-				body: 'Take a quick 30-second tour of your learning portal. You can replay this guide anytime from the ? button in the bottom-right corner.'
+				body: 'Take a quick tour of your learning portal with Nuru. You can replay any page guide anytime from the ? button in the bottom-right corner.'
 			},
 			{
 				target: '[data-tour="dash-hero"]',
+				requireTarget: true,
 				title: 'Your Daily Snapshot',
-				body: 'See your greeting, study tip, and jump straight to your profile or edit your details from the avatar on the right.'
+				body: 'See your greeting, daily study tip from Nuru, and jump straight to your profile from the avatar on the right.'
 			},
 			{
 				target: '[data-tour="dash-leaderboards"]',
+				requireTarget: true,
 				title: 'Leaderboards & Nu-Coins',
 				body: 'Track your Nu-Coins balance and open Campus Leaderboards to claim daily study objectives and compete with coursemates.'
 			},
 			{
 				target: '[data-tour="dash-continue"]',
+				requireTarget: true,
 				title: 'Continue Learning',
 				body: 'Pick up right where you left off in your enrolled courses, or jump into the full catalog.'
 			},
@@ -51,6 +54,7 @@ export const TOURS: Record<string, TourDefinition> = {
 			},
 			{
 				target: '[data-testid="floating-capsule-nav"]',
+				requireTarget: true,
 				title: 'Navigate the Portal',
 				body: 'Use this bottom bar to switch between Home, Nu-Chat, Courses, Alerts, Organisations, and your Profile.'
 			}
@@ -65,7 +69,7 @@ export const TOURS: Record<string, TourDefinition> = {
 				target: '[data-testid="nav-pill-home"]',
 				requireTarget: true,
 				title: 'Home Dashboard',
-				body: 'Your daily overview: active courses, study streaks, incoming 1v1 duels, and campus leaderboards.'
+				body: 'Your daily overview: active courses, Self-Study Hub, Student Network, incoming 1v1 duels, and campus leaderboards.'
 			},
 			{
 				target: '[data-testid="nav-pill-chat"]',
@@ -102,22 +106,86 @@ export const TOURS: Record<string, TourDefinition> = {
 
 	courses: {
 		id: 'courses',
-		label: 'Courses & Catalog Guide',
+		label: 'Courses, Playlists & Spaces Guide',
 		steps: [
 			{
-				title: 'Courses, Playlists & Spaces',
-				body: 'Everything you are enrolled in or can discover lives here: structured courses, multi-course playlists, and collaborative Course Spaces.'
-			},
-			{
-				target: 'input[type="search"]',
+				target: '[data-tour="courses-tabs"]',
 				requireTarget: true,
-				title: 'Search & Filter',
-				body: 'Filter by course title, instructor, or category chips to find what you need quickly.'
+				title: 'Your Complete Learning Hub',
+				body: 'Switch between Enrolled courses, Explore catalog, Completed certificates, curated Playlists, and collaborative Course Spaces.'
 			},
 			{
-				target: '[data-testid="floating-capsule-nav"]',
-				title: 'Quick Switching',
-				body: 'Jump back to your Dashboard, Self-Study Hub, or Nu-Chat anytime from the bottom navigation bar.'
+				target: '[data-tour="courses-tab-enrolled"]',
+				requireTarget: true,
+				title: 'Enrolled Courses',
+				body: 'Jump straight back into any course you are currently taking and track your completion progress.'
+			},
+			{
+				target: '[data-tour="courses-tab-explore"]',
+				requireTarget: true,
+				title: 'Explore Catalog',
+				body: 'Discover new public and campus courses across departments and enroll with one click.'
+			},
+			{
+				target: '[data-tour="courses-tab-playlists"]',
+				requireTarget: true,
+				title: 'Curated Playlists',
+				body: 'Follow multi-course learning roadmaps sequenced by instructors and academies.'
+			},
+			{
+				target: '[data-tour="courses-tab-spaces"]',
+				requireTarget: true,
+				title: 'Course Spaces',
+				body: 'Join async department and study spaces with shared handouts, live discussions, and drills.'
+			},
+			{
+				target: '[data-tour="courses-search"]',
+				requireTarget: true,
+				title: 'Instant Search & Filters',
+				body: 'Filter by course title, instructor, or topic to find exactly what you need.'
+			}
+		]
+	},
+
+	'course-player': {
+		id: 'course-player',
+		label: 'Course Player Guide',
+		steps: [
+			{
+				target: '[data-tour="cp-progress"]',
+				requireTarget: true,
+				title: 'Live Course Progress',
+				body: 'Track your completion percentage and lesson count here. Reach 100% to unlock your verified course certificate.'
+			},
+			{
+				target: '[data-tour="cp-curriculum"]',
+				requireTarget: true,
+				title: 'Module & Lesson Curriculum',
+				body: 'Browse every module and lesson, jump between topics, or check which lessons you have already completed.'
+			},
+			{
+				target: '[data-tour="cp-tabs"]',
+				requireTarget: true,
+				title: 'Learn, Practice & Discuss',
+				body: 'Switch between lesson content (Learn), extra drills (Practice), and peer Q&A threads with your classmates (Discuss).'
+			},
+			{
+				target: '[data-tour="cp-narration"]',
+				requireTarget: true,
+				title: 'Multi-Language Audio Narration',
+				body: 'Listen to AI-narrated audio for this lesson and switch languages whenever you prefer studying hands-free.'
+			},
+			{
+				target: '[data-tour="cp-ask-nuru"]',
+				requireTarget: true,
+				title: 'Ask Nuru Anytime',
+				body: 'Summon Nuru for instant lesson-grounded explanations, real-world examples, or Socratic hints during quizzes.'
+			},
+			{
+				target: '[data-tour="cp-footer"]',
+				requireTarget: true,
+				title: 'Complete & Advance',
+				body: 'Move between lessons and mark each one complete to keep your progress and streak moving forward.'
 			}
 		]
 	},
@@ -127,19 +195,28 @@ export const TOURS: Record<string, TourDefinition> = {
 		label: 'Self-Study Hub Guide',
 		steps: [
 			{
-				title: 'Your Personal Study Engine',
-				body: 'Upload lecture notes or PDFs to generate flashcards, quick quizzes, and timed CBT practice exams, or challenge a study partner to a 1v1 Quickfire Duel.'
+				target: '[data-tour="self-study-actions"]',
+				requireTarget: true,
+				title: 'Upload & Generate',
+				body: 'Upload your lecture slides or PDFs, launch the Pick & Generate Studio for flashcards/quizzes/CBT exams, or check your plan quotas.'
+			},
+			{
+				target: '[data-tour="self-study-quotas"]',
+				requireTarget: true,
+				title: 'Live Quotas & Nuru Messages',
+				body: 'See your remaining uploads, AI generation credits, and daily Nuru grounded-tutor messages at a glance.'
 			},
 			{
 				target: '[data-tour="self-study-tabs"]',
 				requireTarget: true,
 				title: 'Four Focused Workspaces',
-				body: 'Switch between your Study Vault (uploads & generators), Study Journals, Study Duo (streaks & 1v1 Duels), and the Study Pack Marketplace.'
+				body: 'Switch between your Study Vault (handouts & generators), Study Journals, Study Duo (streaks & 1v1 Duels), and the Study Pack Marketplace.'
 			},
 			{
 				target: '[data-testid="floating-capsule-nav"]',
-				title: 'Always Within Reach',
-				body: 'Background AI generations keep running even if you switch tabs. You will get a popup notification as soon as they finish.'
+				requireTarget: true,
+				title: 'Background Generation Alerts',
+				body: 'AI generations keep running even if you switch tabs. Nuru will fly in with a notification the moment your pack is ready.'
 			}
 		]
 	},
@@ -148,10 +225,6 @@ export const TOURS: Record<string, TourDefinition> = {
 		id: 'organisations',
 		label: 'Organisations Studio Guide',
 		steps: [
-			{
-				title: 'Academy & Instructor Studio',
-				body: 'Create and manage courses, invite faculty and learners, organize Course Spaces, and schedule proctored cohort exams with automatic gradebooks.'
-			},
 			{
 				target: '[data-tour="org-switcher"]',
 				requireTarget: true,
@@ -178,13 +251,22 @@ export const TOURS: Record<string, TourDefinition> = {
 		label: 'Nu-Chat Guide',
 		steps: [
 			{
-				title: 'Study Messaging & Nuru',
-				body: 'Chat directly with coursemates, collaborate in group channels, create polls, or type / commands and mention Nuru (@Nu-AI) inside any room.'
+				target: '[data-tour="chat-new-btn"]',
+				requireTarget: true,
+				title: 'Start a DM or Group Chat',
+				body: 'Tap here to message a classmate directly or spin up a new study group channel.'
 			},
 			{
-				target: '[data-testid="floating-capsule-nav"]',
-				title: 'Stay Connected',
-				body: 'Unread messages and notifications sync across the portal so you never miss a group discussion or duel.'
+				target: '[data-tour="chat-filters"]',
+				requireTarget: true,
+				title: 'Filter Conversations',
+				body: 'Quickly switch between All conversations, Direct messages, and Group channels.'
+			},
+			{
+				target: '[data-tour="chat-composer"]',
+				requireTarget: true,
+				title: 'Messages, Polls, Duels & Nuru',
+				body: 'Send messages, tap + to share images, create polls, challenge someone to a duel, or type /nuru to summon Nuru right in the room.'
 			}
 		]
 	},
@@ -194,8 +276,22 @@ export const TOURS: Record<string, TourDefinition> = {
 		label: 'Study Network Guide',
 		steps: [
 			{
-				title: 'Friends & Study Partners',
-				body: 'Find coursemates from your campus, pair up as Study Partners to build daily Duo Streaks, and send 1v1 Quickfire Duels.'
+				target: '[data-tour="network-tabs"]',
+				requireTarget: true,
+				title: 'Your Campus Study Circle',
+				body: 'Manage your connections, incoming friend requests, campus peer discovery, and active Study Partners.'
+			},
+			{
+				target: '[data-tour="network-tab-discover"]',
+				requireTarget: true,
+				title: 'Discover Coursemates',
+				body: 'Find learners from your university or courses and send friend requests in one tap.'
+			},
+			{
+				target: '[data-tour="network-tab-partners"]',
+				requireTarget: true,
+				title: 'Study Partners & 1v1 Duels',
+				body: 'Pair up with a Study Partner to maintain daily Duo Streaks, send nudges, and launch 1v1 Quickfire Duels.'
 			}
 		]
 	},
@@ -205,8 +301,22 @@ export const TOURS: Record<string, TourDefinition> = {
 		label: 'Store & Plans Guide',
 		steps: [
 			{
-				title: 'Plans, Boosters & Nu-Coins',
-				body: 'Upgrade your study plan, top up AI generation credits, exchange earned Nu-Coins for bonus AI generations, and review all payment receipts.'
+				target: '[data-tour="store-tabs"]',
+				requireTarget: true,
+				title: 'Plans, Boosters & Coin Exchange',
+				body: 'Switch between monthly Learning Plans, one-time AI Boosters, Nu-Coin Exchange, and your full Paystack receipt history.'
+			},
+			{
+				target: '[data-tour="store-active-plan"]',
+				requireTarget: true,
+				title: 'Your Active Plan & Usage',
+				body: 'Check your current tier, material upload capacity, and monthly AI generation balance.'
+			},
+			{
+				target: '[data-tour="store-tab-exchange"]',
+				requireTarget: true,
+				title: 'Spend Earned Nu-Coins',
+				body: 'Trade Nu-Coins earned from streaks, objectives, and duels for bonus AI generation credits without paying cash.'
 			}
 		]
 	},
@@ -216,25 +326,28 @@ export const TOURS: Record<string, TourDefinition> = {
 		label: 'Profile & Settings Guide',
 		steps: [
 			{
+				target: '[data-tour="profile-hero"]',
+				requireTarget: true,
 				title: 'Your Academic Identity',
-				body: 'Edit your profile, track earned honor badges and streaks, and customize your visual theme (Light, Sepia, Dark, Midnight, Slate) and typography.'
-			}
-		]
-	},
-
-	'course-player': {
-		id: 'course-player',
-		label: 'Course Player Guide',
-		steps: [
-			{
-				title: 'Interactive Lesson Player',
-				body: 'Read formatted notes with syntax-highlighted code, tap any diagram to zoom in, listen to audio narration, and switch between Learn, Practice, and Discuss tabs.'
+				body: 'Tap your avatar to update your photo, view your equipped primary honor badge, or edit your profile details.'
 			},
 			{
-				target: 'button[aria-label="Toggle Curriculum"]',
+				target: '[data-tour="profile-theme"]',
 				requireTarget: true,
-				title: 'Curriculum Sidebar',
-				body: 'Tap here to jump between modules and lessons or check your completion progress.'
+				title: 'Themes & Reading Fonts',
+				body: 'Switch between Classic Light, Warm Paper Sepia, Classic Dark, Midnight, and Slate themes plus typography presets.'
+			},
+			{
+				target: '[data-tour="profile-promo"]',
+				requireTarget: true,
+				title: 'Redeem Promo Codes',
+				body: 'Enter campus ambassador or event voucher codes here to claim bonus Nu-Coins, Pro trials, and exclusive badges.'
+			},
+			{
+				target: '[data-tour="profile-badges"]',
+				requireTarget: true,
+				title: 'Honors & Badges',
+				body: 'Equip any unlocked badge as your primary display badge across leaderboards, chat, and your profile.'
 			}
 		]
 	}

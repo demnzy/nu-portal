@@ -239,11 +239,12 @@
 	</div>
 
 	<!-- Compact Section Tabs (Enrolled first, Code Lab removed) -->
-	<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+	<div data-tour="courses-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1">
 		{#each tabs as tab}
 			{@const isActive = activeTab === tab.key}
 			<button
 				type="button"
+				data-tour="courses-tab-{tab.key}"
 				onclick={() => (activeTab = tab.key)}
 				class="nu-tactile inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors"
 				style="background: {isActive
@@ -273,7 +274,7 @@
 
 	<!-- Search & Category Filters (for Enrolled & Explore) -->
 	{#if activeTab === 'explore' || activeTab === 'enrolled'}
-		<div class="space-y-2">
+		<div data-tour="courses-search" class="space-y-2">
 			<div class="relative">
 				<Search size={15} class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--nu-muted)]" />
 				<input

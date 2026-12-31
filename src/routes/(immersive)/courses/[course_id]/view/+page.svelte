@@ -706,6 +706,7 @@
 
 			<button
 				type="button"
+				data-tour="cp-curriculum"
 				onclick={() => (mobileSidebarOpen = !mobileSidebarOpen)}
 				aria-label="Toggle Curriculum"
 				class="nu-tactile flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--nu-outline)] text-[var(--nu-on-surface)] lg:hidden"
@@ -713,7 +714,7 @@
 				<Menu size={16} />
 			</button>
 
-			<div class="min-w-0 flex-1">
+			<div data-tour="cp-progress" class="min-w-0 flex-1">
 				<h1 class="truncate text-[13.5px] font-bold leading-tight">
 					{courseData?.course_title || courseData?.name || courseData?.title || (loading ? 'Loading course...' : 'Course Player')}
 				</h1>
@@ -732,7 +733,7 @@
 		</div>
 
 		<!-- 3-Tab Switcher (Learn / Practice / Discuss) -->
-		<nav class="hidden items-center gap-1 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-0.5 sm:flex">
+		<nav data-tour="cp-tabs" class="hidden items-center gap-1 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-0.5 sm:flex">
 			{#each [
 				{ id: 'learn', label: 'Learn' },
 				{ id: 'practice', label: 'Practice' },
@@ -764,6 +765,7 @@
 
 			<button
 				type="button"
+				data-tour="cp-ask-nuru"
 				onclick={() => (aiOpen = !aiOpen)}
 				class="nu-tactile inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-bold transition-colors {aiOpen
 					? 'bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
@@ -779,7 +781,7 @@
 	</header>
 
 	<!-- Mobile segmented 3-pill tab strip -->
-	<div class="border-b border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2 sm:hidden">
+	<div data-tour="cp-tabs" class="border-b border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3 py-2 sm:hidden">
 		<div class="grid grid-cols-3 gap-1 rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)] p-1">
 			{#each [
 				{ id: 'learn', label: 'Learn' },
@@ -839,6 +841,7 @@
 			<!-- Left Curriculum Sidebar -->
 			{#if activeTab === 'learn'}
 				<aside
+					data-tour="cp-curriculum"
 					class="{mobileSidebarOpen
 						? 'fixed inset-y-2 left-2 z-40 flex w-[84vw] max-w-[320px] rounded-2xl border shadow-2xl'
 						: 'hidden'} lg:static lg:z-auto lg:flex lg:w-[300px] lg:shrink-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:shadow-none flex-col overflow-hidden border-[var(--nu-outline)] bg-[var(--nu-card)]"
@@ -978,12 +981,14 @@
 
 							<!-- 0. AI MULTI-LANGUAGE LESSON AUDIO NARRATION BAR (1:1 NU-Front LessonAudioPlayer) -->
 							{#if activeLesson?.id && !['video', 'document', 'code_lab', 'audio'].includes(lessonType) && (['text', 'stepper', 'scenario', 'cards', 'cloze'].includes(lessonType) || Boolean(lessonContentObj.text || lessonContentObj.notes || lessonContentObj.steps || lessonContentObj.scenario || lessonContentObj.cards))}
-								{#key activeLesson.id}
-									<LessonNarrationBar
-										lessonId={String(activeLesson.id)}
-										lessonTitle={activeLesson.title || activeLesson.name || 'Lesson'}
-									/>
-								{/key}
+								<div data-tour="cp-narration">
+									{#key activeLesson.id}
+										<LessonNarrationBar
+											lessonId={String(activeLesson.id)}
+											lessonTitle={activeLesson.title || activeLesson.name || 'Lesson'}
+										/>
+									{/key}
+								</div>
 							{/if}
 
 							<!-- 1. VIDEO BLOCK -->
@@ -1697,7 +1702,7 @@
 							{/if}
 
 							<!-- Bottom Lesson Navigation & Complete Bar -->
-							<div class="flex flex-col gap-2 border-t border-[var(--nu-outline)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+							<div data-tour="cp-footer" class="flex flex-col gap-2 border-t border-[var(--nu-outline)] pt-4 sm:flex-row sm:items-center sm:justify-between">
 								<button
 									type="button"
 									disabled={!prevEntry}

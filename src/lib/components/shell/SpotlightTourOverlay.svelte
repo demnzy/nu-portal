@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { ChevronLeft, ChevronRight, X, Compass } from '@lucide/svelte';
-	import { tourStore } from '$lib/services/tour.svelte';
+	import { ChevronLeft, ChevronRight, X } from '@lucide/svelte';
+	import { tourStore, findVisibleTourTarget } from '$lib/services/tour.svelte';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 
 	interface SpotRect {
@@ -24,16 +24,12 @@
 			spot = null;
 			return;
 		}
-		const el = document.querySelector<HTMLElement>(step.target);
+		const el = findVisibleTourTarget(step.target);
 		if (!el) {
 			spot = null;
 			return;
 		}
 		const r = el.getBoundingClientRect();
-		if (r.width === 0 && r.height === 0) {
-			spot = null;
-			return;
-		}
 		const pad = 8;
 		spot = {
 			top: Math.max(6, r.top - pad),
@@ -50,24 +46,26 @@
 		}
 		const step = tourStore.currentStep;
 		if (step?.target) {
-			const el = document.querySelector<HTMLElement>(step.target);
+			const el = findVisibleTourTarget(step.target);
 			if (el) {
 				el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
 			}
 		}
 		// Measure immediately and after smooth scroll settles
 		measureTarget();
-		const t1 = setTimeout(measureTarget, 180);
-		const t2 = setTimeout(measureTarget, 420);
+		const t1 = setTimeout(measureTarget, 140);
+		const t2 = setTimeout(measureTarget, 360);
+		const t3 = setTimeout(measureTarget, 650);
 
 		const onUpdate = () => measureTarget();
 		window.addEventListener('resize', onUpdate);
-		window.addEventListener('scroll', onUpdate, true);
+		document.addEventListener('scroll', onUpdate, true);
 		return () => {
 			clearTimeout(t1);
 			clearTimeout(t2);
+			clearTimeout(t3);
 			window.removeEventListener('resize', onUpdate);
-			window.removeEventListener('scroll', onUpdate, true);
+			document.removeEventListener('scroll', onUpdate, true);
 		};
 	});
 

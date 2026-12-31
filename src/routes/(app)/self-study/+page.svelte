@@ -854,7 +854,7 @@
 				Upload handouts, drill SM-2 flashcards, simulate timed CBT exams, and study with a Duo partner.
 			</p>
 		</div>
-		<div class="flex flex-wrap items-center gap-2">
+		<div data-tour="self-study-actions" class="flex flex-wrap items-center gap-2">
 			<button
 				type="button"
 				onclick={() => openStudioModal()}
@@ -897,7 +897,7 @@
 	</div>
 
 	<!-- Compact Live Quota Balance & Upgrade Bar (1:1 with NU-Front Studio & Quotas) -->
-	<div class="nu-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+	<div data-tour="self-study-quotas" class="nu-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
 		<div class="flex flex-wrap items-center gap-4 text-[11.5px]">
 			<div class="flex items-center gap-2">
 				<span class="font-bold text-[var(--nu-muted)]">Materials:</span>

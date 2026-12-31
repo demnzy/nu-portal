@@ -370,6 +370,7 @@
 	{:else}
 		<!-- ═══════════════ 1. HERO PROFILE BANNER (Centered rounded card matching Dashboard) ═══════════════ -->
 		<section
+			data-tour="profile-hero"
 			class="nu-fade-up rounded-[20px] px-5 pt-5 pb-7 text-white shadow-md sm:px-6"
 			style="background: linear-gradient(135deg, var(--nu-primary), var(--nu-secondary));"
 		>
@@ -446,7 +447,7 @@
 		<!-- ═══════════════ MAIN CONTENT SECTIONS ═══════════════ -->
 		<div class="space-y-5">
 			<!-- 2. Theme & Appearance Card -->
-			<div class="nu-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+			<div data-tour="profile-theme" class="nu-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
 				<div class="flex items-center gap-3 min-w-0">
 					<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--nu-primary)]/14 text-[var(--nu-primary)]">
 						<Palette size={20} />
@@ -511,6 +512,7 @@
 			<!-- 4. Redeem Promo Code Card -->
 			<button
 				type="button"
+				data-tour="profile-promo"
 				onclick={() => (promoModalOpen = true)}
 				class="nu-card nu-tactile flex w-full items-center gap-3 border-[var(--nu-primary)]/30 p-4 text-left"
 			>
@@ -529,7 +531,7 @@
 			</button>
 
 			<!-- 5. Honors & Badges Shelf (1:1 WITH NU-FRONT profile.py:1037) -->
-			<section class="space-y-2.5">
+			<section data-tour="profile-badges" class="space-y-2.5">
 				<div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
 					<Medal size={14} class="text-[var(--nu-primary)]" /> Honors & Badges
 				</div>
