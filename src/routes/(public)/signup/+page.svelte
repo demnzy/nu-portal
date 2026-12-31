@@ -8,7 +8,9 @@
 		CheckCircle2,
 		ArrowLeft,
 		Eye,
-		EyeOff
+		EyeOff,
+		ChevronDown,
+		X
 	} from '@lucide/svelte';
 	import PublicNavbar from '$lib/components/shell/PublicNavbar.svelte';
 	import GoogleAuthButton from '$lib/components/ui/GoogleAuthButton.svelte';
@@ -22,6 +24,7 @@
 	import { joinOrg } from '$lib/api/organisations';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { themeManager } from '$lib/theme/theme.svelte';
+	import { setPostAuthRedirect } from '$lib/services/oauth-callback';
 
 	let stage = $state<'persona' | 'form' | 'otp' | 'confirmation'>('persona');
 	let selectedPersona = $state<'student' | 'teacher' | 'admin'>('student');
@@ -30,7 +33,7 @@
 	let lastName = $state('');
 	let username = $state('');
 	let email = $state('');
-	let gender = $state('male');
+	let gender = $state('Male');
 	let university = $state('');
 	let orgName = $state('');
 	let password = $state('');
@@ -38,14 +41,42 @@
 	let showPassword = $state(false);
 	let agreedTerms = $state(true);
 
-	let universities = $state<string[]>(CURATED_NIGERIAN_UNIVERSITIES);
+	let universities = $state<string[]>([...CURATED_NIGERIAN_UNIVERSITIES].sort((a, b) => a.localeCompare(b)));
+	let loadingUniversities = $state(true);
+	let uniDropdownOpen = $state(false);
 	let otpCode = $state('');
 	let isProcessing = $state(false);
 	let errorMessage = $state('');
 	let resendCooldown = $state(0);
 
+	let filteredUniversities = $derived.by(() => {
+		const q = university.trim().toLowerCase();
+		if (!q) return universities;
+		return universities.filter((u) => u.toLowerCase().includes(q));
+	});
+
+	function formatApiError(detail: unknown, fallback: string): string {
+		if (!detail) return fallback;
+		if (typeof detail === 'string') return detail;
+		if (Array.isArray(detail)) {
+			const msgs = detail
+				.map((d) => (typeof d === 'string' ? d : d?.msg || d?.message || ''))
+				.filter(Boolean);
+			if (msgs.length) return msgs.join(' · ');
+		}
+		return fallback;
+	}
+
 	onMount(async () => {
-		universities = await getUniversities();
+		if (typeof window !== 'undefined') {
+			const nextParam = new URLSearchParams(window.location.search).get('next');
+			if (nextParam) setPostAuthRedirect(nextParam);
+		}
+		try {
+			universities = await getUniversities();
+		} finally {
+			loadingUniversities = false;
+		}
 	});
 
 	let heroSubtitle = $derived(
@@ -88,6 +119,12 @@
 
 		isProcessing = true;
 		try {
+			const roleValue =
+				selectedPersona === 'student'
+					? 'Student'
+					: selectedPersona === 'teacher'
+						? 'Teacher'
+						: 'Admin';
 			const res = await signupRequest({
 				first_name: firstName.trim(),
 				last_name: lastName.trim(),
@@ -95,8 +132,8 @@
 				email: email.trim(),
 				password,
 				gender,
-				role: selectedPersona === 'student' ? 'STUDENT' : 'ADMIN',
-				university: university.trim() || null,
+				role: roleValue,
+				university: selectedPersona === 'student' ? university.trim() || null : null,
 				organisation:
 					selectedPersona === 'teacher' && orgName.trim()
 						? { name: orgName.trim(), description: `${orgName.trim()} learning hub` }
@@ -112,7 +149,7 @@
 				startCooldown(60);
 				return;
 			}
-			errorMessage = res.data?.detail || 'Could not create account.';
+			errorMessage = formatApiError(res.data?.detail, 'Could not create account.');
 		} finally {
 			isProcessing = false;
 		}
@@ -132,7 +169,7 @@
 				stage = 'confirmation';
 				notificationStore.showToast('Account Verified & Ready!', 'success');
 			} else {
-				errorMessage = res.data?.detail || 'Invalid or expired code.';
+				errorMessage = formatApiError(res.data?.detail, 'Invalid or expired code.');
 			}
 		} finally {
 			isProcessing = false;
@@ -355,24 +392,82 @@
 
 						<div class="grid grid-cols-1 gap-2.5 min-[920px]:grid-cols-2">
 							<select bind:value={gender} class="nu-input h-9.5 text-[13px]">
-								<option value="male">Male</option>
-								<option value="female">Female</option>
-								<option value="other">Other</option>
+								<option value="Male">Male</option>
+								<option value="Female">Female</option>
+								<option value="Rather not say">Rather not say</option>
 							</select>
 
 							{#if selectedPersona === 'student'}
-								<div>
+								<div class="relative">
 									<input
-										list="nigerian-universities"
+										type="text"
 										bind:value={university}
-										placeholder="University (optional)"
-										class="nu-input h-9.5 text-[13px]"
+										onfocus={() => (uniDropdownOpen = true)}
+										oninput={() => (uniDropdownOpen = true)}
+										onblur={() => setTimeout(() => (uniDropdownOpen = false), 160)}
+										placeholder={loadingUniversities
+											? 'Loading universities…'
+											: 'Search university (optional)'}
+										autocomplete="off"
+										class="nu-input h-9.5 pr-14 text-[13px]"
 									/>
-									<datalist id="nigerian-universities">
-										{#each universities as uni}
-											<option value={uni}></option>
-										{/each}
-									</datalist>
+									<div class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
+										{#if university}
+											<button
+												type="button"
+												onmousedown={(e) => e.preventDefault()}
+												onclick={() => {
+													university = '';
+													uniDropdownOpen = true;
+												}}
+												aria-label="Clear university"
+												class="flex h-5 w-5 items-center justify-center rounded text-[var(--nu-muted)] hover:text-[var(--nu-on-surface)]"
+											>
+												<X size={13} />
+											</button>
+										{/if}
+										<button
+											type="button"
+											onmousedown={(e) => e.preventDefault()}
+											onclick={() => (uniDropdownOpen = !uniDropdownOpen)}
+											aria-label="Toggle universities list"
+											class="flex h-5 w-5 items-center justify-center rounded text-[var(--nu-muted)]"
+										>
+											<ChevronDown size={14} />
+										</button>
+									</div>
+
+									{#if uniDropdownOpen}
+										<div
+											class="absolute right-0 left-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-card)] p-1 shadow-xl"
+										>
+											{#if loadingUniversities && filteredUniversities.length === 0}
+												<div class="px-3 py-2 text-[12px] text-[var(--nu-muted)]">
+													Fetching Nigerian universities…
+												</div>
+											{:else if filteredUniversities.length === 0}
+												<div class="px-3 py-2 text-[12px] text-[var(--nu-muted)]">
+													No match — you can keep "{university.trim()}" as your institution.
+												</div>
+											{:else}
+												{#each filteredUniversities.slice(0, 80) as uni (uni)}
+													<button
+														type="button"
+														onmousedown={(e) => e.preventDefault()}
+														onclick={() => {
+															university = uni;
+															uniDropdownOpen = false;
+														}}
+														class="flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition hover:bg-[var(--nu-surface-container)] {university === uni
+															? 'font-bold text-[var(--nu-primary)]'
+															: 'text-[var(--nu-on-surface)]'}"
+													>
+														<span class="truncate">{uni}</span>
+													</button>
+												{/each}
+											{/if}
+										</div>
+									{/if}
 								</div>
 							{:else}
 								<input

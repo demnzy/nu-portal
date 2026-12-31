@@ -85,7 +85,7 @@
 				first_name: firstName.trim(),
 				last_name: lastName.trim(),
 				username: username.trim(),
-				gender: gender.toLowerCase()
+				gender
 			});
 
 			if (patchRes.ok) {

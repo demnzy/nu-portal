@@ -117,22 +117,20 @@ export const CURATED_NIGERIAN_UNIVERSITIES: string[] = [
 
 export async function getUniversities(): Promise<string[]> {
 	try {
-		// Note: hipolabs is HTTP-only in auth.py which browsers block as Mixed Content on HTTPS;
-		// we attempt HTTPS proxy/fetch and seamlessly merge with comprehensive Nigerian university list.
-		const res = await fetch('https://universities.hipolabs.com/search?country=Nigeria', {
-			signal: AbortSignal.timeout(4500)
+		// Query our SvelteKit server proxy so HTTP-only hipolabs never fails browser Mixed-Content/CORS
+		const res = await fetch('/api/universities', {
+			signal: AbortSignal.timeout(8000)
 		});
 		if (res.ok) {
-			const arr = (await res.json()) as Array<{ name?: string }>;
-			const names = arr.map((u) => u.name).filter((n): n is string => Boolean(n));
-			if (names.length > 0) {
-				return Array.from(new Set([...CURATED_NIGERIAN_UNIVERSITIES, ...names])).sort();
+			const data = (await res.json()) as { universities?: string[] };
+			if (Array.isArray(data?.universities) && data.universities.length > 0) {
+				return data.universities;
 			}
 		}
 	} catch {
-		// Fallback to curated list cleanly (no Mixed-Content failure on HTTPS)
+		// Fallback to curated list cleanly
 	}
-	return CURATED_NIGERIAN_UNIVERSITIES;
+	return [...CURATED_NIGERIAN_UNIVERSITIES].sort((a, b) => a.localeCompare(b));
 }
 
 export async function getMemberProfile(identifier: string, token?: string) {
