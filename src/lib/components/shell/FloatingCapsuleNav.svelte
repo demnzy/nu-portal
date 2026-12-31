@@ -77,7 +77,7 @@
 		return clean === itemRoute;
 	}
 
-	let visible = $derived(isShellRoute(currentPath));
+	let visible = $derived(Boolean(authSession.accessToken) && isShellRoute(currentPath));
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (!visible || !e.altKey) return;

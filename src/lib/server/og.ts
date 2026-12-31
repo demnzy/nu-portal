@@ -26,24 +26,46 @@ async function fetchJsonWithTimeout<T>(fetchFn: FetchFn, url: string, timeoutMs 
 	}
 }
 
-interface CoursePreview {
+export interface CoursePreview {
+	id?: string;
 	title?: string;
+	name?: string;
 	description?: string;
+	objectives?: string[];
 	image_url?: string | null;
 	org_name?: string | null;
+	org_logo?: string | null;
+	instructor_name?: string | null;
 	category_name?: string | null;
 	modules_count?: number;
 	students_count?: number;
 	rating?: number | null;
+	modules?: Array<{
+		id: string;
+		title: string;
+		order_index: number;
+		lessons: Array<{ id: string; title: string; type: string; order_index: number }>;
+	}>;
 }
 
-interface PlaylistPreview {
+export interface PlaylistPreview {
+	id?: string;
 	title?: string;
+	name?: string;
 	description?: string;
 	image_url?: string | null;
 	org_name?: string | null;
+	org_logo?: string | null;
 	courses_count?: number;
 	students_count?: number;
+	courses?: Array<{
+		id: string;
+		name: string;
+		description?: string;
+		image_url?: string | null;
+		category_name?: string | null;
+		order_index?: number;
+	}>;
 }
 
 interface ProfilePreview {
@@ -85,7 +107,11 @@ interface InvitePreview {
 	role?: string;
 }
 
-export async function buildCourseOg(fetchFn: FetchFn, courseId: string, url: string): Promise<OgMeta> {
+export async function buildCoursePageData(
+	fetchFn: FetchFn,
+	courseId: string,
+	url: string
+): Promise<{ og: OgMeta; preview: CoursePreview | null }> {
 	const data = await fetchJsonWithTimeout<CoursePreview>(
 		fetchFn,
 		`${API_URL}/public/preview/course/${encodeURIComponent(courseId)}`
@@ -93,14 +119,17 @@ export async function buildCourseOg(fetchFn: FetchFn, courseId: string, url: str
 
 	if (!data?.title) {
 		return {
-			title: 'Nu Age Course — Interactive Learning',
-			description: 'Enrol on Nu Age to access structured lessons, audio narration, AI study tutor, and quizzes.',
-			image: DEFAULT_OG_IMAGE,
-			imageAlt: 'Nu Age Course',
-			url,
-			type: 'article',
-			twitterCard: 'summary_large_image',
-			isDefaultImage: true
+			preview: null,
+			og: {
+				title: 'Nu Age Course — Interactive Learning',
+				description: 'Enrol on Nu Age to access structured lessons, audio narration, AI study tutor, and quizzes.',
+				image: DEFAULT_OG_IMAGE,
+				imageAlt: 'Nu Age Course',
+				url,
+				type: 'article',
+				twitterCard: 'summary_large_image',
+				isDefaultImage: true
+			}
 		};
 	}
 
@@ -120,18 +149,30 @@ export async function buildCourseOg(fetchFn: FetchFn, courseId: string, url: str
 
 	const { image, isDefaultImage } = resolveOgImage(data.image_url);
 	return {
-		title: `${data.title} — Nu Age`,
-		description: truncateMeta(description, 180),
-		image,
-		imageAlt: data.title,
-		url,
-		type: 'article',
-		twitterCard: 'summary_large_image',
-		isDefaultImage
+		preview: data,
+		og: {
+			title: `${data.title} — Nu Age`,
+			description: truncateMeta(description, 180),
+			image,
+			imageAlt: data.title,
+			url,
+			type: 'article',
+			twitterCard: 'summary_large_image',
+			isDefaultImage
+		}
 	};
 }
 
-export async function buildPlaylistOg(fetchFn: FetchFn, playlistId: string, url: string): Promise<OgMeta> {
+export async function buildCourseOg(fetchFn: FetchFn, courseId: string, url: string): Promise<OgMeta> {
+	const { og } = await buildCoursePageData(fetchFn, courseId, url);
+	return og;
+}
+
+export async function buildPlaylistPageData(
+	fetchFn: FetchFn,
+	playlistId: string,
+	url: string
+): Promise<{ og: OgMeta; preview: PlaylistPreview | null }> {
 	const data = await fetchJsonWithTimeout<PlaylistPreview>(
 		fetchFn,
 		`${API_URL}/public/preview/playlist/${encodeURIComponent(playlistId)}`
@@ -139,14 +180,17 @@ export async function buildPlaylistOg(fetchFn: FetchFn, playlistId: string, url:
 
 	if (!data?.title) {
 		return {
-			title: 'Nu Age Learning Path — Curated Course Roadmap',
-			description: 'Follow this curated learning path from foundational principles to practical mastery on Nu Age.',
-			image: DEFAULT_OG_IMAGE,
-			imageAlt: 'Nu Age Learning Path',
-			url,
-			type: 'article',
-			twitterCard: 'summary_large_image',
-			isDefaultImage: true
+			preview: null,
+			og: {
+				title: 'Nu Age Learning Path — Curated Course Roadmap',
+				description: 'Follow this curated learning path from foundational principles to practical mastery on Nu Age.',
+				image: DEFAULT_OG_IMAGE,
+				imageAlt: 'Nu Age Learning Path',
+				url,
+				type: 'article',
+				twitterCard: 'summary_large_image',
+				isDefaultImage: true
+			}
 		};
 	}
 
@@ -166,15 +210,23 @@ export async function buildPlaylistOg(fetchFn: FetchFn, playlistId: string, url:
 
 	const { image, isDefaultImage } = resolveOgImage(data.image_url);
 	return {
-		title: `${data.title} — Learning Path on Nu Age`,
-		description: truncateMeta(description, 180),
-		image,
-		imageAlt: data.title,
-		url,
-		type: 'article',
-		twitterCard: 'summary_large_image',
-		isDefaultImage
+		preview: data,
+		og: {
+			title: `${data.title} — Learning Path on Nu Age`,
+			description: truncateMeta(description, 180),
+			image,
+			imageAlt: data.title,
+			url,
+			type: 'article',
+			twitterCard: 'summary_large_image',
+			isDefaultImage
+		}
 	};
+}
+
+export async function buildPlaylistOg(fetchFn: FetchFn, playlistId: string, url: string): Promise<OgMeta> {
+	const { og } = await buildPlaylistPageData(fetchFn, playlistId, url);
+	return og;
 }
 
 export async function buildProfileOg(fetchFn: FetchFn, userId: string, url: string): Promise<OgMeta> {

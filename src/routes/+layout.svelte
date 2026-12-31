@@ -54,7 +54,10 @@
 		return (
 			['/', '/login', '/signup', '/onboarding', '/platform-admin', '/auth-callback'].includes(
 				clean
-			) || clean.startsWith('/accept-invite/')
+			) ||
+			clean.startsWith('/accept-invite/') ||
+			/^\/courses\/[^/]+$/.test(clean) ||
+			/^\/playlists\/[^/]+$/.test(clean)
 		);
 	}
 

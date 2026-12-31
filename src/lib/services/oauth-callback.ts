@@ -57,6 +57,40 @@ export function parseOAuthCallbackUrl(urlLike?: Location | URL): ParsedOAuthCall
 	return { isCallback, accessToken, refreshToken, error };
 }
 
+const POST_AUTH_REDIRECT_KEY = 'nu_post_auth_redirect';
+
+export function setPostAuthRedirect(path: string | null | undefined) {
+	if (!browser || !path) return;
+	const clean = path.trim();
+	// Only allow safe internal relative paths
+	if (clean.startsWith('/') && !clean.startsWith('//')) {
+		try {
+			sessionStorage.setItem(POST_AUTH_REDIRECT_KEY, clean);
+		} catch {
+			// Ignore storage restrictions
+		}
+	}
+}
+
+export function consumePostAuthRedirect(fallback = '/dashboard'): string {
+	if (!browser) return fallback;
+	try {
+		const urlNext = new URLSearchParams(window.location.search).get('next');
+		if (urlNext && urlNext.startsWith('/') && !urlNext.startsWith('//')) {
+			sessionStorage.removeItem(POST_AUTH_REDIRECT_KEY);
+			return urlNext;
+		}
+		const saved = sessionStorage.getItem(POST_AUTH_REDIRECT_KEY);
+		sessionStorage.removeItem(POST_AUTH_REDIRECT_KEY);
+		if (saved && saved.startsWith('/') && !saved.startsWith('//')) {
+			return saved;
+		}
+	} catch {
+		// Ignore storage restrictions
+	}
+	return fallback;
+}
+
 let inFlightOAuth = false;
 
 /**
@@ -93,7 +127,8 @@ export async function consumeOAuthCallbackIfPresent(): Promise<{
 			logDailyActivityWeb(1);
 			void notificationStore.sync(true);
 			// Replace URL cleanly so tokens are stripped from browser history
-			await goto('/dashboard', { replaceState: true });
+			const dest = consumePostAuthRedirect('/dashboard');
+			await goto(dest, { replaceState: true });
 			return { handled: true };
 		} finally {
 			inFlightOAuth = false;

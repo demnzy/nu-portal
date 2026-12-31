@@ -1,21 +1,36 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { ArrowLeft, ListVideo, Play, CheckCircle2, ArrowRight } from '@lucide/svelte';
+	import { ArrowLeft, ListVideo, Play, ArrowRight, Share2, Building2, Users } from '@lucide/svelte';
 	import BadgePill from '$lib/components/ui/BadgePill.svelte';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
+	import GuestAuthPromptModal from '$lib/components/modals/GuestAuthPromptModal.svelte';
 	import { get_playlist, enroll_in_playlist } from '$lib/api/playlists';
 	import { getEnrollments, enrolUser } from '$lib/api/enrollments';
+	import { API_URL } from '$lib/api/client';
+	import { authSession } from '$lib/services/auth-session.svelte';
+	import { safeSetClipboard } from '$lib/utils/file-opener';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import type { PlaylistPreview } from '$lib/server/og';
 
-	let { data }: { data: { playlistId: string; ogTitle: string; ogDescription: string; ogUrl: string } } =
-		$props();
+	let { data }: { data: { playlistId: string; preview?: PlaylistPreview | null } } = $props();
 
-	let loading = $state(true);
-	let playlist = $state<any>(null);
+	let isGuest = $derived(!authSession.accessToken);
+	let loading = $state(!data.preview);
+	let playlist = $state<any>(data.preview ?? null);
 	let enrolledMap = $state<Record<string, number>>({});
 	let enrollingPath = $state(false);
 	let enrollingCourseId = $state<string | null>(null);
+	let authPromptOpen = $state(false);
+	let coverFailed = $state(false);
+
+	let orgName = $derived<string | null>(
+		playlist?.organisation?.name || playlist?.org_name || data.preview?.org_name || null
+	);
+	let orgLogo = $derived<string | null>(
+		playlist?.organisation?.logo || playlist?.org_logo || data.preview?.org_logo || null
+	);
+	let playlistTitle = $derived<string>(playlist?.name || playlist?.title || 'Learning Path');
 
 	let courses = $derived.by<any[]>(() => {
 		if (!playlist) return [];
@@ -42,8 +57,28 @@
 		courses.length > 0 && courses.every((c) => enrolledMap[String(c.id)] !== undefined)
 	);
 
+	async function loadPublicPreviewFallback() {
+		try {
+			const res = await fetch(`${API_URL}/public/preview/playlist/${encodeURIComponent(data.playlistId)}`);
+			if (res.ok) {
+				playlist = await res.json();
+			}
+		} catch {
+			// Ignore guest fallback error
+		}
+	}
+
 	async function loadPath() {
-		loading = true;
+		if (!authSession.accessToken) {
+			if (!playlist) {
+				loading = true;
+				await loadPublicPreviewFallback();
+			}
+			loading = false;
+			return;
+		}
+
+		loading = !playlist;
 		try {
 			const [plRes, enrRes] = await Promise.all([
 				get_playlist(undefined, data.playlistId),
@@ -63,6 +98,10 @@
 	}
 
 	async function handleEnrollFullPath() {
+		if (isGuest) {
+			authPromptOpen = true;
+			return;
+		}
 		if (enrollingPath) return;
 		enrollingPath = true;
 		try {
@@ -79,6 +118,10 @@
 	}
 
 	async function handleEnrollSingle(courseId: string) {
+		if (isGuest) {
+			authPromptOpen = true;
+			return;
+		}
 		enrollingCourseId = courseId;
 		try {
 			const res = await enrolUser(courseId);
@@ -96,68 +139,125 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{playlist?.name || 'Learning Path'} — Nu Age</title>
-	<meta property="og:title" content={playlist?.name || data.ogTitle} />
-	<meta property="og:description" content={playlist?.description || data.ogDescription} />
-	<meta property="og:url" content={data.ogUrl} />
-</svelte:head>
-
 {#if loading}
 	<RouteShimmerSkeleton route="/courses" />
 {:else if !playlist}
 	<div class="mx-auto max-w-lg px-4 py-12 text-center">
 		<div class="nu-card space-y-3 p-6">
 			<h2 class="nu-heading text-[18px] font-bold">Learning path not found</h2>
-			<a href="/courses?tab=playlists" class="nu-btn-primary nu-tactile no-underline">Back to Playlists</a>
+			<a href={isGuest ? '/login' : '/courses?tab=playlists'} class="nu-btn-primary nu-tactile no-underline">
+				{isGuest ? 'Sign in to Nu Age' : 'Back to Playlists'}
+			</a>
 		</div>
 	</div>
 {:else}
-	<div class="mx-auto w-full max-w-[880px] space-y-4 px-4 py-4">
-		<a
-			href="/courses?tab=playlists"
-			class="nu-tactile inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--nu-muted)] no-underline"
-		>
-			<ArrowLeft size={14} /> Back to Playlists
-		</a>
+	<div class="mx-auto w-full max-w-[880px] space-y-4 px-4 py-4 pb-16">
+		<div class="flex items-center justify-between gap-2">
+			{#if isGuest}
+				<a
+					href="/"
+					class="nu-tactile inline-flex items-center gap-2 text-[14px] font-extrabold text-[var(--nu-on-surface)] no-underline"
+				>
+					<img src="/icon.png" alt="Nu Age" class="h-7 w-7 rounded-lg" />
+					<span>Nu Age</span>
+				</a>
+			{:else}
+				<a
+					href="/courses?tab=playlists"
+					class="nu-tactile inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--nu-muted)] no-underline"
+				>
+					<ArrowLeft size={14} /> Back to Playlists
+				</a>
+			{/if}
 
-		<div class="nu-card space-y-3 p-5">
-			<BadgePill text="Learning Path" variant="primary" />
-			<h1 class="nu-heading text-[21px] font-extrabold">{playlist.name || playlist.title}</h1>
-			<p class="text-[12.5px] text-[var(--nu-muted)]">
-				{playlist.description ||
-					'Follow this curated roadmap from foundational principles to practical mastery.'}
-			</p>
-
-			<div class="space-y-1">
-				<div class="flex justify-between text-[11.5px]">
-					<span class="text-[var(--nu-muted)]">Overall Path Completion</span>
-					<span class="font-bold text-[var(--nu-primary)]">{overallPct}%</span>
-				</div>
-				<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container-highest)]">
-					<div class="h-full rounded-full bg-[var(--nu-primary)]" style="width: {overallPct}%;"></div>
-				</div>
-			</div>
-
-			<div class="pt-1">
-				{#if allEnrolled && courses[0]}
-					<a
-						href="/courses/{courses[0].id}/view"
-						class="nu-btn-primary nu-tactile h-10 px-5 text-[13px] no-underline"
-					>
-						<Play size={15} /> Resume Learning Path
-					</a>
-				{:else}
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					onclick={() => safeSetClipboard(window.location.href, 'Learning path link copied!')}
+					class="nu-btn-outline nu-tactile h-8 px-2.5 text-[11.5px]"
+				>
+					<Share2 size={13} /> Share Path
+				</button>
+				{#if isGuest}
 					<button
 						type="button"
-						disabled={enrollingPath}
-						onclick={handleEnrollFullPath}
-						class="nu-btn-primary nu-tactile h-10 px-5 text-[13px]"
+						onclick={() => (authPromptOpen = true)}
+						class="nu-btn-primary nu-tactile h-8 px-3 text-[11.5px]"
 					>
-						<ListVideo size={15} />
-						<span>{enrollingPath ? 'Enrolling in Path…' : 'Enroll in Full Learning Path'}</span>
+						Sign In
 					</button>
 				{/if}
+			</div>
+		</div>
+
+		<div class="nu-card overflow-hidden">
+			{#if playlist.image_url && !coverFailed}
+				<img
+					src={playlist.image_url}
+					alt={playlistTitle}
+					referrerpolicy="no-referrer"
+					onerror={() => (coverFailed = true)}
+					class="h-44 w-full object-cover sm:h-52"
+				/>
+			{/if}
+			<div class="space-y-3 p-5">
+				<BadgePill text="Learning Path" variant="primary" />
+				<h1 class="nu-heading text-[21px] font-extrabold">{playlistTitle}</h1>
+
+				{#if orgName || playlist.students_count}
+					<div class="flex flex-wrap items-center gap-3 text-[12px] text-[var(--nu-muted)]">
+						{#if orgName}
+							<span class="inline-flex items-center gap-1.5 font-semibold text-[var(--nu-on-surface)]">
+								<Building2 size={13} class="text-[var(--nu-primary)]" />
+								{orgName}
+							</span>
+						{/if}
+						{#if playlist.students_count && Number(playlist.students_count) > 0}
+							<span class="inline-flex items-center gap-1">
+								<Users size={13} />
+								{playlist.students_count} enrolled
+							</span>
+						{/if}
+					</div>
+				{/if}
+
+				<p class="text-[12.5px] text-[var(--nu-muted)]">
+					{playlist.description ||
+						'Follow this curated roadmap from foundational principles to practical mastery.'}
+				</p>
+
+				{#if !isGuest}
+					<div class="space-y-1">
+						<div class="flex justify-between text-[11.5px]">
+							<span class="text-[var(--nu-muted)]">Overall Path Completion</span>
+							<span class="font-bold text-[var(--nu-primary)]">{overallPct}%</span>
+						</div>
+						<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container-highest)]">
+							<div class="h-full rounded-full bg-[var(--nu-primary)]" style="width: {overallPct}%;"></div>
+						</div>
+					</div>
+				{/if}
+
+				<div class="pt-1">
+					{#if !isGuest && allEnrolled && courses[0]}
+						<a
+							href="/courses/{courses[0].id}/view"
+							class="nu-btn-primary nu-tactile h-10 px-5 text-[13px] no-underline"
+						>
+							<Play size={15} /> Resume Learning Path
+						</a>
+					{:else}
+						<button
+							type="button"
+							disabled={enrollingPath}
+							onclick={handleEnrollFullPath}
+							class="nu-btn-primary nu-tactile h-10 px-5 text-[13px]"
+						>
+							<ListVideo size={15} />
+							<span>{enrollingPath ? 'Enrolling in Path…' : 'Enroll in Full Learning Path'}</span>
+						</button>
+					{/if}
+				</div>
 			</div>
 		</div>
 
@@ -172,7 +272,7 @@
 					{#each courses as c, idx (c.id)}
 						{@const pct = enrolledMap[String(c.id)]}
 						<div class="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--nu-outline)] p-3.5 sm:flex-row sm:items-center">
-							<div class="flex items-center gap-3 min-w-0">
+							<a href="/courses/{c.id}" class="flex min-w-0 items-center gap-3 text-inherit no-underline">
 								<span
 									class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold"
 									style="background: color-mix(in srgb, var(--nu-primary) 14%, transparent); color: var(--nu-primary);"
@@ -182,12 +282,16 @@
 								<div class="min-w-0">
 									<div class="truncate text-[13.5px] font-bold">{c.name || c.title}</div>
 									<div class="text-[11.5px] text-[var(--nu-muted)]">
-										{pct !== undefined ? `${pct}% complete` : 'Not enrolled'}
+										{#if isGuest}
+											{c.category_name || 'Course'}
+										{:else}
+											{pct !== undefined ? `${pct}% complete` : 'Not enrolled'}
+										{/if}
 									</div>
 								</div>
-							</div>
-							<div class="flex items-center gap-2 shrink-0">
-								{#if pct !== undefined}
+							</a>
+							<div class="flex shrink-0 items-center gap-2">
+								{#if !isGuest && pct !== undefined}
 									<a
 										href="/courses/{c.id}/view"
 										class="nu-btn-primary nu-tactile h-8 px-3 text-[11.5px] no-underline"
@@ -218,3 +322,12 @@
 		</section>
 	</div>
 {/if}
+
+<GuestAuthPromptModal
+	bind:open={authPromptOpen}
+	itemTitle={playlistTitle}
+	itemKind="playlist"
+	{orgName}
+	{orgLogo}
+	returnPath={`/playlists/${data.playlistId}`}
+/>

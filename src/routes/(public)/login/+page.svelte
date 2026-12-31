@@ -25,7 +25,7 @@
 		resendVerificationOtpRequest
 	} from '$lib/api/auth';
 	import { authSession } from '$lib/services/auth-session.svelte';
-	import { consumeOAuthCallbackIfPresent } from '$lib/services/oauth-callback';
+	import { consumeOAuthCallbackIfPresent, consumePostAuthRedirect } from '$lib/services/oauth-callback';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { logDailyActivityWeb } from '$lib/services/draft-persistence';
 	import { themeManager } from '$lib/theme/theme.svelte';
@@ -105,7 +105,7 @@
 				localStorage.setItem('app_onboarding_shown_v1', 'true');
 				authSession.sessionExpiredMessage = null;
 				void notificationStore.sync(true);
-				await goto('/dashboard');
+				await goto(consumePostAuthRedirect('/dashboard'));
 				return;
 			}
 
