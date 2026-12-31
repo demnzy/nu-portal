@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
+import { buildPlaylistOg } from '$lib/server/og';
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, fetch }) => {
+	const og = await buildPlaylistOg(fetch, params.id, url.href);
 	return {
 		playlistId: params.id,
-		ogTitle: 'Nu Age Learning Path — Curated Course Roadmap',
-		ogDescription: 'Follow this curated roadmap from foundational principles to practical mastery on Nu Age.',
-		ogUrl: url.href
+		og
 	};
 };

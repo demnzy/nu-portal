@@ -15,8 +15,17 @@
 	import { generationTracker } from '$lib/services/generation-tracker.svelte';
 	import { parseOAuthCallbackUrl } from '$lib/services/oauth-callback';
 	import { chatUi } from '$lib/services/chat-ui.svelte';
+	import { resolvePageOg, SITE_NAME, type OgMeta } from '$lib/utils/og';
 
 	let { children }: { children: Snippet } = $props();
+
+	let og = $derived(
+		resolvePageOg(
+			(page.data as { og?: Partial<OgMeta> } | undefined)?.og,
+			page.url.href,
+			page.url.pathname
+		)
+	);
 
 	let showShimmer = $state(false);
 	let shimmerTargetRoute = $state('/dashboard');
@@ -119,7 +128,25 @@
 </script>
 
 <svelte:head>
-	<title>Nu Age — Learning Portal</title>
+	<title>{og.title}</title>
+	<meta name="description" content={og.description} />
+	<meta property="og:type" content={og.type || 'website'} />
+	<meta property="og:site_name" content={SITE_NAME} />
+	<meta property="og:url" content={og.url} />
+	<meta property="og:title" content={og.title} />
+	<meta property="og:description" content={og.description} />
+	<meta property="og:image" content={og.image} />
+	<meta property="og:image:secure_url" content={og.image} />
+	<meta property="og:image:alt" content={og.imageAlt} />
+	{#if og.isDefaultImage}
+		<meta property="og:image:type" content="image/jpeg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+	{/if}
+	<meta name="twitter:card" content={og.twitterCard || 'summary_large_image'} />
+	<meta name="twitter:title" content={og.title} />
+	<meta name="twitter:description" content={og.description} />
+	<meta name="twitter:image" content={og.image} />
 </svelte:head>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->

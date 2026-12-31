@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
+import { buildCourseOg } from '$lib/server/og';
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, fetch }) => {
+	const og = await buildCourseOg(fetch, params.course_id, url.href);
 	return {
 		courseId: params.course_id,
-		ogTitle: 'Nu Age Course — Interactive University Learning',
-		ogDescription: 'Enrol for free on Nu Age to access structured lessons, AI study tutor, and quizzes.',
-		ogUrl: url.href
+		og
 	};
 };

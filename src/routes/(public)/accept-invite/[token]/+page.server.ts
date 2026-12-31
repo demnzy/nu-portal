@@ -1,11 +1,10 @@
 import type { PageServerLoad } from './$types';
+import { buildInviteOg } from '$lib/server/og';
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, fetch }) => {
+	const og = await buildInviteOg(fetch, params.token, url.href);
 	return {
 		token: params.token,
-		ogTitle: 'You have been invited to join an Organisation on Nu Age',
-		ogDescription:
-			'Accept your secure Nu Age Learning Portal invitation to access shared courses, cohorts, and assessments.',
-		ogUrl: url.href
+		og
 	};
 };
