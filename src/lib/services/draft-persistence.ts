@@ -103,18 +103,95 @@ export async function clearDraft(key: string): Promise<void> {
 	});
 }
 
+export interface DailyStudyBannerRecord {
+	date: string;
+	completed: boolean;
+	celebratedOnDashboard: boolean;
+	updatedAt: number;
+}
+
+const DAILY_GOAL_KEY = 'nu_daily_study_goal_v1';
+
+export function getLocalTodayIso(offsetDays = 0): string {
+	const d = new Date();
+	if (offsetDays !== 0) d.setDate(d.getDate() + offsetDays);
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /**
- * Tracks daily study activity streaks locally in browser storage (mirroring db_manager.py
+ * Tracks daily study activity minutes locally in browser storage (mirroring db_manager.py
  * weekly activity chart bars on /dashboard without requiring local SQLite).
  */
 export function logDailyActivityWeb(minutesDelta = 1): void {
 	if (!browser) return;
 	try {
-		const today = new Date().toISOString().slice(0, 10);
+		const today = getLocalTodayIso();
 		const raw = localStorage.getItem('nu_weekly_activity') || '{}';
 		const map = JSON.parse(raw) as Record<string, number>;
 		map[today] = Math.max(1, (map[today] || 0) + minutesDelta);
 		localStorage.setItem('nu_weekly_activity', JSON.stringify(map));
+	} catch {
+		// ignore
+	}
+}
+
+/**
+ * Marks today's daily study goal as completed after a REAL study action (lesson, quiz,
+ * flashcard deck, practice exam, or quiz challenge) so the Dashboard banner celebrates once
+ * on the learner's next revisit and then smoothly retires until tomorrow.
+ */
+export function recordRealStudyCompletionWeb(minutesDelta = 3): void {
+	if (!browser) return;
+	logDailyActivityWeb(Math.max(1, minutesDelta));
+	try {
+		const today = getLocalTodayIso();
+		const raw = localStorage.getItem(DAILY_GOAL_KEY);
+		let prev: DailyStudyBannerRecord | null = null;
+		if (raw) {
+			try {
+				prev = JSON.parse(raw) as DailyStudyBannerRecord;
+			} catch {
+				prev = null;
+			}
+		}
+		const alreadyCelebrated = Boolean(prev && prev.date === today && prev.celebratedOnDashboard);
+		const next: DailyStudyBannerRecord = {
+			date: today,
+			completed: true,
+			celebratedOnDashboard: alreadyCelebrated,
+			updatedAt: Date.now()
+		};
+		localStorage.setItem(DAILY_GOAL_KEY, JSON.stringify(next));
+	} catch {
+		// ignore
+	}
+}
+
+export function getDailyStudyBannerStateWeb(): 'prompt' | 'celebrate' | 'hidden' {
+	if (!browser) return 'prompt';
+	try {
+		const today = getLocalTodayIso();
+		const raw = localStorage.getItem(DAILY_GOAL_KEY);
+		if (!raw) return 'prompt';
+		const rec = JSON.parse(raw) as DailyStudyBannerRecord;
+		if (!rec || rec.date !== today || !rec.completed) return 'prompt';
+		return rec.celebratedOnDashboard ? 'hidden' : 'celebrate';
+	} catch {
+		return 'prompt';
+	}
+}
+
+export function markDailyStudyBannerCelebratedWeb(): void {
+	if (!browser) return;
+	try {
+		const today = getLocalTodayIso();
+		const next: DailyStudyBannerRecord = {
+			date: today,
+			completed: true,
+			celebratedOnDashboard: true,
+			updatedAt: Date.now()
+		};
+		localStorage.setItem(DAILY_GOAL_KEY, JSON.stringify(next));
 	} catch {
 		// ignore
 	}
@@ -134,7 +211,7 @@ export function getWeeklyActivityWeb(): Array<{ day: string; date: string; minut
 	for (let i = 6; i >= 0; i--) {
 		const d = new Date();
 		d.setDate(d.getDate() - i);
-		const iso = d.toISOString().slice(0, 10);
+		const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 		out.push({
 			day: days[d.getDay()],
 			date: iso,

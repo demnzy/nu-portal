@@ -16,14 +16,16 @@
 		Gauge,
 		RotateCcw,
 		Target,
-		AlertTriangle
+		AlertTriangle,
+		Share2
 	} from '@lucide/svelte';
 	import { get_exam_questions, log_study_session_api } from '$lib/api/study';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import ExamCalculatorModal from '$lib/components/study/ExamCalculatorModal.svelte';
 	import ImageLightboxModal from '$lib/components/modals/ImageLightboxModal.svelte';
+	import MilestoneShareModal from '$lib/components/ui/MilestoneShareModal.svelte';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
-	import { saveDraft, loadDraft, clearDraft } from '$lib/services/draft-persistence';
+	import { saveDraft, loadDraft, clearDraft, recordRealStudyCompletionWeb } from '$lib/services/draft-persistence';
 	import 'katex/dist/katex.min.css';
 
 	let loading = $state(true);
@@ -39,6 +41,7 @@
 	let reviewFilter = $state<'all' | 'wrong' | 'correct' | 'skipped' | 'flagged'>('all');
 	let calcOpen = $state(false);
 	let lightboxUrl = $state<string | null>(null);
+	let shareOpen = $state(false);
 	let timerHandle: ReturnType<typeof setInterval> | null = null;
 
 	const matIdsParam = $derived(page.url.searchParams.get('material_ids') || 'all');
@@ -128,6 +131,7 @@
 		}
 		void clearDraft(draftKey);
 		const elapsedMins = Math.max(1, Math.round((initialDurationSec - remainingSec) / 60));
+		recordRealStudyCompletionWeb(elapsedMins);
 		void log_study_session_api(undefined, elapsedMins, answeredCount);
 	}
 
@@ -429,17 +433,26 @@
 						<div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
 							<button
 								type="button"
-								onclick={retakeExam}
-								class="nu-btn-outline nu-tactile h-10 w-full px-4 text-[12.5px] sm:w-auto"
+								onclick={() => (shareOpen = true)}
+								class="nu-btn-primary nu-tactile h-10 w-full px-4 text-[12.5px] sm:w-auto"
 							>
-								<RotateCcw size={14} /> Retake CBT
+								<Share2 size={14} /> Share Result
 							</button>
-							<a
-								href="/self-study"
-								class="nu-btn-primary nu-tactile h-10 w-full px-5 text-[13px] no-underline sm:w-auto"
-							>
-								Back to Hub
-							</a>
+							<div class="grid grid-cols-2 gap-2 sm:flex">
+								<button
+									type="button"
+									onclick={retakeExam}
+									class="nu-btn-outline nu-tactile h-10 px-4 text-[12.5px]"
+								>
+									<RotateCcw size={14} /> Retake
+								</button>
+								<a
+									href="/self-study"
+									class="nu-btn-outline nu-tactile h-10 px-4 text-[12.5px] no-underline"
+								>
+									Self-Study
+								</a>
+							</div>
 						</div>
 					</div>
 
@@ -885,4 +898,12 @@
 	src={lightboxUrl}
 	alt="Question diagram"
 	onClose={() => (lightboxUrl = null)}
+/>
+
+<MilestoneShareModal
+	open={shareOpen}
+	milestoneType="cbt_exam"
+	metricValue={`${analytics.pct}%`}
+	subtitle={`${analytics.correct} of ${analytics.total} correct`}
+	onClose={() => (shareOpen = false)}
 />

@@ -15,11 +15,14 @@
 		Trophy,
 		GraduationCap,
 		ZoomIn,
-		X
+		X,
+		Share2
 	} from '@lucide/svelte';
 	import { get_quiz_questions, get_journal_questions_api, log_study_session_api } from '$lib/api/study';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import ExamCalculatorModal from '$lib/components/study/ExamCalculatorModal.svelte';
+	import MilestoneShareModal from '$lib/components/ui/MilestoneShareModal.svelte';
+	import { recordRealStudyCompletionWeb } from '$lib/services/draft-persistence';
 	import { nuruStore } from '$lib/services/nuru.svelte';
 	import 'katex/dist/katex.min.css';
 
@@ -49,6 +52,7 @@
 	let startTs = Date.now();
 	let qStartTs = Date.now();
 	let totalElapsedSec = $state(0);
+	let shareOpen = $state(false);
 
 	let currQ = $derived(questions[idx] ?? null);
 	let correctCount = $derived(records.filter((r) => r.isCorrect).length);
@@ -207,6 +211,7 @@
 			finished = true;
 			totalElapsedSec = Math.max(1, Math.round((Date.now() - startTs) / 1000));
 			const mins = Math.max(1, Math.round(totalElapsedSec / 60));
+			recordRealStudyCompletionWeb(mins);
 			void log_study_session_api(undefined, mins, questions.length);
 			if (accuracyPct >= 70) {
 				nuruStore.react('celebrating', `Quiz complete — ${accuracyPct}% accuracy!`, {
@@ -371,6 +376,13 @@
 					<div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
 						<button
 							type="button"
+							onclick={() => (shareOpen = true)}
+							class="nu-btn-outline nu-tactile h-10 whitespace-nowrap px-4 text-[13px] sm:px-5"
+						>
+							<Share2 size={14} /> Share Result
+						</button>
+						<button
+							type="button"
 							onclick={() => restart(false)}
 							class="nu-btn-outline nu-tactile h-10 whitespace-nowrap px-4 text-[13px] sm:px-5"
 						>
@@ -378,9 +390,9 @@
 						</button>
 						<a
 							href="/self-study"
-							class="nu-btn-outline nu-tactile h-10 whitespace-nowrap px-4 text-[13px] no-underline sm:px-5"
+							class="nu-btn-outline nu-tactile col-span-2 h-10 whitespace-nowrap px-4 text-[13px] no-underline sm:col-span-1 sm:px-5"
 						>
-							Back to Hub
+							Back to Self-Study
 						</a>
 					</div>
 				</div>
@@ -618,3 +630,11 @@
 {/if}
 
 <ExamCalculatorModal open={calcOpen} onClose={() => (calcOpen = false)} />
+
+<MilestoneShareModal
+	open={shareOpen}
+	milestoneType="quiz_mastery"
+	metricValue={`${accuracyPct}%`}
+	subtitle={`${correctCount} of ${questions.length} correct`}
+	onClose={() => (shareOpen = false)}
+/>

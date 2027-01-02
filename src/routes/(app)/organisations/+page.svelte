@@ -799,7 +799,7 @@
 							href="/create-course"
 							class="rounded-xl bg-white px-4 py-2 text-[12.5px] font-extrabold text-[var(--nu-primary)] no-underline shadow"
 						>
-							Freelance Course Studio →
+							Freelance Course Studio
 						</a>
 					</div>
 				</div>
@@ -994,7 +994,7 @@
 				<div class="mt-2.5 space-y-1.5">
 					<div class="flex flex-wrap items-center gap-2">
 						<h1 class="nu-heading text-[20px] font-extrabold text-[var(--nu-on-surface)]">
-							{activeOrg.name || 'Academy Workspace'}
+							{activeOrg.name || 'Organisation'}
 						</h1>
 						<span class="rounded-md bg-purple-500/12 px-2 py-0.5 text-[10px] font-extrabold uppercase text-purple-600 dark:text-purple-400">
 							{planName}
@@ -1784,7 +1784,7 @@
 			<div class="flex-1 overflow-y-auto p-5">
 				{#if plansModalTab === 'plans'}
 					{#if orgPlans.length === 0}
-						<p class="py-8 text-center text-[12.5px] text-[var(--nu-muted)]">Loading academy tier catalog…</p>
+						<p class="py-8 text-center text-[12.5px] text-[var(--nu-muted)]">Loading plans…</p>
 					{:else}
 						<div class="grid gap-3.5 sm:grid-cols-2">
 							{#each orgPlans as pl (pl.id ?? pl.name)}

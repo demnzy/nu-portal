@@ -553,7 +553,7 @@
 					</div>
 				</div>
 				<span class="nu-btn-primary h-8.5 shrink-0 px-3 text-[11.5px]">
-					Redeem <ArrowRight size={13} />
+					Redeem
 				</span>
 			</button>
 
@@ -594,7 +594,7 @@
 					onclick={() => void toggleEmailNudgesMode()}
 					class="nu-btn-outline nu-tactile h-8.5 shrink-0 px-3 text-[11.5px]"
 				>
-					{savingEmailPref ? 'Saving…' : emailNudgesMode === 'all' ? 'Essential Only' : 'Enable Nudges'}
+					{savingEmailPref ? 'Saving…' : emailNudgesMode === 'all' ? 'Exams & Recap Only' : 'Turn On Reminders'}
 				</button>
 			</div>
 
@@ -715,7 +715,7 @@
 					</div>
 					<div class="min-w-0 flex-1">
 						<div class="flex flex-wrap items-center gap-2">
-							<span class="text-[13.5px] font-bold text-[var(--nu-on-surface)]">Learning Plan & Study Quotas</span>
+							<span class="text-[13.5px] font-bold text-[var(--nu-on-surface)]">Your Plan &amp; Remaining Limits</span>
 							<span class="rounded bg-[var(--nu-primary)]/12 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-[var(--nu-primary)]">
 								{planLabel}
 							</span>
@@ -723,7 +723,7 @@
 						<div class="mt-0.5 text-[11.5px] text-[var(--nu-muted)]">{planQuotaSummary}</div>
 					</div>
 					<span class="nu-btn-primary h-8.5 shrink-0 px-3 text-[11.5px]">
-						Store <ArrowRight size={13} />
+						Open Store
 					</span>
 				</a>
 			</section>

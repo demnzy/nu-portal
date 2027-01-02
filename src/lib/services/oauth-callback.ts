@@ -124,7 +124,6 @@ export async function consumeOAuthCallbackIfPresent(): Promise<{
 				authSession.setUser(me.data);
 			}
 			localStorage.setItem('app_onboarding_shown_v1', 'true');
-			logDailyActivityWeb(1);
 			void notificationStore.sync(true);
 			// Replace URL cleanly so tokens are stripped from browser history
 			const dest = consumePostAuthRedirect('/dashboard');

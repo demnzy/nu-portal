@@ -643,7 +643,7 @@
 					: [];
 			const matched = plist.find((p: any) => String(p?.partner?.id ?? '').toLowerCase() === targetUid!.toLowerCase());
 			if (matched) {
-				notificationStore.showToast(`You are Study Duos with ${targetName}! Launch duels in Self-Study → Duo Partners.`, 'success');
+				notificationStore.showToast(`You are now study partners with ${targetName}. Start a challenge in Self-Study, under Study Partners.`, 'success');
 			} else {
 				const invRes = await invite_study_partner(undefined, targetUid);
 				if (invRes.ok && !invRes.data?.error) {
@@ -1532,7 +1532,7 @@
 																	style="width:{pct}%"
 																></div>
 																<div class="relative flex items-center justify-between gap-2">
-																	<span class="font-semibold {votedMe ? 'underline' : ''}">{votedMe ? '✓ ' : ''}{opt}</span>
+																	<span class="font-semibold {votedMe ? 'underline' : ''}">{opt}</span>{#if votedMe}<span class="ml-1.5 rounded bg-[var(--nu-primary)]/15 px-1.5 py-0.5 text-[9.5px] font-bold text-[var(--nu-primary)]">Voted</span>{/if}
 																	<span class="text-[11px] font-bold opacity-85">{cnt} ({pct}%)</span>
 																</div>
 															</button>

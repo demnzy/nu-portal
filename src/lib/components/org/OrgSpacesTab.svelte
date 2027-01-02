@@ -502,7 +502,7 @@
 								href="/spaces/{sp.id}"
 								class="nu-btn-primary nu-tactile h-8.5 flex-1 text-[11.5px] no-underline"
 							>
-								Enter Hub <ArrowRight size={13} />
+								Enter Hub
 							</a>
 						</div>
 					</div>

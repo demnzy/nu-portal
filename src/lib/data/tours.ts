@@ -93,7 +93,7 @@ export const TOURS: Record<string, TourDefinition> = {
 				target: '[data-testid="nav-pill-orgs"]',
 				requireTarget: true,
 				title: 'Organisations Studio',
-				body: 'Manage your academy workspace: create courses, invite members, build playlists, and run proctored cohort exams.'
+				body: 'Manage your organisation: create courses, invite members, build playlists, and run timed cohort exams.'
 			},
 			{
 				target: '[data-testid="nav-pill-profile"]',
@@ -234,7 +234,7 @@ export const TOURS: Record<string, TourDefinition> = {
 			{
 				target: '[data-tour="org-kpis"]',
 				requireTarget: true,
-				title: 'Live Workspace Telemetry',
+				title: 'Workspace Overview',
 				body: 'Monitor enrolled members, published courses, learning tracks, and plan capacity at a glance.'
 			},
 			{

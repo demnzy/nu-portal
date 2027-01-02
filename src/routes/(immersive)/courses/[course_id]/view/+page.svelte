@@ -53,7 +53,7 @@
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import { buildLinkedInAddCertUrl, buildVerifyUrl } from '$lib/utils/certificates';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
-	import { logDailyActivityWeb } from '$lib/services/draft-persistence';
+	import { recordRealStudyCompletionWeb } from '$lib/services/draft-persistence';
 	import {
 		get_active_partnership,
 		log_partnership_activity
@@ -489,7 +489,7 @@
 	async function recordStudySessionMomentum(questionsSolved = 1) {
 		const elapsedMins = Math.max(2, Math.min(15, Math.round((Date.now() - lessonStartedAt) / 60000) || 3));
 		lessonStartedAt = Date.now();
-		logDailyActivityWeb(elapsedMins);
+		recordRealStudyCompletionWeb(elapsedMins);
 		try {
 			if (cachedPartnershipId === undefined) {
 				const pRes = await get_active_partnership();

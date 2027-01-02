@@ -12,6 +12,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { nuruStore } from '$lib/services/nuru.svelte';
+	import { recordRealStudyCompletionWeb } from '$lib/services/draft-persistence';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import 'katex/dist/katex.min.css';
 
@@ -71,6 +72,7 @@
 			} else {
 				sessionDone = true;
 				const mins = Math.max(1, Math.round((Date.now() - startTs) / 60000));
+				recordRealStudyCompletionWeb(mins);
 				void log_study_session_api(undefined, mins, reviewedCount);
 				nuruStore.react('celebrating', `Deck complete! ${reviewedCount} cards reviewed.`, { durationMs: 4000 });
 				notificationStore.showToast(`Reviewed ${reviewedCount} flashcards!`, 'success');

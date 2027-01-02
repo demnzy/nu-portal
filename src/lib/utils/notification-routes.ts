@@ -116,21 +116,21 @@ export function resolveNotificationActionLabel(item: NuNotificationItem): string
 	const category = String(item.category ?? '').toLowerCase();
 	const pType = String(payload.type ?? '').toLowerCase();
 
-	if (category.includes('exam') || pType.includes('exam')) return 'Open Exam →';
-	if (category.includes('cohort')) return 'View Cohort →';
-	if (category.includes('duel') || pType.includes('duel') || pType.includes('challenge')) return 'Play Duel →';
-	if (category === 'duo_nudge' || pType === 'duo_accountability') return 'Lock Duo Streak →';
-	if (category === 'srs_flashcards' || pType.includes('flashcard')) return 'Review Cards →';
-	if (category === 'course_progress' || pType === 'lesson_resumption') return 'Resume Lesson →';
-	if (category === 'new_courses' || pType === 'new_course_discovery') return 'Explore Course →';
+	if (category.includes('exam') || pType.includes('exam')) return 'Open Exam';
+	if (category.includes('cohort')) return 'View Cohort';
+	if (category.includes('duel') || pType.includes('duel') || pType.includes('challenge')) return 'Open Challenge';
+	if (category === 'duo_nudge' || pType === 'duo_accountability') return 'Study Now';
+	if (category === 'srs_flashcards' || pType.includes('flashcard')) return 'Review Flashcards';
+	if (category === 'course_progress' || pType === 'lesson_resumption') return 'Continue Lesson';
+	if (category === 'new_courses' || pType === 'new_course_discovery') return 'View Course';
 	if (category.includes('objective') || pType.includes('objective')) {
-		return category === 'objective_completed' ? 'Claim Nu Credits →' : 'Finish Quest →';
+		return category === 'objective_completed' ? 'Claim Nu Credits' : 'View Goals';
 	}
-	if (category === 'leaderboard_shift') return 'Check Rankings →';
-	if (category.includes('streak')) return 'Protect Streak →';
-	if (category.includes('space') || category.includes('live')) return 'Enter Space →';
-	if (category.includes('chat') || category.includes('message')) return 'Open Chat →';
-	return 'Continue →';
+	if (category === 'leaderboard_shift') return 'View Rankings';
+	if (category.includes('streak')) return 'Keep Streak Going';
+	if (category.includes('space') || category.includes('live')) return 'Open Space';
+	if (category.includes('chat') || category.includes('message')) return 'Open Chat';
+	return 'Open';
 }
 
 export function classifyNotificationGroup(item: NuNotificationItem): Exclude<NotificationFilterGroup, 'all'> {

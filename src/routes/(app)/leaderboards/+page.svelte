@@ -216,7 +216,7 @@
 						else if (ch.winner_id) outcome = String(ch.winner_id) === myUid ? 'won' : 'lost';
 						hist.push({
 							id: ch.id,
-							title: ch.title || '15-Q Quickfire Duel',
+							title: ch.title || '15-Question Quiz Challenge',
 							partner_name: pName,
 							outcome,
 							my_score: ch.my_score ?? (isMine ? ch.challenger_score : ch.challenged_score),
@@ -328,7 +328,7 @@
 			<div class="flex items-center gap-2 overflow-x-auto pb-1">
 				{#each [
 					{ id: 'weekly', label: '⚡ Solo Streaks' },
-					{ id: 'duo_streaks', label: '🔥 Duo Streaks' },
+					{ id: 'duo_streaks', label: 'Partner Streaks' },
 					{ id: 'today', label: "⏱ Today's Focus" }
 				] as f}
 					<button
@@ -583,7 +583,7 @@
 					<div class="nu-card flex flex-wrap items-center justify-between gap-3 p-4">
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-2">
-								<span class="text-[13.5px] font-extrabold">{duel.title || '15-Q Quickfire Duel'}</span>
+								<span class="text-[13.5px] font-extrabold">{duel.title || '15-Question Quiz Challenge'}</span>
 								<span
 									class="rounded-full px-2 py-0.5 text-[10px] font-extrabold {outcome === 'won'
 										? 'bg-emerald-500/12 text-emerald-600'

@@ -1019,10 +1019,10 @@
 					</p>
 					<div class="flex flex-wrap items-center gap-2 pt-1">
 						<span class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2.5 py-1 text-[11.5px] font-bold">
-							<Flame size={13} class="text-orange-500" /> {recap.current_streak}d Current Streak
+							<Flame size={13} class="text-orange-500" /> {recap.current_streak}-day current streak
 						</span>
 						<span class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2.5 py-1 text-[11.5px] font-bold">
-							<ShieldCheck size={13} class="text-[var(--nu-primary)]" /> {recap.streak_freezes}/2 Streak Shields
+							<ShieldCheck size={13} class="text-[var(--nu-primary)]" /> {recap.streak_freezes} of 2 streak shields
 						</span>
 						{#if recap.peak_weekday && recap.peak_window}
 							<span class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2.5 py-1 text-[11.5px] font-bold">
@@ -1043,15 +1043,15 @@
 				<div class="flex flex-wrap justify-center gap-2">
 					{#if recap.top_course?.resume_url}
 						<a href={recap.top_course.resume_url} class="nu-btn-primary nu-tactile h-10 px-5 text-[13px] no-underline">
-							Resume {recap.top_course.title} <ArrowRight size={15} />
+							Continue {recap.top_course.title}
 						</a>
 					{:else}
 						<a href="/courses" class="nu-btn-primary nu-tactile h-10 px-5 text-[13px] no-underline">
-							Explore Courses <ArrowRight size={15} />
+							Browse Courses
 						</a>
 					{/if}
 					<a href="/self-study?tab=quizzes" class="nu-btn-outline nu-tactile h-10 px-4 text-[13px] no-underline">
-						Quick Practice (60s)
+						Take a Quick Quiz
 					</a>
 				</div>
 			</section>
@@ -1201,7 +1201,7 @@
 						</div>
 					</div>
 					<a href={cc.resume_url} class="nu-btn-primary nu-tactile h-9 shrink-0 px-4 text-[12px] no-underline">
-						Resume Next Lesson <ArrowRight size={14} />
+						Continue Lesson
 					</a>
 				</section>
 			{/if}
@@ -1215,7 +1215,7 @@
 							<h3 class="nu-heading text-[15px] font-extrabold">Course Progress</h3>
 						</div>
 						<a href="/courses" class="text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:underline">
-							All Courses →
+							All courses
 						</a>
 					</div>
 					<div class="divide-y divide-[var(--nu-outline)]">
@@ -1246,7 +1246,7 @@
 								</div>
 								{#if c.progress_pct < 100}
 									<a href={c.resume_url} class="nu-btn-outline nu-tactile h-8 shrink-0 px-3 text-[11.5px] no-underline">
-										Resume <ArrowRight size={12} />
+										Continue
 									</a>
 								{/if}
 							</div>
@@ -1264,7 +1264,7 @@
 					<p class="text-[13px] leading-relaxed text-[var(--nu-on-surface)]">{recap.reflection.next_step}</p>
 					{#if recap.duo_partner_name}
 						<p class="text-[11.5px] text-[var(--nu-muted)]">
-							Study Duo: <strong>{recap.duo_partner_name}</strong> · Best Duo Streak: {recap.best_duo_streak}d
+							Study Partner: <strong>{recap.duo_partner_name}</strong> · Best shared streak: {recap.best_duo_streak} days
 						</p>
 					{/if}
 				</div>

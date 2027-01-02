@@ -101,7 +101,6 @@
 				if (me.status === 200 && me.data) {
 					authSession.setUser(me.data);
 				}
-				logDailyActivityWeb(1);
 				localStorage.setItem('app_onboarding_shown_v1', 'true');
 				authSession.sessionExpiredMessage = null;
 				void notificationStore.sync(true);

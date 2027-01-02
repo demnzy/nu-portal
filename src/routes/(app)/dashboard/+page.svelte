@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { slide, scale } from 'svelte/transition';
 	import {
 		Flame,
-		ArrowRight,
+		ChevronRight,
 		Layers,
 		HelpCircle,
 		Timer,
@@ -25,7 +26,8 @@
 		CheckCircle2,
 		Loader2,
 		ShieldCheck,
-		Calendar
+		Calendar,
+		X
 	} from '@lucide/svelte';
 	import NuCoinIcon from '$lib/components/ui/NuCoinIcon.svelte';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
@@ -39,7 +41,12 @@
 	import { getPlatformObjectivesApi } from '$lib/api/objectives';
 	import { getActivePartnership, type ActivePartnershipResponse } from '$lib/api/study-partners';
 	import { nudge_study_partner } from '$lib/api/generated/study-partners.generated';
-	import { getWeeklyActivityWeb, logDailyActivityWeb } from '$lib/services/draft-persistence';
+	import {
+		getWeeklyActivityWeb,
+		getDailyStudyBannerStateWeb,
+		markDailyStudyBannerCelebratedWeb,
+		recordRealStudyCompletionWeb
+	} from '$lib/services/draft-persistence';
 	import { getRandomGreeting, getRandomQuote, getRandomTip } from '$lib/utils/quotes';
 
 	let loading = $state(true);
@@ -104,6 +111,8 @@
 
 	let streakShareOpen = $state(false);
 	let nudgingPartner = $state(false);
+	let streakBannerMode = $state<'prompt' | 'celebrate' | 'hidden'>('hidden');
+	let celebrateDismissTimer: ReturnType<typeof setTimeout> | null = null;
 
 	let fullName = $derived.by(() => {
 		const u = authSession.user;
@@ -195,7 +204,6 @@
 		loading = true;
 		fatalError = null;
 		try {
-			logDailyActivityWeb(1);
 			weeklyActivity = getWeeklyActivityWeb();
 
 			// Ensure /users/me is fresh from backend
@@ -220,6 +228,33 @@
 			cohortsData = cohRes;
 			coinsBalance = objRes.coins_balance ?? Number(authSession.user?.coins_balance ?? 0);
 			partnershipData = duoRes;
+
+			// Evaluate real daily study banner state (prompt -> celebrate once on revisit -> auto-hide)
+			let mode = getDailyStudyBannerStateWeb();
+			const duoList = duoRes?.has_partnership
+				? ((duoRes as any).partnerships ?? (duoRes.partnership ? [duoRes.partnership] : []))
+				: [];
+			const firstDuo = duoList[0] ?? null;
+			if (
+				mode === 'prompt' &&
+				firstDuo &&
+				(Boolean(firstDuo.user_streak_qualified) || Number(firstDuo.my_today_minutes ?? 0) >= 2)
+			) {
+				recordRealStudyCompletionWeb(Number(firstDuo.my_today_minutes ?? 3));
+				weeklyActivity = getWeeklyActivityWeb();
+				mode = getDailyStudyBannerStateWeb();
+			}
+			streakBannerMode = mode;
+			if (celebrateDismissTimer) {
+				clearTimeout(celebrateDismissTimer);
+				celebrateDismissTimer = null;
+			}
+			if (mode === 'celebrate') {
+				celebrateDismissTimer = setTimeout(() => {
+					markDailyStudyBannerCelebratedWeb();
+					streakBannerMode = 'hidden';
+				}, 3200);
+			}
 		} catch (ex: unknown) {
 			fatalError = ex instanceof Error ? ex.message : String(ex);
 		} finally {
@@ -227,9 +262,22 @@
 		}
 	}
 
+	function dismissCelebrationBanner() {
+		if (celebrateDismissTimer) {
+			clearTimeout(celebrateDismissTimer);
+			celebrateDismissTimer = null;
+		}
+		markDailyStudyBannerCelebratedWeb();
+		streakBannerMode = 'hidden';
+	}
+
 	onMount(() => {
 		if (authSession.accessToken) void loadDashboard();
 		else loading = false;
+	});
+
+	onDestroy(() => {
+		if (celebrateDismissTimer) clearTimeout(celebrateDismissTimer);
 	});
 </script>
 
@@ -292,7 +340,7 @@
 			</div>
 		</section>
 
-		<!-- ── 2. INCOMING DUEL BANNER (only if live pending challenge exists) ── -->
+		<!-- ── 2. INCOMING CHALLENGE BANNER (only if live pending challenge exists) ── -->
 		{#if pendingDuel}
 			<section
 				class="nu-fade-up flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-orange-500/40 bg-orange-500/12 px-4 py-3.5 sm:flex-row sm:items-center"
@@ -301,71 +349,43 @@
 					<NuruMascot mood="surprised" size={44} class="shrink-0" />
 					<div class="min-w-0 flex-1 space-y-0.5">
 						<div class="text-[13px] font-extrabold leading-snug text-orange-600 dark:text-orange-400">
-							⚔️ {pendingDuel.challenger_name || 'Partner'} challenged you to a {pendingDuel.total_questions ?? 15}-Q Duel!
+							{pendingDuel.challenger_name || 'A classmate'} sent you a {pendingDuel.total_questions ?? 15}-question quiz challenge
 						</div>
 						<div class="line-clamp-2 text-[11.5px] text-[var(--nu-muted)]">
-							{pendingDuel.title || 'Quickfire Duel'} · Beat their score!
+							{pendingDuel.title || 'Timed Quiz Challenge'}. Try to beat their score.
 						</div>
 					</div>
 				</div>
 				<a
 					href="/self-study/duel/{pendingDuel.id}"
-					class="nu-tactile inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-bold text-white no-underline sm:w-auto"
+					class="nu-tactile inline-flex h-9 w-full shrink-0 items-center justify-center rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-bold text-white no-underline sm:w-auto"
 				>
-					Play Duel Now <ArrowRight size={14} />
+					Accept Challenge
 				</a>
 			</section>
 		{/if}
 
-		<!-- ── 3. STREAK RETENTION CARD (1:1 with dashboard.py lines 813-900 — all streaks + share modal) ── -->
-		{#if true}
+		<!-- ── 3. DAILY STREAK BANNER (prompts until real study happens, celebrates once on revisit, then auto-dismisses) ── -->
+		{#if streakBannerMode === 'prompt'}
 			{@const topResumeCourse = inProgressCourses[0] ?? null}
 			{@const topResumeMins = topResumeCourse?.next_lesson_minutes ?? 3}
 			<section
+				transition:slide={{ duration: 360 }}
 				class="nu-fade-up flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-[var(--nu-primary)]/30 bg-[var(--nu-primary)]/6 px-4 py-3.5 sm:flex-row sm:items-center"
 			>
 				<div class="flex w-full min-w-0 items-start gap-3 sm:items-center">
-					<NuruMascot mood={streak >= 3 ? 'celebrating' : 'encouraging'} size={44} class="shrink-0" />
+					<NuruMascot mood={streak >= 3 ? 'happy' : 'encouraging'} size={44} class="shrink-0" />
 					<div class="min-w-0 flex-1 space-y-0.5">
-						<div class="flex flex-wrap items-center gap-1.5">
-							<span class="text-[13px] font-extrabold leading-snug">
-								{streak <= 1
-									? 'Day 1 Complete! Reach Day 2 Today'
-									: `Keep your ${streak}-day streak alive!`}
-							</span>
-							<button
-								type="button"
-								onclick={() => (streakShareOpen = true)}
-								title="Tap to view & share your streak card"
-								class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]"
-							>
-								<Flame size={11} />
-								<span>{streak <= 1 ? 'Reach Day 2' : `${streak}d Flame`}</span>
-								<Share2 size={10} class="opacity-70" />
-							</button>
-							<a
-								href="/store?tab=exchange"
-								title="Streak Shields auto-protect 1 missed day"
-								class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-bold no-underline {streakShields > 0
-									? 'text-[var(--nu-primary)]'
-									: 'text-[var(--nu-muted)]'}"
-							>
-								<ShieldCheck size={11} />
-								<span>{streakShields > 0 ? `${streakShields}/2 Protected` : 'Get Shield'}</span>
-							</a>
-							<a
-								href="/recap"
-								class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--nu-on-surface)] no-underline hover:border-[var(--nu-primary)]"
-							>
-								<Calendar size={11} class="text-[var(--nu-primary)]" />
-								<span>Monthly Recap</span>
-							</a>
+						<div class="text-[13.5px] font-extrabold leading-snug">
+							{streak <= 1
+								? 'Build a 2-day study streak today'
+								: `Keep your ${streak}-day study streak going`}
 						</div>
 						<p class="text-[11.5px] text-[var(--nu-muted)]">
 							{#if topResumeCourse?.next_lesson_title}
-								Up next in <strong class="text-[var(--nu-on-surface)]">{topResumeCourse.name || topResumeCourse.title}</strong>: {topResumeCourse.next_lesson_title} (~{topResumeMins}m)
+								Next in <strong class="text-[var(--nu-on-surface)]">{topResumeCourse.name || topResumeCourse.title}</strong>: {topResumeCourse.next_lesson_title} (about {topResumeMins} min)
 							{:else}
-								Take 2 minutes to finish 1 lesson, review 5 flashcards, or answer a quick quiz question.
+								Finish one short lesson, flashcard set, or practice quiz today.
 							{/if}
 						</p>
 					</div>
@@ -373,24 +393,62 @@
 				{#if topResumeCourse}
 					<a
 						href={buildCourseResumeHref(topResumeCourse)}
-						class="nu-btn-primary nu-tactile h-9 w-full shrink-0 px-3.5 text-[12px] no-underline sm:w-auto"
+						class="nu-btn-primary nu-tactile h-9 w-full shrink-0 px-4 text-[12px] no-underline sm:w-auto"
 					>
 						<PlayCircle size={14} />
-						<span>Resume Lesson (~{topResumeMins}m) →</span>
+						<span>Continue Lesson</span>
 					</a>
 				{:else}
 					<a
 						href="/self-study?tab=quizzes"
-						class="nu-btn-primary nu-tactile h-9 w-full shrink-0 px-3.5 text-[12px] no-underline sm:w-auto"
+						class="nu-btn-primary nu-tactile h-9 w-full shrink-0 px-4 text-[12px] no-underline sm:w-auto"
 					>
 						<Zap size={14} />
-						<span>Quick Practice (60s) →</span>
+						<span>Take a Quick Quiz</span>
 					</a>
 				{/if}
 			</section>
+		{:else if streakBannerMode === 'celebrate'}
+			<section
+				in:scale={{ duration: 280, start: 0.97 }}
+				out:slide={{ duration: 420 }}
+				class="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3.5 sm:flex-row sm:items-center"
+			>
+				<div class="flex w-full min-w-0 items-center gap-3">
+					<NuruMascot mood="celebrating" size={46} class="shrink-0" />
+					<div class="min-w-0 flex-1 space-y-0.5">
+						<div class="text-[13.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
+							Today's study goal is complete!
+						</div>
+						<p class="text-[11.5px] text-[var(--nu-muted)]">
+							Your {Math.max(1, streak)}-day streak is locked in for today, {firstName}.
+						</p>
+					</div>
+				</div>
+				<div class="flex shrink-0 items-center gap-2">
+					<button
+						type="button"
+						onclick={() => {
+							dismissCelebrationBanner();
+							streakShareOpen = true;
+						}}
+						class="nu-btn-primary nu-tactile h-8.5 px-3.5 text-[11.5px]"
+					>
+						<Share2 size={13} /> Share Streak
+					</button>
+					<button
+						type="button"
+						onclick={dismissCelebrationBanner}
+						aria-label="Dismiss celebration banner"
+						class="rounded-lg p-1.5 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
+					>
+						<X size={15} />
+					</button>
+				</div>
+			</section>
 		{/if}
 
-		<!-- ── 3A. DUO STUDY PARTNER ACCOUNTABILITY STRIP (when paired) ── -->
+		<!-- ── 3A. STUDY PARTNER ACCOUNTABILITY STRIP (when paired) ── -->
 		{#if activeDuo}
 			{@const pName = activeDuo.partner?.first_name || activeDuo.partner_name || 'Partner'}
 			{@const duoStreak = Number(activeDuo.duo_streak ?? 0)}
@@ -407,20 +465,20 @@
 					</div>
 					<div class="min-w-0 flex-1">
 						<div class="flex flex-wrap items-center gap-1.5">
-							<span class="truncate text-[13px] font-extrabold">Study Duo with {pName}</span>
+							<span class="truncate text-[13px] font-extrabold">Study Partner: {pName}</span>
 							<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--nu-primary)]/12 px-2 py-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]">
-								🔥 {duoStreak}d Duo
+								Shared {duoStreak}-day streak
 							</span>
 						</div>
 						<p class="mt-0.5 truncate text-[11.5px] text-[var(--nu-muted)]">
 							{#if lockedToday}
-								Both checked in today! Your Duo Streak is locked in.
+								Both of you studied today. Your shared streak is safe.
 							{:else if partnerDone && !myDone}
-								{pName} already logged {partnerMins}m today — study {Math.max(1, targetMins - myMins)}m to lock your Duo Streak!
+								{pName} studied {partnerMins} min today. Study {Math.max(1, targetMins - myMins)} more min to keep your shared streak.
 							{:else if myDone && !partnerDone}
-								You're checked in ({myMins}m) · Waiting on {pName} ({partnerMins}/{targetMins}m)
+								You studied {myMins} min today. Waiting on {pName} ({partnerMins} of {targetMins} min).
 							{:else}
-								You: {myMins}/{targetMins}m · {pName}: {partnerMins}/{targetMins}m today
+								You: {myMins} of {targetMins} min · {pName}: {partnerMins} of {targetMins} min
 							{/if}
 						</p>
 					</div>
@@ -434,48 +492,77 @@
 					>
 						{#if nudgingPartner}
 							<Loader2 size={13} class="animate-spin" />
-							<span>Nudging…</span>
+							<span>Sending…</span>
 						{:else}
 							<Bell size={13} />
-							<span>{activeDuo.can_nudge === false ? 'Nudged Recently' : `Nudge ${pName}`}</span>
+							<span>{activeDuo.can_nudge === false ? 'Reminder Sent' : 'Send Reminder'}</span>
 						{/if}
 					</button>
 				{:else if lockedToday}
 					<a href="/self-study/duel/new" class="nu-btn-outline nu-tactile h-8.5 shrink-0 px-3 text-[11.5px] no-underline">
-						<Swords size={13} /> Challenge {pName}
+						<Swords size={13} /> Send Quiz Challenge
 					</a>
 				{:else}
 					<a
 						href={inProgressCourses[0] ? buildCourseResumeHref(inProgressCourses[0]) : '/self-study?tab=duo'}
 						class="nu-btn-outline nu-tactile h-8.5 shrink-0 px-3 text-[11.5px] no-underline"
 					>
-						Match {pName} →
+						Study Now
 					</a>
 				{/if}
 			</section>
 		{/if}
 
-		<!-- ── 3B. CAMPUS LEADERBOARDS & OBJECTIVES COMPACT BAR ── -->
-		<section data-tour="dash-leaderboards" class="nu-card flex flex-col items-stretch justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
+		<!-- ── 3B. CAMPUS LEADERBOARDS & DAILY GOALS ── -->
+		<section data-tour="dash-leaderboards" class="nu-card flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
 			<div class="flex w-full min-w-0 flex-1 items-start gap-3 sm:items-center">
 				<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500">
 					<Trophy size={20} />
 				</div>
 				<div class="min-w-0 flex-1">
 					<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-						<h3 class="nu-heading min-w-0 text-[14px] font-bold leading-snug">Campus Leaderboards & Objectives</h3>
+						<h3 class="nu-heading min-w-0 text-[14px] font-bold leading-snug">Campus Leaderboards &amp; Daily Goals</h3>
 						<span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--nu-outline)] px-2 py-0.5 text-[11px] font-bold">
 							<NuCoinIcon size={13} />
 							{coinsBalance}
 						</span>
 					</div>
 					<p class="mt-0.5 text-[11.5px] text-[var(--nu-muted)]">
-						Complete daily learning objectives to earn Nu Credits & climb the rankings.
+						Complete daily study goals to earn Nu Credits and climb your campus rankings.
 					</p>
+					<div class="mt-2 flex flex-wrap items-center gap-1.5">
+						<button
+							type="button"
+							onclick={() => (streakShareOpen = true)}
+							class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--nu-on-surface)] hover:border-[var(--nu-primary)]"
+						>
+							<Flame size={11} class="text-orange-500" />
+							<span>{streak}-day streak</span>
+							<Share2 size={10} class="text-[var(--nu-muted)]" />
+						</button>
+						<a
+							href="/recap"
+							class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--nu-on-surface)] no-underline hover:border-[var(--nu-primary)]"
+						>
+							<Calendar size={11} class="text-[var(--nu-primary)]" />
+							<span>Monthly Summary</span>
+						</a>
+						{#if streak >= 2}
+							<a
+								href="/store?tab=exchange"
+								class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[11px] font-bold no-underline {streakShields > 0
+									? 'text-[var(--nu-primary)]'
+									: 'text-[var(--nu-muted)]'}"
+							>
+								<ShieldCheck size={11} />
+								<span>Protect streak ({streakShields}/2)</span>
+							</a>
+						{/if}
+					</div>
 				</div>
 			</div>
 			<a href="/leaderboards" class="nu-btn-outline nu-tactile h-9 shrink-0 self-start px-3.5 text-[12px] no-underline sm:self-center">
-				View Leaderboards <ArrowRight size={14} />
+				Open Leaderboards
 			</a>
 		</section>
 
@@ -488,7 +575,7 @@
 						<h2 class="nu-heading text-[15px] font-bold">Continue Learning</h2>
 					</div>
 					<a href="/courses" class="text-[12px] font-semibold text-[var(--nu-primary)] no-underline hover:underline">
-						View All →
+						See all
 					</a>
 				</div>
 
@@ -518,7 +605,7 @@
 											{course.next_lesson_title}
 										</span>
 										<span class="inline-flex shrink-0 items-center gap-0.5 text-[10.5px] font-bold text-[var(--nu-muted)]">
-											<Clock size={10} /> ~{estMins}m
+											<Clock size={10} /> about {estMins} min
 										</span>
 									</div>
 								{:else if course.description}
@@ -548,10 +635,9 @@
 								</a>
 								<a
 									href={resumeHref}
-									class="inline-flex items-center gap-1 font-extrabold text-[var(--nu-primary)] no-underline hover:underline"
+									class="inline-flex items-center font-extrabold text-[var(--nu-primary)] no-underline hover:underline"
 								>
-									<span>Resume</span>
-									<ArrowRight size={12} />
+									Continue
 								</a>
 							</div>
 						</div>
@@ -562,7 +648,7 @@
 					<NuruMascot mood="sleeping" size={58} interactive class="mb-1" />
 					<p class="text-[12.5px] text-[var(--nu-muted)]">No courses in progress yet.</p>
 					<a href="/courses" class="mt-1 text-[12.5px] font-semibold text-[var(--nu-primary)] no-underline hover:underline">
-						Find a course →
+						Browse courses
 					</a>
 				</div>
 			{/if}
@@ -576,15 +662,15 @@
 					<div class="flex items-center gap-2">
 						<TrendingUp size={18} class="text-[var(--nu-primary)]" />
 						<div>
-							<h3 class="nu-heading text-[14px] leading-tight font-bold">Activity Thread</h3>
-							<p class="text-[10px] text-[var(--nu-muted)]">Weekly Learning Velocity</p>
+							<h3 class="nu-heading text-[14px] leading-tight font-bold">Weekly Study Activity</h3>
+							<p class="text-[10px] text-[var(--nu-muted)]">Minutes studied over the last 7 days</p>
 						</div>
 					</div>
 					<span
 						class="rounded-[10px] px-2.5 py-1 text-[11px] font-semibold text-[var(--nu-primary)]"
 						style="background: color-mix(in srgb, var(--nu-primary) 12%, transparent);"
 					>
-						{streak > 0 ? `🔥 ${streak}d Streak` : `${activityStats.total} Actions`}
+						{streak > 0 ? `${streak}-day streak` : `${activityStats.total} min`}
 					</span>
 				</div>
 
@@ -640,9 +726,9 @@
 				{#if enrollments.length === 0}
 					<div class="flex flex-1 flex-col items-center justify-center py-5 text-center">
 						<PieChart size={28} class="mb-1 text-[var(--nu-muted)] opacity-45" />
-						<p class="text-[12px] text-[var(--nu-muted)]">Categorize your study paths.</p>
+						<p class="text-[12px] text-[var(--nu-muted)]">Enroll in a course to see your subjects here.</p>
 						<a href="/courses" class="mt-1 text-[12px] font-semibold text-[var(--nu-secondary)] no-underline hover:underline">
-							Browse Catalog →
+							Browse courses
 						</a>
 					</div>
 				{:else}
@@ -693,7 +779,7 @@
 						{/each}
 					</div>
 					<span class="nu-btn-primary mt-1 inline-flex h-8.5 px-3.5 text-[12px]">
-						Launch Study Hub <ArrowRight size={14} />
+						Open Self-Study
 					</span>
 				</div>
 				<img
@@ -727,7 +813,7 @@
 						{/each}
 					</div>
 					<span class="nu-btn-primary mt-1 inline-flex h-8.5 px-3.5 text-[12px]">
-						Explore Network <ArrowRight size={14} />
+						Open Network
 					</span>
 				</div>
 				<img
@@ -747,7 +833,7 @@
 						<h3 class="nu-heading text-[14.5px] font-bold">My Training Cohorts</h3>
 					</div>
 					<a href="/cohorts" class="text-[12px] font-semibold text-[var(--nu-primary)] no-underline">
-						View All →
+						See all
 					</a>
 				</div>
 				<div class="space-y-2">
@@ -773,7 +859,7 @@
 									</div>
 								</div>
 							</div>
-							<ArrowRight size={15} class="shrink-0 text-[var(--nu-muted)]" />
+							<ChevronRight size={15} class="shrink-0 text-[var(--nu-muted)]" />
 						</a>
 					{/each}
 				</div>

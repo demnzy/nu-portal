@@ -167,7 +167,7 @@
 					</a>
 					<div class="min-w-0">
 						<div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Instructor Course Analytics</div>
-						<h1 class="nu-heading truncate text-[20px] font-black">{course?.name || 'Course Telemetry'}</h1>
+						<h1 class="nu-heading truncate text-[20px] font-black">{course?.name || 'Course Analytics'}</h1>
 					</div>
 				</div>
 				<div class="flex items-center gap-2">

@@ -285,7 +285,7 @@
 										class="nu-tactile inline-flex h-10 items-center gap-1.5 rounded-xl px-5 text-[13px] font-extrabold text-white shadow-sm"
 										style="background: {slide.accent};"
 									>
-										{slide.btnText} <ArrowRight size={14} />
+										{slide.btnText}
 									</button>
 								</div>
 							</div>
@@ -360,7 +360,7 @@
 									onclick={completeOnboarding}
 									class="nu-btn-primary nu-tactile h-10 px-6 text-[13px]"
 								>
-									Open Nu Age <ArrowRight size={14} />
+									Open Nu Age
 								</button>
 							</div>
 						</div>

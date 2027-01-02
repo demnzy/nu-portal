@@ -71,7 +71,7 @@
 						{/if}
 					</div>
 					<span class="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--nu-primary)]">
-						Open Cohort <ArrowRight size={13} />
+						Open Cohort
 					</span>
 				</a>
 			{/each}

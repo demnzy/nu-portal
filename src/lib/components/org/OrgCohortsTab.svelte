@@ -888,7 +888,7 @@
 				<!-- Learner Health & Telemetry -->
 				<div class="nu-card space-y-3 p-5">
 					<div class="flex flex-wrap items-center justify-between gap-2">
-						<h3 class="text-[13.5px] font-extrabold text-[var(--nu-primary)]">Learner Health & Telemetry</h3>
+						<h3 class="text-[13.5px] font-extrabold text-[var(--nu-primary)]">Student Progress &amp; Attendance</h3>
 						{#if isAdmin && healthStats.atRisk + healthStats.disengaged > 0}
 							<button type="button" onclick={() => openNudgeModal(null)} class="nu-btn-primary h-8.5 px-3 text-[11.5px]">
 								<BellRing size={13} /> Bulk Nudge Inactive

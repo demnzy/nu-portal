@@ -578,9 +578,9 @@
 					<Zap size={22} />
 				</span>
 				<div>
-					<div class="text-[11px] font-bold text-[var(--nu-muted)]">Bonus AI Credits Quota</div>
+					<div class="text-[11px] font-bold text-[var(--nu-muted)]">Extra AI Generations</div>
 					<div class="text-[20px] font-black text-[var(--nu-primary)]">{bonusGens.toLocaleString()} Generations</div>
-					<div class="text-[10.5px] text-[var(--nu-muted)]">Permanent quota; used when monthly plan limit is reached</div>
+					<div class="text-[10.5px] text-[var(--nu-muted)]">Never expire. Used automatically after your monthly plan limit.</div>
 				</div>
 			</div>
 		</div>
@@ -599,7 +599,7 @@
 						</span>
 					</div>
 					<p class="text-[12px] text-[var(--nu-muted)]">
-						Automatically protects your daily streak flame if you miss 1 day during exams or busy weeks. Max 2 equipped.
+						Protects your study streak automatically if you miss a day (hold up to 2 at once).
 					</p>
 				</div>
 			</div>
@@ -647,7 +647,7 @@
 							{exchangingId === tier.id ? 'Exchanging…' : `Exchange ${tier.coins} Credits`}
 						</button>
 						<div class="text-center text-[10.5px] font-semibold {canAfford ? 'text-emerald-600' : 'text-[var(--nu-muted)]'}">
-							{canAfford ? '✓ Ready to convert' : `Need ${tier.coins - userCoins} more credits`}
+							{canAfford ? 'Enough credits available' : `Need ${tier.coins - userCoins} more credits`}
 						</div>
 					</div>
 				</div>

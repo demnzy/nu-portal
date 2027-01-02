@@ -654,7 +654,7 @@
 							onclick={handlePublishAiDraft}
 							class="nu-btn-primary nu-tactile h-9 px-4 text-[12px]"
 						>
-							{aiPublishing ? 'Saving...' : 'Save & Open in Builder →'}
+							{aiPublishing ? 'Saving...' : 'Save & Open in Builder'}
 						</button>
 					</div>
 
@@ -675,7 +675,7 @@
 						<div class="flex flex-wrap gap-1.5">
 							{#each aiDraft.objectives as obj}
 								<span class="rounded-lg bg-[var(--nu-primary)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--nu-primary)]">
-									✓ {obj}
+									<span class="inline-flex items-start gap-1.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--nu-primary)]"></span><span>{obj}</span></span>
 								</span>
 							{/each}
 						</div>

@@ -206,7 +206,7 @@
 						<Lock size={12} /> Daily limit reached ({quota.used ?? 15}/{quota.limit ?? 15})
 					</span>
 					<a href="/store" class="font-extrabold text-[var(--nu-primary)] no-underline hover:underline">
-						Upgrade →
+						Upgrade
 					</a>
 				{:else}
 					<span class="font-semibold text-[var(--nu-muted)]">

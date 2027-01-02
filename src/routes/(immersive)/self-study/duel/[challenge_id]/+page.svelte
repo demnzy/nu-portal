@@ -23,6 +23,7 @@
 	} from '$lib/api/generated/study-partners.generated';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import { recordRealStudyCompletionWeb } from '$lib/services/draft-persistence';
 	import { authSession } from '$lib/services/auth-session.svelte';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 
@@ -163,7 +164,8 @@
 			);
 			if (res.ok) {
 				playing = false;
-				notificationStore.showToast('Duel completed! Checking results...', 'success');
+				recordRealStudyCompletionWeb(3);
+				notificationStore.showToast('Challenge completed! Checking results...', 'success');
 				await Promise.all([loadChallenge(), authSession.fetchCurrentUser()]);
 			} else {
 				notificationStore.showToast(

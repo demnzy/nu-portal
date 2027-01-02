@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Check } from '@lucide/svelte';
 	const AVATAR_BG = ['#EBF4FF', '#E6FFFA', '#F3E8FF', '#FFEDD5', '#DCFCE7', '#FCE7F3'];
 	const AVATAR_FG = ['#2563EB', '#0D9488', '#7C3AED', '#EA580C', '#16A34A', '#DB2777'];
 
@@ -80,9 +81,9 @@
 	</div>
 	{#if verified}
 		<span
-			class="absolute right-0 bottom-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-[9px] font-bold text-white ring-2 ring-[var(--nu-card)]"
+			class="absolute right-0 bottom-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-white ring-2 ring-[var(--nu-card)]"
 			title="Verified Nu Age Learner"
-		>✓</span>
+		><Check size={10} strokeWidth={3} /></span>
 	{:else if online}
 		<span
 			class="absolute right-0 bottom-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--nu-card)]"

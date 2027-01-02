@@ -12,7 +12,7 @@
 		Trophy,
 		Users,
 		Clock,
-		ArrowRight,
+		ChevronRight,
 		AlertTriangle
 	} from '@lucide/svelte';
 	import { notificationStore, type NuNotificationItem } from '$lib/services/notifications.svelte';
@@ -83,7 +83,7 @@
 			return { icon: GraduationCap, cls: 'bg-purple-500/12 text-purple-600 dark:text-purple-400', tag: 'Cohort' };
 		}
 		if (cat.includes('duel') || pType.includes('duel') || pType.includes('challenge')) {
-			return { icon: Swords, cls: 'bg-orange-500/12 text-orange-600 dark:text-orange-400', tag: 'Quickfire Duel' };
+			return { icon: Swords, cls: 'bg-orange-500/12 text-orange-600 dark:text-orange-400', tag: 'Quiz Challenge' };
 		}
 		if (cat.includes('streak') || pType.includes('streak')) {
 			return { icon: Flame, cls: 'bg-amber-500/12 text-amber-600 dark:text-amber-400', tag: 'Daily Streak' };
@@ -92,7 +92,7 @@
 			return { icon: Trophy, cls: 'bg-emerald-500/12 text-[var(--nu-primary)]', tag: 'Milestone' };
 		}
 		if (cat.includes('duo') || cat.includes('friend') || cat.includes('partner')) {
-			return { icon: Users, cls: 'bg-sky-500/12 text-sky-600 dark:text-sky-400', tag: 'Study Duo' };
+			return { icon: Users, cls: 'bg-sky-500/12 text-sky-600 dark:text-sky-400', tag: 'Study Partner' };
 		}
 		if (cat.includes('course') || pType.includes('lesson') || pType.includes('course')) {
 			return { icon: BookOpen, cls: 'bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]', tag: 'Course' };
@@ -205,7 +205,7 @@
 						</div>
 					</div>
 					<a href={examHref} class="nu-btn-primary nu-tactile h-9 shrink-0 px-4 text-[12px] no-underline">
-						Launch Exam <ArrowRight size={14} />
+						Start Exam
 					</a>
 				</div>
 			{/each}
@@ -224,7 +224,7 @@
 					</span>
 				</div>
 				<a href="/cohorts" class="text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:underline">
-					All Cohorts →
+					All cohorts
 				</a>
 			</div>
 			<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -240,7 +240,7 @@
 								{c.organisation_name || 'Organisation'} · {cCoursesCount} {cCoursesCount === 1 ? 'Course' : 'Courses'}
 							</div>
 						</div>
-						<ArrowRight size={14} class="shrink-0 text-[var(--nu-muted)]" />
+						<ChevronRight size={14} class="shrink-0 text-[var(--nu-muted)]" />
 					</a>
 				{/each}
 			</div>

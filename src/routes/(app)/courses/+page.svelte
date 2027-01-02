@@ -430,7 +430,7 @@
 								{#if course.next_lesson_title && pct < 100}
 									<div class="truncate text-[11px] font-bold text-[var(--nu-on-surface)]">
 										Next: {course.next_lesson_title}
-										<span class="font-medium text-[var(--nu-muted)]">· ~{course.next_lesson_minutes ?? 3}m</span>
+										<span class="font-medium text-[var(--nu-muted)]">· about {course.next_lesson_minutes ?? 3} min</span>
 									</div>
 								{/if}
 								<div class="flex items-center gap-2 text-[10.5px] font-semibold text-[var(--nu-muted)]">
@@ -466,7 +466,7 @@
 								class="nu-tactile inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3.5 text-[12px] font-bold no-underline"
 								style="background: {pal.btnBg}; color: {pal.btnText};"
 							>
-								Continue <ArrowRight size={13} />
+								Continue
 							</a>
 						</div>
 					</div>
@@ -577,7 +577,7 @@
 								class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3.5 text-[12px] font-bold"
 								style="background: {pal.btnBg}; color: {pal.btnText};"
 							>
-								View Course <ArrowRight size={13} />
+								View Course
 							</span>
 						</div>
 					</a>
@@ -720,7 +720,7 @@
 									</div>
 									<div class="pt-1">
 										<span class="nu-btn-primary h-9 w-full text-[12.5px]">
-											View Playlist <ArrowRight size={13} />
+											View Playlist
 										</span>
 									</div>
 								</div>

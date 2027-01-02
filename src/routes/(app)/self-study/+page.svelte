@@ -1428,7 +1428,7 @@
 					{#if jQuotaLocked}
 						<div class="flex items-center justify-between gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11.5px] font-bold text-amber-600 dark:text-amber-400">
 							<span>Daily Nuru limit reached ({tutorQuota?.used ?? 15}/{tutorQuota?.limit ?? 15}) on Free plan.</span>
-							<a href="/store" class="text-[var(--nu-primary)] no-underline hover:underline">Upgrade →</a>
+							<a href="/store" class="text-[var(--nu-primary)] no-underline hover:underline">Upgrade</a>
 						</div>
 					{/if}
 					<form
@@ -2051,7 +2051,7 @@
 							onclick={() => (studioModalOpen = false)}
 							class="text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:underline"
 						>
-							Full Store & Credit Exchange →
+							Full Store &amp; Credit Exchange
 						</a>
 					</div>
 

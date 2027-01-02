@@ -19,6 +19,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
+	import { recordRealStudyCompletionWeb } from '$lib/services/draft-persistence';
 
 	const STAKES = [0, 10, 25, 50, 100];
 	const Q_COUNTS = [5, 10, 15];
@@ -183,7 +184,8 @@
 			);
 
 			if (res.ok && res.data?.challenge_id) {
-				notificationStore.showToast(res.data.message || 'Duel sent to your study partner!', 'success');
+				recordRealStudyCompletionWeb(3);
+				notificationStore.showToast(res.data.message || 'Challenge sent to your study partner!', 'success');
 				void authSession.fetchCurrentUser();
 				await goto(`/self-study/duel/${res.data.challenge_id}`, { replaceState: true });
 			} else {
