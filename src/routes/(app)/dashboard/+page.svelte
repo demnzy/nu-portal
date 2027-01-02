@@ -23,7 +23,9 @@
 		Bell,
 		Clock,
 		CheckCircle2,
-		Loader2
+		Loader2,
+		ShieldCheck,
+		Calendar
 	} from '@lucide/svelte';
 	import NuCoinIcon from '$lib/components/ui/NuCoinIcon.svelte';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
@@ -76,6 +78,7 @@
 	let streak = $derived(
 		Number(authSession.user?.streak ?? authSession.user?.streak_count ?? authSession.user?.current_streak ?? 0)
 	);
+	let streakShields = $derived(Number(authSession.user?.streak_freezes ?? 0));
 
 	let inProgressCourses = $derived(
 		enrollments.filter((c) => Number(c.progress ?? c.progress_percentage ?? 0) < 100)
@@ -340,6 +343,23 @@
 								<span>{streak <= 1 ? 'Reach Day 2' : `${streak}d Flame`}</span>
 								<Share2 size={10} class="opacity-70" />
 							</button>
+							<a
+								href="/store?tab=exchange"
+								title="Streak Shields auto-protect 1 missed day"
+								class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-bold no-underline {streakShields > 0
+									? 'text-[var(--nu-primary)]'
+									: 'text-[var(--nu-muted)]'}"
+							>
+								<ShieldCheck size={11} />
+								<span>{streakShields > 0 ? `${streakShields}/2 Protected` : 'Get Shield'}</span>
+							</a>
+							<a
+								href="/recap"
+								class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--nu-on-surface)] no-underline hover:border-[var(--nu-primary)]"
+							>
+								<Calendar size={11} class="text-[var(--nu-primary)]" />
+								<span>Monthly Recap</span>
+							</a>
 						</div>
 						<p class="text-[11.5px] text-[var(--nu-muted)]">
 							{#if topResumeCourse?.next_lesson_title}

@@ -20,6 +20,8 @@ export interface NuUser {
 	streak?: number;
 	streak_count?: number;
 	current_streak?: number;
+	streak_freezes?: number;
+	email_nudges_mode?: string;
 	study_goal_minutes?: number;
 	study_focus?: string[];
 	has_seen_onboarding?: boolean;

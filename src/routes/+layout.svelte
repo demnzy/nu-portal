@@ -59,10 +59,11 @@
 	function isPublicRoute(pathname: string): boolean {
 		const clean = (pathname || '').split('?')[0].replace(/\/+$/, '').toLowerCase() || '/';
 		return (
-			['/', '/login', '/signup', '/onboarding', '/platform-admin', '/auth-callback'].includes(
+			['/', '/login', '/signup', '/onboarding', '/platform-admin', '/auth-callback', '/email-preferences'].includes(
 				clean
 			) ||
 			clean.startsWith('/accept-invite/') ||
+			clean.startsWith('/verify/') ||
 			/^\/courses\/[^/]+$/.test(clean) ||
 			/^\/playlists\/[^/]+$/.test(clean)
 		);
@@ -74,7 +75,8 @@
 		const path = page.url.pathname;
 		// Never bounce away while OAuth tokens are present in search/hash
 		if (parseOAuthCallbackUrl().isCallback) return;
-		if (!isPublicRoute(path)) {
+		const isTokenRecap = path.startsWith('/recap') && page.url.searchParams.has('token');
+		if (!isPublicRoute(path) && !isTokenRecap) {
 			if (!authSession.accessToken) {
 				void goto('/login');
 				return;

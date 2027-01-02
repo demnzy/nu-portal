@@ -36,7 +36,8 @@
 		Shield,
 		X,
 		Star,
-		Award
+		Award,
+		Calendar
 	} from '@lucide/svelte';
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import GlossyBadgePill from '$lib/components/ui/GlossyBadgePill.svelte';
@@ -86,6 +87,32 @@
 	let revokingSessions = $state(false);
 
 	let fontMenuOpen = $state(false);
+	let savingEmailPref = $state(false);
+	let emailNudgesMode = $derived<'all' | 'essential_only'>(
+		authSession.user?.email_nudges_mode === 'essential_only' ? 'essential_only' : 'all'
+	);
+
+	async function toggleEmailNudgesMode() {
+		if (savingEmailPref) return;
+		const nextMode: 'all' | 'essential_only' = emailNudgesMode === 'all' ? 'essential_only' : 'all';
+		savingEmailPref = true;
+		try {
+			const res = await nuRequest<{ success?: boolean; mode?: string; message?: string }>(
+				'/notifications/email-preferences',
+				{ method: 'POST', json: { mode: nextMode } }
+			);
+			if (res.ok && res.data?.success) {
+				if (authSession.user) {
+					authSession.setUser({ ...authSession.user, email_nudges_mode: nextMode });
+				}
+				notificationStore.showToast(res.data.message || 'Email preferences updated.', 'success');
+			} else {
+				notificationStore.showToast('Could not update email preferences.', 'error');
+			}
+		} finally {
+			savingEmailPref = false;
+		}
+	}
 
 	let user = $derived(authSession.user);
 	let fullName = $derived.by(() => {
@@ -529,6 +556,47 @@
 					Redeem <ArrowRight size={13} />
 				</span>
 			</button>
+
+			<!-- 4B. Monthly Learning Recap & Email Reminder Preferences -->
+			<a
+				href="/recap"
+				class="nu-card nu-tactile flex w-full items-center gap-3 p-4 text-left no-underline"
+			>
+				<div class="flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl bg-[var(--nu-primary)]/12 text-[var(--nu-primary)]">
+					<Calendar size={20} />
+				</div>
+				<div class="min-w-0 flex-1">
+					<div class="text-[13.5px] font-bold text-[var(--nu-on-surface)]">Monthly Learning Recap</div>
+					<div class="text-[11.5px] text-[var(--nu-muted)]">
+						View your consistency calendar, weekly pace charts &amp; shareable recap card.
+					</div>
+				</div>
+				<ChevronRight size={18} class="shrink-0 text-[var(--nu-muted)]" />
+			</a>
+
+			<div class="nu-card flex items-center justify-between gap-3 p-4">
+				<div class="flex min-w-0 items-center gap-3">
+					<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--nu-surface-container)] text-[var(--nu-on-surface)]">
+						<Mail size={18} />
+					</div>
+					<div class="min-w-0">
+						<div class="text-[13px] font-bold">Study Reminder Emails</div>
+						<div class="text-[11px] text-[var(--nu-muted)]">
+							{emailNudgesMode === 'all'
+								? 'Smart nudges (max 2/week), exams & monthly recap'
+								: 'Cohort exams & monthly recap only'}
+						</div>
+					</div>
+				</div>
+				<button
+					type="button"
+					disabled={savingEmailPref}
+					onclick={() => void toggleEmailNudgesMode()}
+					class="nu-btn-outline nu-tactile h-8.5 shrink-0 px-3 text-[11.5px]"
+				>
+					{savingEmailPref ? 'Saving…' : emailNudgesMode === 'all' ? 'Essential Only' : 'Enable Nudges'}
+				</button>
+			</div>
 
 			<!-- 5. Honors & Badges Shelf (1:1 WITH NU-FRONT profile.py:1037) -->
 			<section data-tour="profile-badges" class="space-y-2.5">

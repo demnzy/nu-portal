@@ -12,8 +12,10 @@
 		Copy,
 		X,
 		Crown,
-		GraduationCap
+		GraduationCap,
+		ShieldCheck
 	} from '@lucide/svelte';
+	import { nuRequest } from '$lib/api/client';
 	import {
 		get_store_catalog,
 		initialize_payment,
@@ -85,8 +87,54 @@
 	let exchangingId = $state<string | null>(null);
 
 	let liveCoins = $state<number | null>(null);
+	let buyingShield = $state(false);
 	let userCoins = $derived(liveCoins ?? Number(authSession.user?.coins_balance ?? 0));
+	let streakShields = $derived(Number(authSession.user?.streak_freezes ?? 0));
 	let bonusGens = $derived(Number(userSub?.bonus_generations ?? 0));
+
+	async function handleBuyStreakShield() {
+		if (buyingShield) return;
+		if (streakShields >= 2) {
+			notificationStore.showToast('You already have the maximum 2 Streak Shields equipped.', 'info');
+			return;
+		}
+		if (userCoins < 50) {
+			notificationStore.showToast('You need 50 Nu Credits to equip a Streak Shield.', 'warning');
+			return;
+		}
+		buyingShield = true;
+		try {
+			const res = await nuRequest<{
+				success?: boolean;
+				streak_freezes?: number;
+				new_coins_balance?: number;
+				message?: string;
+				detail?: string;
+			}>('/payments/store/buy-streak-shield', { method: 'POST' });
+			if (res.ok && res.data?.success) {
+				const newBal =
+					res.data.new_coins_balance !== undefined ? Number(res.data.new_coins_balance) : userCoins - 50;
+				const newShields =
+					res.data.streak_freezes !== undefined ? Number(res.data.streak_freezes) : streakShields + 1;
+				liveCoins = newBal;
+				if (authSession.user) {
+					authSession.setUser({
+						...authSession.user,
+						coins_balance: newBal,
+						streak_freezes: newShields
+					});
+				}
+				notificationStore.showToast(
+					res.data.message || `Streak Shield equipped! (${newShields}/2 active)`,
+					'success'
+				);
+			} else {
+				notificationStore.showToast(res.data?.detail || 'Could not equip Streak Shield.', 'error');
+			}
+		} finally {
+			buyingShield = false;
+		}
+	}
 	let activePlanId = $derived(String(userSub?.plan_id ?? 'free').toLowerCase());
 	let activePlanLabel = $derived(String(userSub?.label ?? 'Free Tier'));
 
@@ -535,6 +583,41 @@
 					<div class="text-[10.5px] text-[var(--nu-muted)]">Permanent quota; used when monthly plan limit is reached</div>
 				</div>
 			</div>
+		</div>
+
+		<!-- Streak Shield (Habit Protection) -->
+		<div class="nu-card flex flex-col justify-between gap-3 border-[var(--nu-primary)]/35 bg-[var(--nu-primary)]/5 p-4 sm:flex-row sm:items-center">
+			<div class="flex min-w-0 items-start gap-3">
+				<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] text-[var(--nu-primary)]">
+					<ShieldCheck size={22} />
+				</span>
+				<div class="min-w-0 space-y-0.5">
+					<div class="flex flex-wrap items-center gap-2">
+						<span class="text-[14.5px] font-extrabold">Streak Shield</span>
+						<span class="rounded-full border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]">
+							{streakShields} / 2 Equipped
+						</span>
+					</div>
+					<p class="text-[12px] text-[var(--nu-muted)]">
+						Automatically protects your daily streak flame if you miss 1 day during exams or busy weeks. Max 2 equipped.
+					</p>
+				</div>
+			</div>
+			<button
+				type="button"
+				disabled={buyingShield || streakShields >= 2}
+				onclick={() => void handleBuyStreakShield()}
+				class="nu-btn-primary nu-tactile h-9.5 shrink-0 px-4 text-[12px] disabled:opacity-60"
+			>
+				<NuCoinIcon size={14} />
+				{#if buyingShield}
+					<span>Equipping…</span>
+				{:else if streakShields >= 2}
+					<span>Fully Shielded (2/2)</span>
+				{:else}
+					<span>Equip Shield (50 Credits)</span>
+				{/if}
+			</button>
 		</div>
 
 		<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
