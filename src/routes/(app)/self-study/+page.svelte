@@ -2051,7 +2051,7 @@
 							onclick={() => (studioModalOpen = false)}
 							class="text-[11.5px] font-bold text-[var(--nu-primary)] no-underline hover:underline"
 						>
-							Full Store & Coin Exchange →
+							Full Store & Credit Exchange →
 						</a>
 					</div>
 

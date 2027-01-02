@@ -13,6 +13,10 @@ export interface EnrolledCourse {
 	progress_percentage?: number;
 	completed_lessons?: number;
 	total_lessons?: number;
+	next_lesson_id?: string | null;
+	next_lesson_title?: string | null;
+	next_lesson_type?: string | null;
+	next_lesson_minutes?: number | null;
 	instructor_name?: string;
 	organisation_name?: string;
 	is_completed?: boolean;

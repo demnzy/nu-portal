@@ -18,17 +18,25 @@
 		Zap,
 		Pencil,
 		Swords,
-		BookOpen
+		BookOpen,
+		Share2,
+		Bell,
+		Clock,
+		CheckCircle2,
+		Loader2
 	} from '@lucide/svelte';
 	import NuCoinIcon from '$lib/components/ui/NuCoinIcon.svelte';
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
+	import MilestoneShareModal from '$lib/components/ui/MilestoneShareModal.svelte';
 	import ErrorDiagnosticCard from '$lib/components/shell/ErrorDiagnosticCard.svelte';
 	import RouteShimmerSkeleton from '$lib/components/shell/RouteShimmerSkeleton.svelte';
 	import { authSession } from '$lib/services/auth-session.svelte';
+	import { notificationStore } from '$lib/services/notifications.svelte';
 	import { getEnrollments, type EnrolledCourse } from '$lib/api/enrollments';
 	import { getLearnerCohorts, type LearnerCohortsResponse } from '$lib/api/cohorts';
 	import { getPlatformObjectivesApi } from '$lib/api/objectives';
 	import { getActivePartnership, type ActivePartnershipResponse } from '$lib/api/study-partners';
+	import { nudge_study_partner } from '$lib/api/generated/study-partners.generated';
 	import { getWeeklyActivityWeb, logDailyActivityWeb } from '$lib/services/draft-persistence';
 	import { getRandomGreeting, getRandomQuote, getRandomTip } from '$lib/utils/quotes';
 
@@ -84,6 +92,62 @@
 		}
 		return null;
 	});
+
+	let activeDuo = $derived.by(() => {
+		if (!partnershipData?.has_partnership) return null;
+		const list = (partnershipData as any).partnerships ?? (partnershipData.partnership ? [partnershipData.partnership] : []);
+		return list[0] ?? null;
+	});
+
+	let streakShareOpen = $state(false);
+	let nudgingPartner = $state(false);
+
+	let fullName = $derived.by(() => {
+		const u = authSession.user;
+		if (!u) return firstName;
+		return `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.full_name || firstName;
+	});
+
+	function buildCourseResumeHref(course: EnrolledCourse): string {
+		const cid = encodeURIComponent(String(course.course_id ?? course.id));
+		if (course.next_lesson_id) {
+			return `/courses/${cid}/view?lesson=${encodeURIComponent(String(course.next_lesson_id))}`;
+		}
+		return `/courses/${cid}/view`;
+	}
+
+	function formatLessonTypeBadge(t?: string | null): string {
+		const low = String(t ?? 'text').toLowerCase();
+		if (low === 'video') return 'Video';
+		if (low === 'assessment') return 'Quiz';
+		if (low === 'cards') return 'Flashcards';
+		if (low === 'code_lab') return 'Code Lab';
+		if (low === 'stepper' || low === 'steps') return 'Interactive';
+		if (low === 'scenario') return 'Scenario';
+		if (low === 'sequencer') return 'Sequence';
+		if (low === 'cloze') return 'Fill Blanks';
+		return 'Reading';
+	}
+
+	async function handleNudgePartner() {
+		if (!activeDuo?.id || nudgingPartner || activeDuo.can_nudge === false) return;
+		nudgingPartner = true;
+		try {
+			const res = await nudge_study_partner(undefined, String(activeDuo.id));
+			if (res.ok) {
+				const pName = activeDuo.partner?.first_name || 'your partner';
+				notificationStore.showToast(`Sent an accountability nudge to ${pName}!`, 'success');
+				partnershipData = await getActivePartnership();
+			} else {
+				notificationStore.showToast(
+					(res.data as any)?.detail || 'Nudge is on cooldown (1 every 3 hours).',
+					'info'
+				);
+			}
+		} finally {
+			nudgingPartner = false;
+		}
+	}
 
 	// Activity Thread SVG points matching dashboard.py LineChart
 	let activityStats = $derived.by(() => {
@@ -250,32 +314,124 @@
 			</section>
 		{/if}
 
-		<!-- ── 3. STREAK RETENTION CARD (dashboard.py lines 813-900) ── -->
-		{#if streak <= 1}
+		<!-- ── 3. STREAK RETENTION CARD (1:1 with dashboard.py lines 813-900 — all streaks + share modal) ── -->
+		{#if true}
+			{@const topResumeCourse = inProgressCourses[0] ?? null}
+			{@const topResumeMins = topResumeCourse?.next_lesson_minutes ?? 3}
 			<section
-				class="nu-fade-up flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3.5 sm:flex-row sm:items-center"
+				class="nu-fade-up flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-[var(--nu-primary)]/30 bg-[var(--nu-primary)]/6 px-4 py-3.5 sm:flex-row sm:items-center"
 			>
 				<div class="flex w-full min-w-0 items-start gap-3 sm:items-center">
-					<NuruMascot mood="encouraging" size={44} class="shrink-0" />
+					<NuruMascot mood={streak >= 3 ? 'celebrating' : 'encouraging'} size={44} class="shrink-0" />
 					<div class="min-w-0 flex-1 space-y-0.5">
 						<div class="flex flex-wrap items-center gap-1.5">
-							<span class="text-[13px] font-extrabold leading-snug">Day 1 Complete! Reach Day 2 Today</span>
-							<span class="shrink-0 rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
-								🔥 Reach Day 2
+							<span class="text-[13px] font-extrabold leading-snug">
+								{streak <= 1
+									? 'Day 1 Complete! Reach Day 2 Today'
+									: `Keep your ${streak}-day streak alive!`}
 							</span>
+							<button
+								type="button"
+								onclick={() => (streakShareOpen = true)}
+								title="Tap to view & share your streak card"
+								class="nu-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-2 py-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]"
+							>
+								<Flame size={11} />
+								<span>{streak <= 1 ? 'Reach Day 2' : `${streak}d Flame`}</span>
+								<Share2 size={10} class="opacity-70" />
+							</button>
 						</div>
 						<p class="text-[11.5px] text-[var(--nu-muted)]">
-							Take 2 minutes to review 5 flashcards or answer 1 quick quiz question.
+							{#if topResumeCourse?.next_lesson_title}
+								Up next in <strong class="text-[var(--nu-on-surface)]">{topResumeCourse.name || topResumeCourse.title}</strong>: {topResumeCourse.next_lesson_title} (~{topResumeMins}m)
+							{:else}
+								Take 2 minutes to finish 1 lesson, review 5 flashcards, or answer a quick quiz question.
+							{/if}
 						</p>
 					</div>
 				</div>
-				<a
-					href="/self-study?tab=quizzes"
-					class="nu-tactile inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-orange-700 px-3.5 text-[12px] font-extrabold text-white no-underline sm:w-auto"
-				>
-					<Zap size={14} />
-					<span>Quick Practice (60s) →</span>
-				</a>
+				{#if topResumeCourse}
+					<a
+						href={buildCourseResumeHref(topResumeCourse)}
+						class="nu-btn-primary nu-tactile h-9 w-full shrink-0 px-3.5 text-[12px] no-underline sm:w-auto"
+					>
+						<PlayCircle size={14} />
+						<span>Resume Lesson (~{topResumeMins}m) →</span>
+					</a>
+				{:else}
+					<a
+						href="/self-study?tab=quizzes"
+						class="nu-btn-primary nu-tactile h-9 w-full shrink-0 px-3.5 text-[12px] no-underline sm:w-auto"
+					>
+						<Zap size={14} />
+						<span>Quick Practice (60s) →</span>
+					</a>
+				{/if}
+			</section>
+		{/if}
+
+		<!-- ── 3A. DUO STUDY PARTNER ACCOUNTABILITY STRIP (when paired) ── -->
+		{#if activeDuo}
+			{@const pName = activeDuo.partner?.first_name || activeDuo.partner_name || 'Partner'}
+			{@const duoStreak = Number(activeDuo.duo_streak ?? 0)}
+			{@const targetMins = Number(activeDuo.streak_threshold_minutes ?? 10)}
+			{@const myMins = Number(activeDuo.my_today_minutes ?? 0)}
+			{@const partnerMins = Number(activeDuo.partner_today_minutes ?? 0)}
+			{@const myDone = Boolean(activeDuo.user_streak_qualified) || myMins >= targetMins}
+			{@const partnerDone = Boolean(activeDuo.partner_streak_qualified) || partnerMins >= targetMins}
+			{@const lockedToday = Boolean(activeDuo.duo_streak_locked_today) || (myDone && partnerDone)}
+			<section class="nu-card flex flex-col items-stretch justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center">
+				<div class="flex min-w-0 flex-1 items-center gap-3">
+					<div class="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+						<Users size={18} />
+					</div>
+					<div class="min-w-0 flex-1">
+						<div class="flex flex-wrap items-center gap-1.5">
+							<span class="truncate text-[13px] font-extrabold">Study Duo with {pName}</span>
+							<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--nu-primary)]/12 px-2 py-0.5 text-[10.5px] font-extrabold text-[var(--nu-primary)]">
+								🔥 {duoStreak}d Duo
+							</span>
+						</div>
+						<p class="mt-0.5 truncate text-[11.5px] text-[var(--nu-muted)]">
+							{#if lockedToday}
+								Both checked in today! Your Duo Streak is locked in.
+							{:else if partnerDone && !myDone}
+								{pName} already logged {partnerMins}m today — study {Math.max(1, targetMins - myMins)}m to lock your Duo Streak!
+							{:else if myDone && !partnerDone}
+								You're checked in ({myMins}m) · Waiting on {pName} ({partnerMins}/{targetMins}m)
+							{:else}
+								You: {myMins}/{targetMins}m · {pName}: {partnerMins}/{targetMins}m today
+							{/if}
+						</p>
+					</div>
+				</div>
+				{#if myDone && !partnerDone}
+					<button
+						type="button"
+						disabled={nudgingPartner || activeDuo.can_nudge === false}
+						onclick={() => void handleNudgePartner()}
+						class="nu-btn-outline nu-tactile h-8.5 shrink-0 px-3 text-[11.5px] disabled:opacity-55"
+					>
+						{#if nudgingPartner}
+							<Loader2 size={13} class="animate-spin" />
+							<span>Nudging…</span>
+						{:else}
+							<Bell size={13} />
+							<span>{activeDuo.can_nudge === false ? 'Nudged Recently' : `Nudge ${pName}`}</span>
+						{/if}
+					</button>
+				{:else if lockedToday}
+					<a href="/self-study/duel/new" class="nu-btn-outline nu-tactile h-8.5 shrink-0 px-3 text-[11.5px] no-underline">
+						<Swords size={13} /> Challenge {pName}
+					</a>
+				{:else}
+					<a
+						href={inProgressCourses[0] ? buildCourseResumeHref(inProgressCourses[0]) : '/self-study?tab=duo'}
+						class="nu-btn-outline nu-tactile h-8.5 shrink-0 px-3 text-[11.5px] no-underline"
+					>
+						Match {pName} →
+					</a>
+				{/if}
 			</section>
 		{/if}
 
@@ -318,32 +474,67 @@
 
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each inProgressCourses.slice(0, 3) as course (course.id)}
-						<a
-							href="/courses/{course.course_id ?? course.id}"
-							class="nu-card nu-tactile flex flex-col justify-between gap-2.5 p-3.5 no-underline"
-						>
-							<div class="flex items-start justify-between gap-2">
-								<div class="min-w-0 flex-1">
-									<h3 class="nu-heading line-clamp-2 text-[14px] font-bold text-[var(--nu-on-surface)]">
+						{@const cid = course.course_id ?? course.id}
+						{@const pct = Math.min(100, Math.round(Number(course.progress ?? course.progress_percentage ?? 0)))}
+						{@const resumeHref = buildCourseResumeHref(course)}
+						{@const estMins = course.next_lesson_minutes ?? 3}
+						<div class="nu-card flex flex-col justify-between gap-2.5 p-3.5 transition-colors hover:border-[var(--nu-primary)]/50">
+							<a href={resumeHref} class="block space-y-2 no-underline">
+								<div class="flex items-start justify-between gap-2">
+									<h3 class="nu-heading line-clamp-2 min-w-0 flex-1 text-[14px] font-bold text-[var(--nu-on-surface)]">
 										{course.name || course.title || 'Untitled Course'}
 									</h3>
-									{#if course.description}
-										<p class="mt-0.5 line-clamp-1 text-[11.5px] text-[var(--nu-muted)]">
-											{course.description}
-										</p>
-									{/if}
+									<span class="shrink-0 text-[12px] font-extrabold text-[var(--nu-primary)]">
+										{pct}%
+									</span>
 								</div>
-								<span class="shrink-0 text-[12px] font-bold text-[var(--nu-primary)]">
-									{Math.round(Number(course.progress ?? course.progress_percentage ?? 0))}%
-								</span>
+
+								{#if course.next_lesson_title}
+									<div class="flex items-center gap-1.5 rounded-lg bg-[var(--nu-surface-container)] px-2.5 py-1.5 text-[11px]">
+										<span class="shrink-0 rounded bg-[var(--nu-primary)]/14 px-1.5 py-0.5 text-[9.5px] font-extrabold text-[var(--nu-primary)]">
+											{formatLessonTypeBadge(course.next_lesson_type)}
+										</span>
+										<span class="min-w-0 flex-1 truncate font-semibold text-[var(--nu-on-surface)]">
+											{course.next_lesson_title}
+										</span>
+										<span class="inline-flex shrink-0 items-center gap-0.5 text-[10.5px] font-bold text-[var(--nu-muted)]">
+											<Clock size={10} /> ~{estMins}m
+										</span>
+									</div>
+								{:else if course.description}
+									<p class="line-clamp-1 text-[11.5px] text-[var(--nu-muted)]">
+										{course.description}
+									</p>
+								{/if}
+
+								<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container-highest)]">
+									<div
+										class="h-full rounded-full bg-[var(--nu-primary)] transition-all"
+										style="width: {pct}%;"
+									></div>
+								</div>
+							</a>
+
+							<div class="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+								<a
+									href="/courses/{encodeURIComponent(String(cid))}"
+									class="font-semibold text-[var(--nu-muted)] no-underline hover:text-[var(--nu-on-surface)] hover:underline"
+								>
+									{#if Number(course.total_lessons ?? 0) > 0}
+										{course.completed_lessons ?? 0}/{course.total_lessons} lessons · Overview
+									{:else}
+										Course Overview
+									{/if}
+								</a>
+								<a
+									href={resumeHref}
+									class="inline-flex items-center gap-1 font-extrabold text-[var(--nu-primary)] no-underline hover:underline"
+								>
+									<span>Resume</span>
+									<ArrowRight size={12} />
+								</a>
 							</div>
-							<div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container-highest)]">
-								<div
-									class="h-full rounded-full bg-[var(--nu-primary)]"
-									style="width: {Math.min(100, Math.round(Number(course.progress ?? course.progress_percentage ?? 0)))}%;"
-								></div>
-							</div>
-						</a>
+						</div>
 					{/each}
 				</div>
 			{:else}
@@ -569,4 +760,14 @@
 			</section>
 		{/if}
 	</div>
+
+	<MilestoneShareModal
+		open={streakShareOpen}
+		milestoneType="streak"
+		userName={fullName}
+		{avatarUrl}
+		metricValue={String(Math.max(1, streak))}
+		subtitle="Active Daily Study Streak on Nu Age"
+		onClose={() => (streakShareOpen = false)}
+	/>
 {/if}

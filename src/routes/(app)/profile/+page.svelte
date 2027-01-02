@@ -522,7 +522,7 @@
 				<div class="min-w-0 flex-1">
 					<div class="text-[13.5px] font-bold">Redeem Promo Code</div>
 					<div class="text-[11.5px] text-[var(--nu-muted)]">
-						Enter voucher or campus ambassador codes for study perks & coins.
+						Enter voucher or campus ambassador codes for study perks & Nu Credits.
 					</div>
 				</div>
 				<span class="nu-btn-primary h-8.5 shrink-0 px-3 text-[11.5px]">

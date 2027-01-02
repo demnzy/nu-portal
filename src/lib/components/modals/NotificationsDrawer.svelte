@@ -1,13 +1,20 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { Bell, CheckCheck, X, ExternalLink } from '@lucide/svelte';
+	import { Bell, CheckCheck, X, ArrowRight } from '@lucide/svelte';
 	import { notificationStore } from '$lib/services/notifications.svelte';
+	import {
+		resolveWebNotificationRoute,
+		resolveNotificationActionLabel,
+		formatNotificationTimeAgo,
+		sanitizeNotificationCopy
+	} from '$lib/utils/notification-routes';
 
 	async function handleItemClick(item: (typeof notificationStore.items)[number]) {
 		await notificationStore.markRead(item.id);
 		notificationStore.drawerOpen = false;
-		if (item.action_route) {
-			await goto(item.action_route);
+		const dest = resolveWebNotificationRoute(item);
+		if (dest) {
+			await goto(dest);
 		}
 	}
 </script>
@@ -68,6 +75,8 @@
 					</div>
 				{:else}
 					{#each notificationStore.items as item (item.id)}
+						{@const dest = resolveWebNotificationRoute(item)}
+						{@const timeAgo = formatNotificationTimeAgo(item.created_at)}
 						<button
 							type="button"
 							onclick={() => handleItemClick(item)}
@@ -79,16 +88,20 @@
 								: 'color-mix(in srgb, var(--nu-primary) 7%, transparent)'};"
 						>
 							<div class="flex items-start justify-between gap-2">
-								<span class="line-clamp-1 text-[13px] font-bold">{item.title}</span>
-								{#if !item.is_read}
-									<span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-[var(--nu-primary)]"></span>
-								{/if}
+								<span class="line-clamp-1 text-[13px] font-bold">{sanitizeNotificationCopy(item.title)}</span>
+								<div class="flex shrink-0 items-center gap-1.5">
+									{#if timeAgo}
+										<span class="text-[10.5px] font-medium text-[var(--nu-muted)]">{timeAgo}</span>
+									{/if}
+									{#if !item.is_read}
+										<span class="h-2 w-2 shrink-0 rounded-full bg-[var(--nu-primary)]"></span>
+									{/if}
+								</div>
 							</div>
-							<p class="line-clamp-2 text-[12px] text-[var(--nu-muted)]">{item.body}</p>
-							{#if item.action_route}
-								<span class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--nu-primary)]">
-									<span>Open</span>
-									<ExternalLink size={11} />
+							<p class="line-clamp-2 text-[12px] text-[var(--nu-muted)]">{sanitizeNotificationCopy(item.body)}</p>
+							{#if dest}
+								<span class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[var(--nu-primary)]">
+									<span>{resolveNotificationActionLabel(item)}</span>
 								</span>
 							{/if}
 						</button>

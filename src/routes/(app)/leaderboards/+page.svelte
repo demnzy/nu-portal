@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import {
 		Trophy,
 		Target,
@@ -256,6 +257,13 @@
 
 	onMount(() => {
 		coinsBalance = Number(user?.coins_balance ?? 0);
+		const qTab = (page.url.searchParams.get('tab') ?? '').toLowerCase();
+		if (qTab === 'objectives' || qTab === 'quests') {
+			activeTab = 'objectives';
+		} else if (qTab === 'duels' || qTab === 'challenges') {
+			activeTab = 'duels';
+			void loadDuels();
+		}
 		void Promise.all([loadLeaderboard('weekly'), loadObjectives()]);
 	});
 </script>
@@ -533,7 +541,7 @@
 									</span>
 									<button
 										type="button"
-										onclick={() => openShare('objective', `+${reward} Coins`, obj.title)}
+										onclick={() => openShare('objective', `+${reward} Nu Credits`, obj.title)}
 										aria-label="Share milestone"
 										class="nu-btn-outline h-8 px-2.5 text-[11.5px]"
 									>
@@ -629,15 +637,16 @@
 					<div class="nu-shimmer h-28 rounded-xl"></div>
 				{:else if ledgerTxs.length === 0}
 					<div class="py-10 text-center text-[12.5px] text-[var(--nu-muted)]">
-						No coin transactions yet. Complete duels and objectives!
+						No Nu Credits transactions yet. Complete duels and objectives!
 					</div>
 				{:else}
 					{#each ledgerTxs as tx}
 						{@const amt = Number(tx.amount ?? 0)}
 						{@const isGain = amt >= 0}
+						{@const cleanDesc = String(tx.description || String(tx.category || 'Reward').replace(/_/g, ' ')).replace(/Nu-Coins?/gi, 'Nu Credits')}
 						<div class="flex items-center justify-between gap-2 rounded-xl bg-[var(--nu-surface-variant)] px-3 py-2.5">
 							<div class="min-w-0">
-								<div class="truncate text-[12.5px] font-bold">{tx.description || String(tx.category || 'Reward').replace(/_/g, ' ')}</div>
+								<div class="truncate text-[12.5px] font-bold">{cleanDesc}</div>
 								<div class="text-[10.5px] text-[var(--nu-muted)]">
 									{String(tx.category || 'reward').replace(/_/g, ' ')} · {String(tx.created_at ?? '').slice(0, 10)}
 								</div>

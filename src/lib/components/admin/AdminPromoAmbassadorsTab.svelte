@@ -637,8 +637,8 @@
 									<span class="text-[var(--nu-muted)]">
 										Referrals: <strong>{a.students_referred_count ?? 0}</strong> students
 									</span>
-									<span class="font-bold text-amber-600">
-										Earnings: {a.total_coins_earned ?? 0} Coins
+									<span class="font-bold text-[var(--nu-primary)]">
+										Earnings: {a.total_coins_earned ?? 0} Nu Credits
 									</span>
 								</div>
 
@@ -852,7 +852,7 @@
 				</div>
 				<div class="grid grid-cols-3 gap-2.5">
 					<div>
-						<label for="pr-coins" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Nu-Coins</label>
+						<label for="pr-coins" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Nu Credits</label>
 						<input id="pr-coins" type="number" min="0" bind:value={pCoins} class="nu-input w-full" />
 					</div>
 					<div>

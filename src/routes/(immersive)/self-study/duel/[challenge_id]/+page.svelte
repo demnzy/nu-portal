@@ -9,12 +9,12 @@
 		Trophy,
 		CheckCircle2,
 		XCircle,
-		Coins,
 		Flame,
 		ChevronRight,
 		Send,
 		Ban
 	} from '@lucide/svelte';
+	import NuCoinIcon from '$lib/components/ui/NuCoinIcon.svelte';
 	import {
 		get_partner_challenge,
 		submit_partner_challenge,
@@ -358,8 +358,8 @@
 						<div class="text-[var(--nu-muted)]">Time Limit</div>
 					</div>
 					<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface)] p-3">
-						<div class="flex items-center justify-center gap-1 text-[16px] font-black text-amber-500">
-							<Coins size={14} /> {challenge.wager_amount || 0}
+						<div class="flex items-center justify-center gap-1.5 text-[16px] font-black text-[var(--nu-primary)]">
+							<NuCoinIcon size={15} /> {challenge.wager_amount || 0}
 						</div>
 						<div class="text-[var(--nu-muted)]">Stake</div>
 					</div>
@@ -434,8 +434,8 @@
 					</div>
 
 					{#if isCompleted && challenge.coins_awarded > 0}
-						<div class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3.5 py-1 text-[12px] font-extrabold text-amber-600 dark:text-amber-400">
-							<Coins size={14} /> +{challenge.coins_awarded} Nu-Coins Awarded
+						<div class="inline-flex items-center gap-1.5 rounded-full border border-[var(--nu-outline)] bg-[var(--nu-surface)] px-3.5 py-1 text-[12px] font-extrabold text-[var(--nu-on-surface)]">
+							<NuCoinIcon size={15} /> +{challenge.coins_awarded} Nu Credits Awarded
 						</div>
 					{/if}
 

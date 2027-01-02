@@ -443,7 +443,7 @@
 							<input id="qc-year" bind:value={examYear} class="nu-input w-full" />
 						</div>
 						<div>
-							<label for="qc-price" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Price (Nu-Coins)</label>
+							<label for="qc-price" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Price (Nu Credits)</label>
 							<input id="qc-price" type="number" min="0" bind:value={priceCoins} class="nu-input w-full" />
 						</div>
 						<div>

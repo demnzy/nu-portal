@@ -177,7 +177,7 @@
 		const tVal = parseInt(fTargetVal, 10);
 		const rVal = parseInt(fCoinReward, 10);
 		if (Number.isNaN(tVal) || Number.isNaN(rVal)) {
-			modalErr = 'Target Value and Nu-Coin Reward must be valid integers.';
+			modalErr = 'Target Value and Nu Credits Reward must be valid integers.';
 			return;
 		}
 
@@ -248,7 +248,7 @@
 			<div>
 				<h2 class="text-[16px] font-extrabold">Platform Objectives &amp; Milestones</h2>
 				<p class="text-[12px] text-[var(--nu-muted)]">
-					Configure automated quests, coin rewards, and honor badge unlocks across Courses, Streaks, Self-Study &amp; Duels.
+					Manage automated quests, Nu Credits rewards, and honor badge unlocks across Courses, Streaks, Self-Study &amp; Duels.
 				</p>
 			</div>
 		</div>
@@ -450,7 +450,7 @@
 						<input id="obj-tunit" value={fTargetUnit} readonly class="nu-input w-full opacity-70" />
 					</div>
 					<div>
-						<label for="obj-coins" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Nu-Coin Reward</label>
+						<label for="obj-coins" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Nu Credits Reward</label>
 						<input id="obj-coins" type="number" min="0" bind:value={fCoinReward} class="nu-input w-full" />
 					</div>
 				</div>
@@ -461,7 +461,7 @@
 						Badge Reward (Optional Honor — Live from DB)
 					</label>
 					<select id="obj-badge" bind:value={fBadgeSlug} class="nu-input w-full">
-						<option value="">No Badge Awarded (Coins Only)</option>
+						<option value="">No Badge Awarded (Credits Only)</option>
 						{#each badges as b (b.id || b.slug)}
 							<option value={b.slug}>{b.name} ({b.slug})</option>
 						{/each}

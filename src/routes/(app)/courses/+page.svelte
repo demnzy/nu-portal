@@ -427,9 +427,20 @@
 
 							<!-- Meta + Progress Bar -->
 							<div class="space-y-1.5 pt-0.5">
+								{#if course.next_lesson_title && pct < 100}
+									<div class="truncate text-[11px] font-bold text-[var(--nu-on-surface)]">
+										Next: {course.next_lesson_title}
+										<span class="font-medium text-[var(--nu-muted)]">· ~{course.next_lesson_minutes ?? 3}m</span>
+									</div>
+								{/if}
 								<div class="flex items-center gap-2 text-[10.5px] font-semibold text-[var(--nu-muted)]">
 									<span class="inline-flex items-center gap-1">
-										<Layers size={11} /> {meta.completedModules}/{meta.totalModules} modules
+										<Layers size={11} />
+										{#if Number(course.total_lessons ?? 0) > 0}
+											{course.completed_lessons ?? 0}/{course.total_lessons} lessons
+										{:else}
+											{meta.completedModules}/{meta.totalModules} modules
+										{/if}
 									</span>
 									<span>·</span>
 									<span class="inline-flex items-center gap-1">
@@ -451,7 +462,7 @@
 								{extractCourseAttribution(course)}
 							</span>
 							<a
-								href="/courses/{cid}/view"
+								href={course.next_lesson_id ? `/courses/${cid}/view?lesson=${encodeURIComponent(String(course.next_lesson_id))}` : `/courses/${cid}/view`}
 								class="nu-tactile inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3.5 text-[12px] font-bold no-underline"
 								style="background: {pal.btnBg}; color: {pal.btnText};"
 							>

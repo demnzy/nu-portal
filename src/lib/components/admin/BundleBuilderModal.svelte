@@ -211,7 +211,7 @@
 					</div>
 					{#if discountPct > 0 && totalOrigCoins > 0}
 						<span class="shrink-0 rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-extrabold text-white">
-							{discountPct}% Off (Save {savedCoins} Coins)
+							{discountPct}% Off (Save {savedCoins} Credits)
 						</span>
 					{/if}
 				</div>
@@ -254,11 +254,11 @@
 							class="w-full accent-[var(--nu-primary)]"
 						/>
 						<p class="text-[10.5px] text-[var(--nu-muted)]">
-							Original Value: <strong>{totalOrigCoins} Coins</strong>
+							Original Value: <strong>{totalOrigCoins} Credits</strong>
 						</p>
 					</div>
 					<div>
-						<label for="bb-price" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Bundle Price (Nu-Coins)</label>
+						<label for="bb-price" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">Bundle Price (Nu Credits)</label>
 						<input id="bb-price" type="number" min="0" bind:value={priceCoins} class="nu-input w-full" />
 						<p class="mt-1 text-[10.5px] text-[var(--nu-muted)]">
 							{totalQuestions} Qs · {totalFlashcards} Flashcards

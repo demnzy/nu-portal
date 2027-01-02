@@ -47,7 +47,7 @@
 			coins: 100,
 			label: '5 AI Generations',
 			badge: 'POPULAR',
-			discount: 'Save 25 Coins (20% Off)',
+			discount: 'Save 25 Credits (20% Off)',
 			description: '5 full AI generations for course materials, flashcard decks, and quiz packs.'
 		},
 		{
@@ -56,7 +56,7 @@
 			coins: 200,
 			label: '12 AI Generations',
 			badge: 'SCHOLAR PACK',
-			discount: 'Save 100 Coins (33% Off)',
+			discount: 'Save 100 Credits (33% Off)',
 			description: '12 bonus generations for comprehensive multi-chapter exam preparation.'
 		},
 		{
@@ -65,7 +65,7 @@
 			coins: 400,
 			label: '25 AI Generations',
 			badge: 'MAX VALUE',
-			discount: 'Save 225 Coins (36% Off)',
+			discount: 'Save 225 Credits (36% Off)',
 			description: '25 heavy-duty AI generations for end-to-end semester course creation.'
 		}
 	];
@@ -453,12 +453,12 @@
 				<div>
 					<div class="text-[13.5px] font-extrabold">Have Nu Credits? Exchange directly for AI Generations</div>
 					<div class="text-[11.5px] text-[var(--nu-muted)]">
-						Convert your duel winnings into permanent AI Generations without cash · Balance: {userCoins.toLocaleString()} Coins
+						Convert your duel winnings into permanent AI Generations without cash · Balance: {userCoins.toLocaleString()} Credits
 					</div>
 				</div>
 			</div>
-			<button type="button" onclick={() => (activeTab = 'exchange')} class="h-9 rounded-xl bg-amber-600 px-4 text-[12px] font-bold text-white">
-				Exchange Coins
+			<button type="button" onclick={() => (activeTab = 'exchange')} class="nu-btn-primary h-9 px-4 text-[12px]">
+				Exchange Credits
 			</button>
 		</div>
 
@@ -489,21 +489,23 @@
 			<div class="pt-2 text-[13px] font-extrabold">Nu Credit Bundles</div>
 			<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
 				{#each coinPacks as cp (cp.id)}
+					{@const cleanPackName = String(cp.name || 'Nu Credits Pack').replace(/Nu-Coins?/gi, 'Nu Credits').replace(/\bCoin\b/g, 'Credit').replace(/\bCoins\b/g, 'Credits')}
+					{@const cleanPackDesc = cp.description ? String(cp.description).replace(/Nu-Coins?/gi, 'Nu Credits').replace(/\bCoins\b/gi, 'Credits') : ''}
 					<div class="nu-card flex flex-col justify-between gap-3 p-4">
 						<div class="space-y-1">
 							<div class="flex items-center gap-1.5 text-[15px] font-extrabold">
-								<NuCoinIcon size={17} /> {cp.name}
+								<NuCoinIcon size={17} /> {cleanPackName}
 							</div>
 							<div class="text-[19px] font-black text-[var(--nu-primary)]">₦{Number(cp.price ?? 0).toLocaleString()}</div>
-							{#if cp.description}<p class="text-[12px] text-[var(--nu-muted)]">{cp.description}</p>{/if}
+							{#if cleanPackDesc}<p class="text-[12px] text-[var(--nu-muted)]">{cleanPackDesc}</p>{/if}
 						</div>
 						<button
 							type="button"
 							disabled={checkingOutId === String(cp.id)}
 							onclick={() => startCheckout(cp, 'coins')}
-							class="h-9.5 w-full rounded-xl bg-amber-600 text-[12.5px] font-bold text-white"
+							class="nu-btn-primary h-9.5 w-full text-[12.5px]"
 						>
-							{checkingOutId === String(cp.id) ? 'Preparing…' : 'Buy Coins'}
+							{checkingOutId === String(cp.id) ? 'Preparing…' : 'Buy Credits'}
 						</button>
 					</div>
 				{/each}
@@ -519,7 +521,7 @@
 				</span>
 				<div>
 					<div class="text-[11px] font-bold text-[var(--nu-muted)]">Nu Credits Balance</div>
-					<div class="text-[20px] font-black text-amber-600">{userCoins.toLocaleString()} Coins</div>
+					<div class="text-[20px] font-black text-[var(--nu-primary)]">{userCoins.toLocaleString()} Credits</div>
 					<div class="text-[10.5px] text-[var(--nu-muted)]">Available to convert into AI generation credits</div>
 				</div>
 			</div>
@@ -562,7 +564,7 @@
 							{exchangingId === tier.id ? 'Exchanging…' : `Exchange ${tier.coins} Credits`}
 						</button>
 						<div class="text-center text-[10.5px] font-semibold {canAfford ? 'text-emerald-600' : 'text-[var(--nu-muted)]'}">
-							{canAfford ? '✓ Ready to convert' : `Need ${tier.coins - userCoins} more coins`}
+							{canAfford ? '✓ Ready to convert' : `Need ${tier.coins - userCoins} more credits`}
 						</div>
 					</div>
 				</div>

@@ -37,7 +37,7 @@
 	const CAT_META = [
 		{ key: 'plan', label: 'Scholar Plan', short: 'Scholar Plan' },
 		{ key: 'booster', label: 'Study Booster', short: 'Study Booster' },
-		{ key: 'coins', label: 'Nu-Coins Pack', short: 'Nu-Coins' },
+		{ key: 'coins', label: 'Nu Credits Pack', short: 'Nu Credits' },
 		{ key: 'org_plan', label: 'Org Plan', short: 'Org Plan' },
 		{ key: 'org_seats', label: 'Org Seats', short: 'Org Seats' }
 	] as const;
@@ -365,7 +365,7 @@
 			<div>
 				<h2 class="text-[16px] font-extrabold">Storefront Product Studio</h2>
 				<p class="text-[12px] text-[var(--nu-muted)]">
-					Manage Scholar Plans, Study Boosters, Nu-Coins Packs, and Institutional Tiers synced with Paystack &amp; PostgreSQL.
+					Manage Scholar Plans, Study Boosters, Nu Credits Packs, and Institutional Tiers synced with Paystack &amp; PostgreSQL.
 				</p>
 			</div>
 		</div>
@@ -630,7 +630,7 @@
 								<input id="sp-bg1" type="number" bind:value={fBonusGenerations} class="nu-input w-full" />
 							</div>
 							<div>
-								<label for="sp-bc1" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">+ Bonus Nu-Coins</label>
+								<label for="sp-bc1" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">+ Bonus Nu Credits</label>
 								<input id="sp-bc1" type="number" bind:value={fBonusCoins} class="nu-input w-full" />
 							</div>
 						</div>
@@ -693,7 +693,7 @@
 								<input id="sp-bg2" type="number" bind:value={fBonusGenerations} class="nu-input w-full" />
 							</div>
 							<div>
-								<label for="sp-bc2" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">+ Bonus Nu-Coins</label>
+								<label for="sp-bc2" class="mb-1 block text-[11px] font-bold text-[var(--nu-muted)]">+ Bonus Nu Credits</label>
 								<input id="sp-bc2" type="number" bind:value={fBonusCoins} class="nu-input w-full" />
 							</div>
 						</div>

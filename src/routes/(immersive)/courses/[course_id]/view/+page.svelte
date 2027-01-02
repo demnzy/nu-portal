@@ -53,6 +53,11 @@
 	import NuruMascot from '$lib/components/brand/NuruMascot.svelte';
 	import { buildLinkedInAddCertUrl, buildVerifyUrl } from '$lib/utils/certificates';
 	import { safeSetClipboard } from '$lib/utils/file-opener';
+	import { logDailyActivityWeb } from '$lib/services/draft-persistence';
+	import {
+		get_active_partnership,
+		log_partnership_activity
+	} from '$lib/api/generated/study-partners.generated';
 	import {
 		get_course_curriculum,
 		mark_complete,
@@ -99,6 +104,20 @@
 	let certUrl = $state<string | null>(null);
 	let completionModalOpen = $state(false);
 	let assessmentModalOpen = $state(false);
+	let lessonStartedAt = $state<number>(Date.now());
+	let cachedPartnershipId = $state<string | null | undefined>(undefined);
+	let moduleMilestone = $state<{
+		moduleNumber: number;
+		totalModules: number;
+		moduleTitle: string;
+		coursePct: number;
+		completedLessons: number;
+		totalLessons: number;
+		nextModuleIdx: number;
+		nextLessonIdx: number;
+		nextModuleTitle: string;
+		nextLessonTitle: string;
+	} | null>(null);
 
 	// Interactive lesson state (reset whenever activeLesson changes)
 	let cardIdx = $state(0);
@@ -366,6 +385,7 @@
 		activeLessonIdx = lIdx;
 		activeTab = 'learn';
 		mobileSidebarOpen = false;
+		lessonStartedAt = Date.now();
 		resetInteractiveState(target);
 		if (typeof window !== 'undefined') {
 			window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -415,10 +435,26 @@
 			const lockedMods = recalculateLocks(hydratedMods);
 			modules = lockedMods;
 
-			// 1:1 with NU-Front course_page.py: resume at first incomplete unlocked lesson
+			// 1:1 with NU-Front course_page.py: honor ?lesson=<id> deep-link if unlocked, else resume at first incomplete unlocked lesson
+			const requestedLessonId = page.url.searchParams.get('lesson');
 			let chosenM = 0;
 			let chosenL = 0;
 			let found = false;
+
+			if (requestedLessonId) {
+				for (let mi = 0; mi < lockedMods.length && !found; mi++) {
+					const les = lockedMods[mi]?.lessons ?? [];
+					for (let li = 0; li < les.length; li++) {
+						if (String(les[li].id) === String(requestedLessonId) && les[li].is_unlocked !== false) {
+							chosenM = mi;
+							chosenL = li;
+							found = true;
+							break;
+						}
+					}
+				}
+			}
+
 			for (let mi = 0; mi < lockedMods.length && !found; mi++) {
 				const les = lockedMods[mi]?.lessons ?? [];
 				for (let li = 0; li < les.length; li++) {
@@ -432,6 +468,7 @@
 			}
 			activeModuleIdx = chosenM;
 			activeLessonIdx = chosenL;
+			lessonStartedAt = Date.now();
 
 			// Expand only the active module by default (matching NU-Front module_expanded_state)
 			const nextCollapsed: Record<number, boolean> = {};
@@ -449,12 +486,37 @@
 		}
 	}
 
+	async function recordStudySessionMomentum(questionsSolved = 1) {
+		const elapsedMins = Math.max(2, Math.min(15, Math.round((Date.now() - lessonStartedAt) / 60000) || 3));
+		lessonStartedAt = Date.now();
+		logDailyActivityWeb(elapsedMins);
+		try {
+			if (cachedPartnershipId === undefined) {
+				const pRes = await get_active_partnership();
+				if (pRes.ok && pRes.data?.has_partnership) {
+					const list = pRes.data.partnerships ?? (pRes.data.partnership ? [pRes.data.partnership] : []);
+					cachedPartnershipId = list[0]?.id ? String(list[0].id) : null;
+				} else {
+					cachedPartnershipId = null;
+				}
+			}
+			if (cachedPartnershipId) {
+				void log_partnership_activity(undefined, cachedPartnershipId, elapsedMins, questionsSolved);
+			}
+		} catch {
+			// Non-blocking momentum telemetry
+		}
+	}
+
 	async function handleMarkComplete(advance = false) {
 		if (!activeLesson || completing) return;
 		if (activeLesson.is_done) {
 			if (advance && nextEntry) selectLesson(nextEntry.mIdx, nextEntry.lIdx);
 			return;
 		}
+		const finishedModIdx = activeModuleIdx;
+		const wasModDone = Boolean(modules[finishedModIdx]?.is_done);
+		const plannedNext = nextEntry;
 		completing = true;
 		try {
 			const res = await mark_complete(undefined, courseId, activeLesson.id);
@@ -466,14 +528,53 @@
 						mi === activeModuleIdx && li === activeLessonIdx ? { ...l, is_done: true } : l
 					)
 				}));
-				modules = recalculateLocks(updated);
-				const nowAllDone = updated.every((m) => (m.lessons ?? []).every((l: any) => Boolean(l.is_done)));
-				notificationStore.showToast('Lesson marked complete!', 'success');
+				const recalced = recalculateLocks(updated);
+				modules = recalced;
+
+				const qSolved =
+					lessonType === 'assessment' && Array.isArray(lessonContentObj.questions)
+						? Math.max(1, lessonContentObj.questions.length)
+						: 1;
+				void recordStudySessionMomentum(qSolved);
+
+				const totalL = recalced.reduce((acc, m) => acc + (m.lessons?.length ?? 0), 0);
+				const doneL = recalced.reduce(
+					(acc, m) => acc + (m.lessons ?? []).filter((l: any) => Boolean(l.is_done)).length,
+					0
+				);
+				const newPct = totalL > 0 ? Math.round((doneL / totalL) * 100) : 0;
+				const nowAllDone = totalL > 0 && doneL >= totalL;
+				const nowModDone = Boolean(recalced[finishedModIdx]?.is_done);
+
 				if (nowAllDone) {
+					notificationStore.showToast('Course 100% mastered!', 'success');
 					completionModalOpen = true;
-				} else if (advance && nextEntry) {
-					collapsedModules = { ...collapsedModules, [nextEntry.mIdx]: false };
-					selectLesson(nextEntry.mIdx, nextEntry.lIdx);
+				} else if (!wasModDone && nowModDone && plannedNext) {
+					// Progressive Module Milestone Celebration (pulls learner into next module)
+					moduleMilestone = {
+						moduleNumber: finishedModIdx + 1,
+						totalModules: recalced.length,
+						moduleTitle: String(recalced[finishedModIdx]?.title || `Module ${finishedModIdx + 1}`),
+						coursePct: newPct,
+						completedLessons: doneL,
+						totalLessons: totalL,
+						nextModuleIdx: plannedNext.mIdx,
+						nextLessonIdx: plannedNext.lIdx,
+						nextModuleTitle: String(
+							recalced[plannedNext.mIdx]?.title || `Module ${plannedNext.mIdx + 1}`
+						),
+						nextLessonTitle: String(plannedNext.lesson?.title || 'Next Lesson')
+					};
+				} else {
+					nuruStore.react(
+						'happy',
+						`Lesson ${doneL} of ${totalL} complete! (${newPct}%)`,
+						plannedNext?.lesson?.title ? { subtext: `Up next: ${plannedNext.lesson.title}` } : undefined
+					);
+					if (advance && plannedNext) {
+						collapsedModules = { ...collapsedModules, [plannedNext.mIdx]: false };
+						selectLesson(plannedNext.mIdx, plannedNext.lIdx);
+					}
 				}
 			} else {
 				notificationStore.showToast(res.data?.detail || 'Could not save lesson progress.', 'error');
@@ -2512,6 +2613,90 @@
 				>
 					View Results & Stats
 				</a>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- MODULE MILESTONE CELEBRATION MODAL (Progressive Retention Win) -->
+{#if moduleMilestone}
+	<div
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Module Complete"
+	>
+		<div
+			in:scale={{ duration: 220, start: 0.94 }}
+			class="nu-card relative w-full max-w-md space-y-4 overflow-hidden p-5 shadow-2xl"
+		>
+			<button
+				type="button"
+				onclick={() => (moduleMilestone = null)}
+				aria-label="Close milestone dialog"
+				class="absolute top-3.5 right-3.5 rounded-lg p-1 text-[var(--nu-muted)] hover:bg-[var(--nu-surface-container)]"
+			>
+				<X size={16} />
+			</button>
+
+			<div class="flex flex-col items-center text-center">
+				<NuruMascot mood="celebrating" size={64} />
+				<span class="mt-2 rounded-full bg-[var(--nu-primary)]/14 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[var(--nu-primary)]">
+					Module {moduleMilestone.moduleNumber} of {moduleMilestone.totalModules} Complete
+				</span>
+				<h3 class="nu-heading mt-1.5 text-[18px] font-extrabold text-[var(--nu-on-surface)]">
+					{moduleMilestone.moduleTitle}
+				</h3>
+				<p class="mt-0.5 text-[12px] text-[var(--nu-muted)]">
+					Great momentum! You've completed {moduleMilestone.completedLessons} of {moduleMilestone.totalLessons} lessons ({moduleMilestone.coursePct}% of the course).
+				</p>
+			</div>
+
+			<div class="space-y-1.5">
+				<div class="flex items-center justify-between text-[11px] font-bold">
+					<span class="text-[var(--nu-muted)]">Course Mastery</span>
+					<span class="text-[var(--nu-primary)]">{moduleMilestone.coursePct}%</span>
+				</div>
+				<div class="h-2 w-full overflow-hidden rounded-full bg-[var(--nu-surface-container-highest)]">
+					<div
+						class="h-full rounded-full bg-[var(--nu-primary)] transition-all"
+						style="width: {moduleMilestone.coursePct}%;"
+					></div>
+				</div>
+			</div>
+
+			<div class="rounded-xl border border-[var(--nu-outline)] bg-[var(--nu-surface-container)]/60 p-3">
+				<div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--nu-muted)]">
+					Up Next · {moduleMilestone.nextModuleTitle}
+				</div>
+				<div class="mt-0.5 truncate text-[13px] font-bold text-[var(--nu-on-surface)]">
+					{moduleMilestone.nextLessonTitle}
+				</div>
+			</div>
+
+			<div class="flex flex-col gap-2 sm:flex-row">
+				<button
+					type="button"
+					onclick={() => (moduleMilestone = null)}
+					class="nu-btn-outline nu-tactile h-9.5 px-3.5 text-[12px] sm:w-auto"
+				>
+					Review Lesson
+				</button>
+				<button
+					type="button"
+					onclick={() => {
+						const next = moduleMilestone;
+						moduleMilestone = null;
+						if (next) {
+							collapsedModules = { ...collapsedModules, [next.nextModuleIdx]: false };
+							selectLesson(next.nextModuleIdx, next.nextLessonIdx);
+						}
+					}}
+					class="nu-btn-primary nu-tactile h-9.5 flex-1 text-[12.5px]"
+				>
+					<span>Start Module {moduleMilestone.nextModuleIdx + 1}</span>
+					<ChevronRight size={15} />
+				</button>
 			</div>
 		</div>
 	</div>

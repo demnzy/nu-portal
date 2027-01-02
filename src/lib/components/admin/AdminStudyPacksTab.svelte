@@ -184,7 +184,7 @@
 							</span>
 						</div>
 						<p class="text-[12px] text-[var(--nu-muted)]">
-							By {p.author_name || p.creator_name || 'Learner'} · {p.price_coins ?? 0} Coins · {p.questions_count ?? p.question_count ?? 0} questions
+							By {p.author_name || p.creator_name || 'Learner'} · {p.price_coins ?? 0} Credits · {p.questions_count ?? p.question_count ?? 0} questions
 						</p>
 						{#if p.description}
 							<p class="line-clamp-2 text-[12px] text-[var(--nu-on-surface)]">{p.description}</p>
@@ -229,7 +229,7 @@
 						</div>
 						<p class="text-[14px] font-extrabold">{p.title}</p>
 						<p class="text-[11.5px] text-[var(--nu-muted)]">
-							{p.price_coins ?? 0} Coins · {p.downloads_count ?? p.sales_count ?? 0} downloads
+							{p.price_coins ?? 0} Credits · {p.downloads_count ?? p.sales_count ?? 0} downloads
 						</p>
 					</div>
 					<div class="flex items-center justify-end gap-1.5 border-t border-[var(--nu-border)] pt-2.5">

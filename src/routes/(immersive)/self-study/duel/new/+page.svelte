@@ -6,11 +6,11 @@
 		ArrowLeft,
 		Swords,
 		Clock,
-		Coins,
 		ChevronRight,
 		Send,
 		BookOpen
 	} from '@lucide/svelte';
+	import NuCoinIcon from '$lib/components/ui/NuCoinIcon.svelte';
 	import {
 		get_active_partnership,
 		create_partner_challenge
@@ -391,7 +391,7 @@
 
 				<div class="space-y-1.5">
 					<div class="flex items-center justify-between text-[12px] font-bold">
-						<span class="inline-flex items-center gap-1"><Coins size={13} class="text-emerald-500" /> Nu Credits Stake</span>
+						<span class="inline-flex items-center gap-1.5"><NuCoinIcon size={14} /> Nu Credits Stake</span>
 						<span class="text-[11px] font-normal text-[var(--nu-muted)]">Winner takes pot</span>
 					</div>
 					<div class="grid grid-cols-5 gap-1.5">
@@ -400,7 +400,7 @@
 								type="button"
 								onclick={() => (wager = s)}
 								class="nu-tactile h-9 rounded-xl border text-[12px] font-bold {wager === s
-									? 'border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-400'
+									? 'border-[var(--nu-primary)] bg-[var(--nu-primary)] text-[var(--nu-on-primary)]'
 									: 'border-[var(--nu-outline)] bg-[var(--nu-surface)]'}"
 							>
 								{s === 0 ? 'Free' : s}
